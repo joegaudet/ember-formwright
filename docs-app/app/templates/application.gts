@@ -64,6 +64,8 @@ function title(name: string): string {
     <a href="https://joegaudet.com/ember-joinery/">Joinery</a>
     ·
     <a href="https://joegaudet.com/switchyard/">switchyard</a>
+    ·
+    <a href="https://joegaudet.com/jig/">Jig</a>
   </footer>
   <BasicDropdownWormhole />
 </template>
