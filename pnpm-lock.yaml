@@ -1061,6 +1061,15 @@ importers:
       '@glint/template':
         specifier: ^1.9.0
         version: 1.9.0
+      '@jig-ts/ember':
+        specifier: ^0.2.0
+        version: 0.2.0(@babel/core@7.29.7)(@glimmer/component@2.2.1)(@real-enums/core@2.3.0)(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.9.0))(ember-source@7.3.1(@glimmer/component@2.2.1))
+      '@jig-ts/test':
+        specifier: ^0.2.0
+        version: 0.2.0(@ember/test-helpers@5.7.0(@babel/core@7.29.7))(@jig-ts/ember@0.2.0(@babel/core@7.29.7)(@glimmer/component@2.2.1)(@real-enums/core@2.3.0)(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.9.0))(ember-source@7.3.1(@glimmer/component@2.2.1)))(@real-enums/core@2.3.0)(ember-qunit@9.2.0(@ember/test-helpers@5.7.0(@babel/core@7.29.7))(qunit@2.26.0))(qunit@2.26.0)
+      '@jig-ts/vite':
+        specifier: ^0.2.0
+        version: 0.2.0(vite@8.3.4(@types/node@26.6.5)(terser@5.51.2)(yaml@2.9.1))
       '@maskito/core':
         specifier: ^5.6.1
         version: 5.6.1
@@ -2370,6 +2379,32 @@ packages:
     resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
     engines: {node: '>=12'}
 
+  '@jig-ts/core@0.2.0':
+    resolution: {integrity: sha512-p2ehqOPg73dwu2s9sQdhz3LpSCArkTaIyMrQtPhlQ2dcBHDqyy6gfAdNv+gBBM+HAS0VloalCtEYN6C9/uTc6w==}
+    engines: {node: '>=22.12.0'}
+
+  '@jig-ts/ember@0.2.0':
+    resolution: {integrity: sha512-QPhyYa4OUBp7CIPRbjpXufp3++QrtaiIn+qI9klzDkx8/MtB2LrEHzxcdx45uphB3CDJj7QEwp0NC5Xol/G8YQ==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@glimmer/component': '>= 2.0.0'
+      ember-source: '>= 6.12.0'
+
+  '@jig-ts/test@0.2.0':
+    resolution: {integrity: sha512-nKWJHbpNDgM9eYeBS5RxUUhE5tdWPW4iiIf2eGmgakDHgd8RYl1yVexdLCUb/g3E8lHweUvFToCNueXGM7vOtA==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@ember/test-helpers': '>= 5.0.0'
+      '@jig-ts/ember': ^0.2.0
+      ember-qunit: '>= 9.0.0'
+      qunit: '>= 2.20.0'
+
+  '@jig-ts/vite@0.2.0':
+    resolution: {integrity: sha512-23Dd6+iqN3gvI5DmKfHgeWza9XiZumfH3Pj8pRmjWmt/2O2GzosMoYwla0PiV6AMYltZnA5OJJkEg11nQ0OO7w==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      vite: '>= 6.0.0'
+
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
 
@@ -2995,6 +3030,12 @@ packages:
     peerDependencies:
       '@real-enums/core': ^2.2.0
 
+  '@switchyard-ts/core@0.5.0':
+    resolution: {integrity: sha512-0Drxal06J0FKEyMdOWHnrUbEjEdF9Qm45Si1IyUlcE1F6Yj53s8Wqzd6wDzRbv6ALJUzOXDNXSh1q89351uoZA==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@real-enums/core': ^2.2.0
+
   '@switchyard-ts/ember@0.1.0':
     resolution: {integrity: sha512-Id2M8HF4im9in2M1AhZqytdUGoNxuI7VBkJwG5ryxhhen3eQrWdOwfnJp+zw+8w/O0T6C+QGeU16cKYBwCkvDw==}
     engines: {node: '>=22.12.0'}
@@ -3008,6 +3049,26 @@ packages:
         optional: true
       ember-resources:
         optional: true
+
+  '@switchyard-ts/ember@0.5.0':
+    resolution: {integrity: sha512-KCo40GtUW+fRShmIGooykUqX+9Z5JyPiwvhHdqDNI11zSMLZmFNksu5PGKMA08X1kJo98lgxsi0+BWdeMoRQ2Q==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@switchyard-ts/core': ^0.5.0
+      '@switchyard-ts/graph': ^0.5.0
+      ember-resources: '>= 7.0.0'
+      ember-source: '>= 6.12.0'
+    peerDependenciesMeta:
+      '@switchyard-ts/graph':
+        optional: true
+      ember-resources:
+        optional: true
+
+  '@switchyard-ts/graph@0.5.0':
+    resolution: {integrity: sha512-cD6LMSjISOlDLXyn9kNsc1cX0z9p/CZE7ZbHQG72zqc5u2TjZqEuDMM+Z3Y/+mvkIKDCHMLfRcdTjU4BfW84tQ==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@switchyard-ts/core': ^0.5.0
 
   '@tiptap/core@3.32.1':
     resolution: {integrity: sha512-ImhEufkmqFK1mIbcYAZOhoBColsdy4sepB3Wd6vDPULbonGXL1LliLs79IiVY1hzmqkBksxwyqkyPxlcFMNTdQ==}
@@ -3513,6 +3574,10 @@ packages:
 
   axe-core@4.14.0:
     resolution: {integrity: sha512-9WTZxEjsZ7b13TH8JPmbV2z8CHbl80/2hm3XPEG4JgNdQLK81IBRXmSxHfMAOkSqQeRxT/0dwNDz2GOm3zzpcQ==}
+    engines: {node: '>=4'}
+
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
     engines: {node: '>=4'}
 
   axobject-query@4.1.0:
@@ -4459,6 +4524,9 @@ packages:
 
   electron-to-chromium@1.5.456:
     resolution: {integrity: sha512-8hboqI6xesozteFb8aa7OGknvxUtTeRJLz0FoePysUEh/oWbddykIGdgpEJRbPRg/nIMfBf2DFos+H2MtvJl2A==}
+
+  elkjs@0.10.2:
+    resolution: {integrity: sha512-Yx3ORtbAFrXelYkAy2g0eYyVY8QG0XEmGdQXmy0eithKKjbWRfl3Xe884lfkszfBF6UKyIy4LwfcZ3AZc8oxFw==}
 
   ember-a11y-testing@8.0.1:
     resolution: {integrity: sha512-irO7yrqz3nnJrBPFlMw4xvdPL7ElwC7fuQYSL4TbtMGk4gqnY+4dkKiNOqCIAg+AF7tBrjXDASkvpHrAHnmVMg==}
@@ -10189,6 +10257,49 @@ snapshots:
       wrap-ansi: 8.1.0
       wrap-ansi-cjs: wrap-ansi@7.0.0
 
+  '@jig-ts/core@0.2.0':
+    dependencies:
+      '@real-enums/core': 2.3.0
+      '@switchyard-ts/core': 0.5.0(@real-enums/core@2.3.0)
+
+  '@jig-ts/ember@0.2.0(@babel/core@7.29.7)(@glimmer/component@2.2.1)(@real-enums/core@2.3.0)(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.9.0))(ember-source@7.3.1(@glimmer/component@2.2.1))':
+    dependencies:
+      '@ember-formwright/ember': link:packages/ember
+      '@ember/test-waiters': 4.1.2
+      '@embroider/addon-shim': 1.10.3
+      '@glimmer/component': 2.2.1
+      '@jig-ts/core': 0.2.0
+      '@switchyard-ts/core': 0.5.0(@real-enums/core@2.3.0)
+      '@switchyard-ts/ember': 0.5.0(@babel/core@7.29.7)(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0))(@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0)))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.9.0))(ember-source@7.3.1(@glimmer/component@2.2.1))
+      '@switchyard-ts/graph': 0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0))
+      axe-core: 4.14.1
+      decorator-transforms: 2.4.0(@babel/core@7.29.7)
+      ember-modifier: 4.3.0(@babel/core@7.29.7)
+      ember-resolver: 13.2.0
+      ember-source: 7.3.1(@glimmer/component@2.2.1)
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@real-enums/core'
+      - ember-resources
+      - supports-color
+
+  '@jig-ts/test@0.2.0(@ember/test-helpers@5.7.0(@babel/core@7.29.7))(@jig-ts/ember@0.2.0(@babel/core@7.29.7)(@glimmer/component@2.2.1)(@real-enums/core@2.3.0)(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.9.0))(ember-source@7.3.1(@glimmer/component@2.2.1)))(@real-enums/core@2.3.0)(ember-qunit@9.2.0(@ember/test-helpers@5.7.0(@babel/core@7.29.7))(qunit@2.26.0))(qunit@2.26.0)':
+    dependencies:
+      '@ember/test-helpers': 5.7.0(@babel/core@7.29.7)
+      '@jig-ts/core': 0.2.0
+      '@jig-ts/ember': 0.2.0(@babel/core@7.29.7)(@glimmer/component@2.2.1)(@real-enums/core@2.3.0)(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.9.0))(ember-source@7.3.1(@glimmer/component@2.2.1))
+      '@switchyard-ts/core': 0.5.0(@real-enums/core@2.3.0)
+      ember-qunit: 9.2.0(@ember/test-helpers@5.7.0(@babel/core@7.29.7))(qunit@2.26.0)
+      qunit: 2.26.0
+    transitivePeerDependencies:
+      - '@real-enums/core'
+
+  '@jig-ts/vite@0.2.0(vite@8.3.4(@types/node@26.6.5)(terser@5.51.2)(yaml@2.9.1))':
+    dependencies:
+      marked: 16.4.2
+      vite: 8.3.4(@types/node@26.6.5)(terser@5.51.2)(yaml@2.9.1)
+      yaml: 2.9.1
+
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
@@ -10675,6 +10786,11 @@ snapshots:
       '@real-enums/core': 2.3.0
       '@sindresorhus/is': 8.1.0
 
+  '@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0)':
+    dependencies:
+      '@real-enums/core': 2.3.0
+      '@sindresorhus/is': 8.1.0
+
   '@switchyard-ts/ember@0.1.0(@babel/core@7.29.7)(@switchyard-ts/core@0.1.0(@real-enums/core@2.3.0))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.9.0))(ember-source@7.3.1(@glimmer/component@2.2.1))':
     dependencies:
       '@ember/test-waiters': 4.1.2
@@ -10688,6 +10804,28 @@ snapshots:
     transitivePeerDependencies:
       - '@babel/core'
       - supports-color
+
+  '@switchyard-ts/ember@0.5.0(@babel/core@7.29.7)(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0))(@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0)))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.9.0))(ember-source@7.3.1(@glimmer/component@2.2.1))':
+    dependencies:
+      '@ember/test-waiters': 4.1.2
+      '@embroider/addon-shim': 1.10.3
+      '@sindresorhus/is': 8.1.0
+      '@switchyard-ts/core': 0.5.0(@real-enums/core@2.3.0)
+      decorator-transforms: 2.4.0(@babel/core@7.29.7)
+      ember-modifier: 4.3.0(@babel/core@7.29.7)
+      ember-source: 7.3.1(@glimmer/component@2.2.1)
+    optionalDependencies:
+      '@switchyard-ts/graph': 0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0))
+      ember-resources: 7.1.0(@glimmer/component@2.2.1)(@glint/template@1.9.0)
+    transitivePeerDependencies:
+      - '@babel/core'
+      - supports-color
+
+  '@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0))':
+    dependencies:
+      '@sindresorhus/is': 8.1.0
+      '@switchyard-ts/core': 0.5.0(@real-enums/core@2.3.0)
+      elkjs: 0.10.2
 
   '@tiptap/core@3.32.1(@tiptap/pm@3.32.1)':
     dependencies:
@@ -11287,6 +11425,8 @@ snapshots:
       possible-typed-array-names: 1.1.0
 
   axe-core@4.14.0: {}
+
+  axe-core@4.14.1: {}
 
   axobject-query@4.1.0: {}
 
@@ -12380,6 +12520,8 @@ snapshots:
       jake: 10.9.4
 
   electron-to-chromium@1.5.456: {}
+
+  elkjs@0.10.2: {}
 
   ember-a11y-testing@8.0.1(@babel/core@7.29.7)(@ember/test-helpers@5.7.0(@babel/core@7.29.7))(@ember/test-waiters@4.1.2)(axe-core@4.14.0)(qunit@2.26.0):
     dependencies:

@@ -14,6 +14,7 @@ on:
       - 'test-app/index.html'
       - 'test-app/public/**'
       - 'docs-app/**'
+      - 'test-app/jig/**'
       - 'docs/api.css'
       - 'typedoc.json'
       - 'packages/*/typedoc.jsonc'
@@ -52,6 +53,7 @@ jobs:
       - run: pnpm build
       - run: pnpm demo:build
       - run: pnpm guide:build
+      - run: pnpm stories:build
       # shortcut: only src comes from the tag, so a package added since the last release shows
       # up early; build the whole tag in a worktree if that starts to matter.
       - name: Use the latest release's sources for the API reference

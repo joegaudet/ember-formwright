@@ -9,6 +9,9 @@ coverage/
 testem.log
 docs/site/demo/
 docs/site/guide/
+# The stories page (Jig), built from test-app by `pnpm stories:build`.
+docs/site/stories/
+test-app/dist-jig/
 docs/site/404.html
 docs/api/
 docs/api-md/
