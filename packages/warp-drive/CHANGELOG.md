@@ -1,5 +1,13 @@
 # @ember-formwright/warp-drive
 
+## 3.0.0
+
+### Patch Changes
+
+- Updated dependencies [28aa7fd]
+- Updated dependencies [be8b3df]
+  - @ember-formwright/ember@3.0.0
+
 ## 2.0.1
 
 ### Patch Changes

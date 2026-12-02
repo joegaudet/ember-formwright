@@ -1,5 +1,11 @@
 # @ember-formwright/test-support
 
+## 3.0.0
+
+### Patch Changes
+
+- be8b3df: Type checks in package source use `@sindresorhus/is` (`isString`, `isFunction`, …) instead of `typeof`, and a lint rule keeps it that way. `@sindresorhus/is` is a new runtime dependency. `isNumber` rejects `NaN`, so a `NaN` reaching a numeric check now takes the non-number branch.
+
 ## 2.0.1
 
 No changes in this release.
