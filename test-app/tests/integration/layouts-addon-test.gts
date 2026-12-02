@@ -11,6 +11,8 @@ import {
   CheckboxAfter,
 } from '@ember-formwright/layouts'
 import { TestForm } from 'test-app/tests/helpers/test-form'
+// The add-on's styles, as an app loads them: the layouts' visual order depends on them.
+import '@ember-formwright/layouts/layouts.css'
 
 registerLayouts()
 
@@ -85,6 +87,9 @@ module('Integration | @ember-formwright/layouts', function (hooks) {
     assert.dom(`${field} > .fw-control-area + label.fw-label`).exists()
     await click(`${field} label`)
     assert.true(model.agree, 'the label still toggles the checkbox')
+    const box = document.querySelector(`${field} input`)!.getBoundingClientRect()
+    const label = document.querySelector(`${field} label`)!.getBoundingClientRect()
+    assert.true(box.right <= label.left, 'the label shows after the checkbox, not before it')
     await a11yAudit()
   })
 

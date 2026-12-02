@@ -92,8 +92,10 @@
   align-items: center;
 }
 
-/* The core theme reorders a checkbox's label with CSS; here the markup is already in order. */
-.fw-field:has(> .fw-checkbox-after-label) > .fw-label {
+/* The core theme reorders a checkbox's label and control with CSS; here the markup is already
+   in order, so both go back to the source order. */
+.fw-field:has(> .fw-checkbox-after-label) > .fw-label,
+.fw-field:has(> .fw-checkbox-after-label) > .fw-control-area {
   order: 0;
 }
 
