@@ -13,7 +13,8 @@
     "build:demo": "FW_DEMO=1 vite build --outDir ../docs/site/demo --emptyOutDir",
     "start": "vite",
     "typecheck": "ember-tsc --noEmit",
-    "test": "vite build --mode development && testem ci --port 0"
+    "test": "vite build --mode development && testem ci --port 0",
+    "build:jig": "JIG_BUILD=1 vite build"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
@@ -46,6 +47,9 @@
     "@glimmer/tracking": "^1.1.2",
     "@glint/ember-tsc": "^1.14.2",
     "@glint/template": "^1.9.0",
+    "@jig-ts/ember": "^0.2.0",
+    "@jig-ts/test": "^0.2.0",
+    "@jig-ts/vite": "^0.2.0",
     "@maskito/core": "^5.6.1",
     "@maskito/kit": "^5.6.1",
     "@maskito/phone": "^5.6.1",

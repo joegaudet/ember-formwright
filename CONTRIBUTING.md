@@ -95,6 +95,15 @@ and the release script opens the version PR as the person releasing. To set the 
   as you'd want a reader to write theirs.
 - Callouts are `<div class="callout">` blocks with a blank line inside, so markdown still works.
 
+## Stories
+
+Each component and control has a story in `test-app/app/stories/`, shown with
+[Jig](https://joegaudet.com/jig/). `pnpm start` serves them at http://localhost:4200/jig/, and
+`pnpm stories:build` builds them into `docs/site/stories/`, which Pages publishes. Each story is
+also a test in `pnpm test` (`test-app/tests/stories-test.ts`): it must render with no error.
+The stories page loads `test-app/jig/joinery-*.css`, so the stories have Joinery's look; the app
+and its tests keep Formwright's own theme.
+
 ## The website
 
 `docs/site/` is hand-written HTML, not generated; the live demo is `test-app/app`, built into

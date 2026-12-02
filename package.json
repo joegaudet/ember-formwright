@@ -19,6 +19,7 @@
     "test:examples": "pnpm --filter './examples/*' run test",
     "demo:build": "pnpm --filter test-app run build:demo",
     "guide:build": "pnpm --filter docs-app run build",
+    "stories:build": "pnpm --filter test-app run build:jig && rm -rf docs/site/stories && cp -R test-app/dist-jig docs/site/stories",
     "guide:start": "pnpm --filter docs-app start",
     "start": "pnpm --filter test-app start",
     "release": "pnpm build && node scripts/publish.mjs",
