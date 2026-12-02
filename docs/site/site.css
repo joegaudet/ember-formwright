@@ -162,6 +162,8 @@
     linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
   background-size: 48px 48px;
+  /* Pico sets no-repeat on each pseudo-element. Without this line, one cell shows. */
+  background-repeat: repeat;
   -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 25%, transparent 75%);
   mask-image: radial-gradient(ellipse at 50% 40%, #000 25%, transparent 75%);
 }
