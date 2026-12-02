@@ -1,5 +1,11 @@
 # @ember-formwright/real-enums
 
+## 3.0.0
+
+### Patch Changes
+
+- 5728ade: Doc comments on each control's signature, `formatSize`, `nativeDateLibrary`, `FormatOptions`, `EnumMember`, `EnumOptionsFilter` and the harness members that had none, which now show in editors and in the API reference at https://joegaudet.com/ember-formwright/api/. `@ember-formwright/layouts` now exports `ActionsSignature`, the type of the `Actions` bar.
+
 ## 2.0.1
 
 No changes in this release.

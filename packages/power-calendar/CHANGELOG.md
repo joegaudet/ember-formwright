@@ -1,5 +1,16 @@
 # @ember-formwright/power-calendar
 
+## 3.0.0
+
+### Patch Changes
+
+- 5728ade: Doc comments on each control's signature, `formatSize`, `nativeDateLibrary`, `FormatOptions`, `EnumMember`, `EnumOptionsFilter` and the harness members that had none, which now show in editors and in the API reference at https://joegaudet.com/ember-formwright/api/. `@ember-formwright/layouts` now exports `ActionsSignature`, the type of the `Actions` bar.
+- be8b3df: Type checks in package source use `@sindresorhus/is` (`isString`, `isFunction`, …) instead of `typeof`, and a lint rule keeps it that way. `@sindresorhus/is` is a new runtime dependency. `isNumber` rejects `NaN`, so a `NaN` reaching a numeric check now takes the non-number branch.
+- Updated dependencies [28aa7fd]
+- Updated dependencies [be8b3df]
+  - @ember-formwright/ember@3.0.0
+  - @ember-formwright/test-support@3.0.0
+
 ## 2.0.1
 
 ### Patch Changes
