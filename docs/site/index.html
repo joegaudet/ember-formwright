@@ -77,16 +77,12 @@
       <div class="container hero">
         <div class="hero-copy">
           <p class="eyebrow">Forms for Ember 6.12 LTS and 7</p>
-          <h1>
-            Write the form.
-            <span class="gradient-text">The wiring writes itself.</span>
-          </h1>
+          <h1>Accessible forms <span class="gradient-text">for Ember</span>.</h1>
           <p class="hero-sub">
-            One <code>&lt;Form&gt;</code>, one <code>&lt;f.Field&gt;</code>. Labels, ids, errors,
-            <code>aria-invalid</code>, dirty state, reset and nested saves are handled. Bring any
-            validator (zod, valibot, any Standard Schema) and any data layer (WarpDrive, ember-data,
-            ember-changeset, plain objects). Then test it with harnesses that read the way your
-            users do.
+            Write one <code>&lt;Form&gt;</code> and one <code>&lt;f.Field&gt;</code> for each field.
+            Formwright adds the label, the id, the error, <code>aria-invalid</code>, the dirty
+            state, reset and nested saves. Use any Standard Schema validator, such as zod or
+            valibot, and any data layer: WarpDrive, ember-data, ember-changeset or plain objects.
           </p>
           <div class="hero-actions">
             <a href="#demo" role="button">Try the demo</a>
@@ -128,7 +124,7 @@
       <section id="why">
         <p class="eyebrow">Why</p>
         <h2>
-          A field is ten things. You should write one.<a
+          Formwright writes the ten parts of an accessible field<a
             class="section-link"
             href="#why"
             aria-label="Link to “A field is ten things. You should write one.”"
@@ -230,7 +226,7 @@
       <section id="usage">
         <p class="eyebrow">Usage</p>
         <h2>
-          Strict mode, named args, nothing to register<a
+          Import Form into a .gts file<a
             class="section-link"
             href="#usage"
             aria-label="Link to “Strict mode, named args, nothing to register”"
@@ -392,7 +388,7 @@ const validator = (user: User) =&gt; ({
       <section id="states">
         <p class="eyebrow">States</p>
         <h2>
-          One state machine, any data layer<a
+          Four form states, with any data layer<a
             class="section-link"
             href="#states"
             aria-label="Link to “One state machine, any data layer”"
@@ -529,7 +525,7 @@ export const UserValidations = {
       <section id="testing">
         <p class="eyebrow">Testing</p>
         <h2>
-          Harnesses: tests that read like your users<a
+          Test each form with a harness class<a
             class="section-link"
             href="#testing"
             aria-label="Link to “Harnesses: tests that read like your users”"
@@ -861,7 +857,9 @@ setDefaultAdapter(warpDriveAdapter)</code></pre>
 
       <section id="demo">
         <p class="eyebrow">Demo</p>
-        <h2>Try it<a class="section-link" href="#demo" aria-label="Link to “Try it”">#</a></h2>
+        <h2>
+          The live demo<a class="section-link" href="#demo" aria-label="Link to “Try it”">#</a>
+        </h2>
         <p>
           This is the real addon, built from the repository's test app. Submit it empty, fix the
           errors one by one, open the inline editor, and watch the model change on the right.
@@ -882,7 +880,7 @@ setDefaultAdapter(warpDriveAdapter)</code></pre>
       <section id="migrating">
         <p class="eyebrow">Coming from ember-foxy-forms</p>
         <h2>
-          Formwright is its successor<a
+          Moving from ember-foxy-forms<a
             class="section-link"
             href="#migrating"
             aria-label="Link to “Formwright is its successor”"
