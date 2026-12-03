@@ -162,6 +162,7 @@ they rendered or last saved.
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | [`@ember-formwright/warp-drive`](packages/warp-drive)         | WarpDrive / ember-data records: save, rollback, server errors, nested new records.                                    |
 | [`@ember-formwright/changeset`](packages/changeset)           | ember-changeset: edits buffered until a valid submit, validations, rollback.                                          |
+| [`@ember-formwright/millwork`](packages/millwork)             | [Millwork](https://joegaudet.com/millwork/) shapes: nested paths, dirty state, rollback by path.                      |
 | [`@ember-formwright/real-enums`](packages/real-enums)         | [real-enums](https://joegaudet.com/real-enums/) classes as options.                                                   |
 | [`@ember-formwright/maskito`](packages/maskito)               | A `masked` control powered by Maskito, and a `phone` control (`@ember-formwright/maskito/phone`) storing E.164.       |
 | [`@ember-formwright/power-select`](packages/power-select)     | Searchable, async and multiple selects powered by ember-power-select.                                                 |

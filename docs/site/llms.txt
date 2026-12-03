@@ -25,6 +25,8 @@ import { Form } from '@ember-formwright/ember'
   Actions bar
 - `@ember-formwright/warp-drive`: a model adapter for WarpDrive / ember-data records
 - `@ember-formwright/changeset`: a model adapter and validator for ember-changeset
+- `@ember-formwright/millwork`: a model adapter for Millwork shapes: nested paths, dirty state and
+  rollback
 - `@ember-formwright/real-enums`: real-enums classes as select, radio and checkbox options
 - `@ember-formwright/power-select`: searchable, async and multiple selects
 - `@ember-formwright/power-calendar`: date and date-range pickers

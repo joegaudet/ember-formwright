@@ -24,6 +24,7 @@ const PAGES = [
   'controls/rich-text.md',
   'going-further/data-layers.md',
   'going-further/changesets.md',
+  'going-further/millwork.md',
   'going-further/theming.md',
   'going-further/testing.md',
   'reference/api.md',

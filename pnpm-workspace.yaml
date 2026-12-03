@@ -18,6 +18,7 @@ overrides:
   '@ember-formwright/file-upload': 'workspace:*'
   '@ember-formwright/layouts': 'workspace:*'
   '@ember-formwright/maskito': 'workspace:*'
+  '@ember-formwright/millwork': 'workspace:*'
   '@ember-formwright/power-calendar': 'workspace:*'
   '@ember-formwright/power-select': 'workspace:*'
   # Kolay pins an older @glint/template; one copy keeps template types compatible.

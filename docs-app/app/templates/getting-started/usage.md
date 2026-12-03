@@ -17,6 +17,8 @@ A form owns a model, saves it on submit, and can reset it to the values it last 
 - **An ember-changeset changeset**, with `@ember-formwright/changeset`. Edits stay in the
   changeset until a valid submit applies and saves them. Reset calls `changeset.rollback()`.
   See [Changesets](../going-further/changesets.md).
+- **A Millwork shape**, with `@ember-formwright/millwork`. Fields edit nested paths such as
+  `items.0.sku`, and reset calls `shape.rollback()`. See [Millwork](../going-further/millwork.md).
 
 ## Submitting
 
