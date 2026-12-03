@@ -78,8 +78,7 @@ class ContactForm extends FormHarness {
 }
 
 await contact.phone.fillIn('2125550123') // like a paste: Maskito shapes it
-assert.strictEqual(contact.phone.value, '+1 212 555-0123')
-assert.strictEqual(model.phone, '+12125550123')
+await contact.phone.read('value').should.equal('+1 212 555-0123') // the model gets '+12125550123'
 ```
 
 ### Known limits

@@ -6,7 +6,23 @@ Every example in this guide has a **Test** tab with the test that covers it. For
 ARIA assertions, see [Accessibility testing](../accessibility/testing.md).
 
 ```bash
-npm install --save-dev @ember-formwright/test-support
+npm install --save-dev @ember-formwright/test-support @harnessed-ts/should
+```
+
+The harnesses are [Harnessed](https://joegaudet.com/harnessed/) component harnesses. Import
+`should` once, in `tests/test-helper.ts`:
+
+```ts
+import '@harnessed-ts/should/register'
+```
+
+A `should` assertion throws when it fails, and QUnit does not count it. So that a test with only
+`should` assertions does not fail as a test with no assertions, add this hook in `start()`:
+
+```ts
+QUnit.hooks.afterEach(function (assert) {
+  if (QUnit.config.current.assertions.length === 0) assert.expect(0)
+})
 ```
 
 ## A form is a class
@@ -36,7 +52,7 @@ export class SignupForm extends FormHarness {
 ```
 
 ```ts
-test('signing up', async function (assert) {
+test('signing up', async function () {
   await render(<template><Signup /></template>)
   const signup = new SignupForm()
 
@@ -45,9 +61,26 @@ test('signing up', async function (assert) {
   await signup.address.city.fillIn('Lisbon')
   await signup.submit()
 
-  assert.deepEqual(signup.terms.errors, ['Please accept the terms'])
+  await signup.terms.read('errors').should.eql(['Please accept the terms'])
+  await signup.terms.read('isInvalid').should.be.true()
 })
 ```
+
+## Assertions
+
+Await every `should` assertion. Three forms cover a form test:
+
+- **A getter**: `read(name)` reads it as a promise, so it gets a `should`:
+  `await signup.email.read('value').should.equal('ada@example.com')`.
+- **A method**: each method that returns a promise has a `should`:
+  `await owner.options().should.eql(['Ada', 'Grace'])`. `read(name, ...args)` also calls a
+  method that does not return a promise: `await body.read('isActive', 'bold').should.be.true()`.
+- **The element**: `await signup.should.not.be.absent()` and
+  `await signup.email.should.be.absent()` assert on the form or field element.
+
+The terms are those of [`@harnessed-ts/should`](https://joegaudet.com/harnessed/guide/):
+`equal`, `eql`, `include`, `match`, `null()`, `true()`, `false()`, with `not`.
+Do not assert on an action such as `submit`: an assertion can call its method again.
 
 Each child harness is created once, the first time you read it, and kept: `signup.email` is the
 same object for the life of `signup`. Only the DOM lookup behind it runs on every read, so a
@@ -58,16 +91,16 @@ standard decorators, write `accessor`.
 
 ## Field harnesses
 
-| Class                  | For                                      | Adds                                                                                                                                      |
-| ---------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `FieldHarness`         | any field                                | `label`, `hint`, `errors`, `isInvalid`, `isDirty`, `isRequired`, `isDisabled`, `control`, `displayText`, `edit()`, `commit()`, `cancel()` |
-| `InputHarness`         | text-like controls, `textarea`, `masked` | `fillIn(text)`, `value`                                                                                                                   |
-| `NumberHarness`        | `number`, `range`                        | `fillIn(n)`, `value`                                                                                                                      |
-| `CurrencyHarness`      | `currency`                               | `fillIn(text)` (then blurs), `value` (as shown)                                                                                           |
-| `SelectHarness`        | `select`                                 | `select(key)`, `value`, `options`                                                                                                         |
-| `RadioHarness`         | `radio`                                  | `select(key)`, `value`, `options`                                                                                                         |
-| `CheckboxHarness`      | `checkbox`                               | `check()`, `uncheck()`, `toggle()`, `value`                                                                                               |
-| `CheckboxGroupHarness` | `checkbox-group`                         | `select(keys)`, `toggle(key)`, `value`                                                                                                    |
+| Class                  | For                                      | Adds                                                                                                                                                                                                                                                                   |
+| ---------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FieldHarness`         | any field                                | `label`, `hint`, `errors`, `isInvalid`, `isDirty`, `isRequired`, `isDisabled`, `isFocused`, `hasLegend`, `descriptions`, `characterCount`, `control`, `displayText`, `controlAttribute(name)`, `isOptionDisabled(key)`, `edit()`, `commit()`, `cancel()`, `read(name)` |
+| `InputHarness`         | text-like controls, `textarea`, `masked` | `fillIn(text)`, `value`                                                                                                                                                                                                                                                |
+| `NumberHarness`        | `number`, `range`                        | `fillIn(n)`, `value`                                                                                                                                                                                                                                                   |
+| `CurrencyHarness`      | `currency`                               | `fillIn(text)` (then blurs), `value` (as shown)                                                                                                                                                                                                                        |
+| `SelectHarness`        | `select`                                 | `select(key)`, `value`, `options`                                                                                                                                                                                                                                      |
+| `RadioHarness`         | `radio`                                  | `select(key)`, `value`, `options`                                                                                                                                                                                                                                      |
+| `CheckboxHarness`      | `checkbox`                               | `check()`, `uncheck()`, `toggle()`, `value`                                                                                                                                                                                                                            |
+| `CheckboxGroupHarness` | `checkbox-group`                         | `select(keys)`, `toggle(key)`, `value`                                                                                                                                                                                                                                 |
 
 A harness pointed at the wrong control fails with a message that says so.
 
@@ -82,11 +115,17 @@ The add-on controls ship their own harnesses, each extending `FieldHarness`:
 | `RichTextHarness`    | `@ember-formwright/tiptap/test-support`         | [`rich-text`](../controls/rich-text.md#testing)                                |
 
 A `FormHarness` has `submit()`, `reset()`, `errors` (form-level), `status`, `isDirty` and
-`isSubmitting`, and `field(path, Class)` / `form(name, Class)` for one-off lookups.
+`isSubmitting`, `read(name)`, and `field(path, Class)` / `form(name, Class)` for one-off lookups.
+
+A form or field harness extends `ComponentHarness` from `@harnessed-ts/core`. It finds its
+element through the selectors below, so it addresses one form or one field: `nth(0)` is the
+harness itself, and other indexes throw. Harnessed element decorators such as `@ByRole` do not
+work inside a form harness.
 
 ## Custom controls
 
 Subclass `FieldHarness` with getters and actions that match how a user operates the control.
+A getter of your own gets a `should` through `read(name)` too.
 The [custom controls](../controls/custom-controls.md) page has a rating control and its
 harness.
 

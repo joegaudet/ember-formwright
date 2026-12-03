@@ -59,7 +59,7 @@ class ApplicationForm extends FormHarness {
 await form.resume.select(new File(['%PDF'], 'cv.pdf', { type: 'application/pdf' }))
 await form.resume.drop(photo)
 await form.resume.waitForUploads() // select and drop don't wait for @upload
-assert.deepEqual(form.resume.files, ['cv.pdf'])
+await form.resume.read('files').should.eql(['cv.pdf'])
 await form.resume.remove('cv.pdf')
 ```
 

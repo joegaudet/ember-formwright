@@ -74,11 +74,17 @@ Validation messages come from your validator. See [Catalogs](catalogs.md).
 and accents it, so a string that skipped the translator stands out.
 
 ```ts
-import { registerTranslator, pseudoTranslator } from '@ember-formwright/test-support'
+import { FormHarness, registerTranslator, pseudoTranslator } from '@ember-formwright/test-support'
 
-test('every string is translated', async function (assert) {
+class SignupHarness extends FormHarness {
+  get submitText() {
+    return this.element.querySelector('[data-test-fw-submit]')?.textContent?.trim()
+  }
+}
+
+test('every string is translated', async function () {
   registerTranslator(pseudoTranslator) // before render
   await render(<template><SignupForm /></template>)
-  assert.dom('[data-test-fw-submit]').hasText('⟦Śũƀɱĩţ⟧')
+  await new SignupHarness().read('submitText').should.equal('⟦Śũƀɱĩţ⟧')
 })
 ```

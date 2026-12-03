@@ -12,6 +12,6 @@ Import `@harnessed-ts/should/register` once in `tests/test-helper.ts` to use `sh
 
 `read(name, ...args)` also calls a method that does not return a promise, such as `isActive('bold')`.
 
-New field readers: `isFocused`, `hasLegend` and `characterCount` getters, and the async methods `controlAttribute(name)` and `isOptionDisabled(key)`.
+New field readers: `isFocused`, `hasLegend`, `descriptions` and `characterCount` getters, and the async methods `controlAttribute(name)` and `isOptionDisabled(key)`.
 
 A form or field harness finds one element, so `nth(0)` returns the harness and other indexes throw.

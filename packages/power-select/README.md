@@ -56,7 +56,7 @@ class TaskForm extends FormHarness {
 
 await task.owner.search('ada') // waits for @search
 await task.owner.select('Ada Lovelace')
-assert.deepEqual(task.owner.selected, ['Ada Lovelace'])
+await task.owner.read('selected').should.eql(['Ada Lovelace'])
 await task.owner.clear()
 ```
 

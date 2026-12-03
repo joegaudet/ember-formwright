@@ -76,7 +76,7 @@ while it uploads.
 await form.resume.select(new File(['%PDF'], 'cv.pdf', { type: 'application/pdf' }))
 await form.attachments.drop(photo)
 await form.attachments.waitForUploads()
-assert.deepEqual(form.attachments.files, ['cv.pdf', 'photo.png'])
+await form.attachments.read('files').should.eql(['cv.pdf', 'photo.png'])
 ```
 
 <div class="callout">
