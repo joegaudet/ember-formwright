@@ -203,9 +203,11 @@ export function plan(root) {
 /** Writes the footers. Returns the paths that changed. */
 export function write(root) {
   const changed = []
-  for (const [path, [text]] of plan(root)) {
+  for (const [path, [text, squashed]] of plan(root)) {
     const file = join(root, path)
-    if (existsSync(file) && readFileSync(file, 'utf8') === text) continue
+    const now = existsSync(file) ? readFileSync(file, 'utf8') : null
+    // A page that differs only in layout (a formatter) keeps its layout.
+    if (now !== null && (now === text || (squashed && squash(now) === squash(text)))) continue
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, text)
     changed.push(path)

@@ -1,14 +1,14 @@
 /* The Ember Workbench footer. Written by the footer kit (ember-workbench/footer/ in
    joegaudet.github.io). Do not edit this copy.
-   It has its own tokens. A site can set --wb-accent (the link colour) and --wb-max (the
-   width of the content) on .wb-footer or on :root. */
+   It has its own tokens. A site can set --wb-accent (the link colour), --wb-max (the width of
+   the content) and --wb-gutter (the space at the sides) on .wb-footer or on :root. */
 
 .wb-footer {
   --wb-ink: light-dark(#1a1217, #f6f1f4);
   --wb-muted: light-dark(#6a5d64, #a99ea6);
   --wb-line: light-dark(#ece5e8, #2b232f);
   --wb-bg: light-dark(#faf7f8, #141017);
-  padding: 2.25rem max(4vw, 1rem) 2rem;
+  padding: 2.25rem var(--wb-gutter, max(4vw, 1rem)) 2rem;
   border-top: 1px solid var(--wb-line);
   background: var(--wb-bg);
   color: var(--wb-muted);
@@ -111,6 +111,7 @@
 .wb-tools li {
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .wb-notice {
