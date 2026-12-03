@@ -8,6 +8,11 @@ import NewsletterForm, { createModel } from 'docs-app/examples/theming-custom'
 class NewsletterHarness extends FormHarness {
   static formName = 'newsletter'
   @field(InputHarness) declare email: InputHarness
+
+  /** The form's `--fw-accent` custom property. */
+  get accent(): string {
+    return getComputedStyle(this.element).getPropertyValue('--fw-accent').trim()
+  }
 }
 
 module('Example | theming-custom', function (hooks) {
@@ -18,8 +23,7 @@ module('Example | theming-custom', function (hooks) {
     await render(<template><NewsletterForm @model={{model}} /></template>)
     const newsletter = new NewsletterHarness()
 
-    const accent = getComputedStyle(newsletter.element).getPropertyValue('--fw-accent').trim()
-    assert.strictEqual(accent, '#c2410c')
+    await newsletter.read('accent').should.equal('#c2410c')
     await newsletter.email.fillIn('ada@example.com')
     assert.strictEqual(model.email, 'ada@example.com')
     await a11yAudit()

@@ -94,7 +94,14 @@ module('Integration | test-support on Harnessed', function (hooks) {
     await render(
       <template>
         <Form @model={{model}} @name="extra" as |f|>
-          <f.Field @for="bio" @control="textarea" @label="Bio" @maxLength={{200}} @showCount={{true}} />
+          <f.Field
+            @for="bio"
+            @control="textarea"
+            @label="Bio"
+            @hint="About you"
+            @maxLength={{200}}
+            @showCount={{true}}
+          />
           <f.Field @for="email" @control="email" @label="Email" />
           <f.Field @for="size" @control="radio" @label="Size" @options={{SIZES}} />
           <f.Field
@@ -114,6 +121,7 @@ module('Integration | test-support on Harnessed', function (hooks) {
     await extra.email.controlAttribute('type').should.equal('email')
     await extra.bio.read('characterCount').should.equal('5 / 200')
     await extra.size.read('hasLegend').should.be.true()
+    await extra.bio.read('descriptions').should.include('About you')
     await extra.email.read('hasLegend').should.be.false()
     await extra.toppings.isOptionDisabled('olives').should.be.true()
     await extra.toppings.isOptionDisabled('basil').should.be.false()

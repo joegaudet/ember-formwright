@@ -23,7 +23,7 @@ module('Example | controls-rich-text', function (hooks) {
     await post.body.setContent('<p>Shipping today</p>')
     await post.body.selectAll()
     await post.body.press('bold')
-    assert.true(post.body.isActive('bold'))
+    await post.body.read('isActive', 'bold').should.be.true()
     assert.strictEqual(model.body, '<p><strong>Shipping today</strong></p>')
 
     await post.body.press('undo')

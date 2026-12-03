@@ -18,8 +18,8 @@ module('Example | controls-radio', function (hooks) {
     await render(<template><DeliveryForm @model={{model}} /></template>)
     const delivery = new DeliveryHarness()
 
-    assert.strictEqual(delivery.speed.label, 'Delivery speed')
-    assert.dom('[data-test-fw-field="speed"] fieldset legend').exists()
+    await delivery.speed.read('label').should.equal('Delivery speed')
+    await delivery.speed.read('hasLegend').should.be.true()
     await delivery.speed.select('express')
     assert.strictEqual(model.speed, 'express')
     await a11yAudit()

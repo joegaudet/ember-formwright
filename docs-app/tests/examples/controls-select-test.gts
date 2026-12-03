@@ -20,15 +20,15 @@ module('Example | controls-select', function (hooks) {
     await render(<template><SelectControls @model={{model}} /></template>)
     const checkout = new CheckoutHarness()
 
-    assert.strictEqual(checkout.country.value, null, 'the placeholder shows')
+    await checkout.country.read('value').should.be.null() // the placeholder shows
     await checkout.country.select('jp')
     assert.deepEqual(model.country, { code: 'jp', name: 'Japan' })
 
     await checkout.size.select('XL')
     assert.strictEqual(model.size, 'XL')
 
-    assert.deepEqual(checkout.plan.options, ['hobby', 'team', 'enterprise'])
-    assert.dom('[data-test-fw-option="enterprise"]').isDisabled()
+    await checkout.plan.read('options').should.eql(['hobby', 'team', 'enterprise'])
+    await checkout.plan.isOptionDisabled('enterprise').should.be.true()
     await checkout.plan.select('hobby')
     assert.strictEqual(model.plan, 'hobby')
     await a11yAudit()

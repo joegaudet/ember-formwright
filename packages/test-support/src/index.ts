@@ -221,6 +221,18 @@ export class FieldHarness extends ComponentHarness {
     return this.element.querySelector('legend[data-test-fw-label]') !== null
   }
 
+  /**
+   * The texts that describe the field to assistive technology: what its `aria-describedby`
+   * points at (the hint and the errors). Empty texts are left out.
+   */
+  get descriptions(): string[] {
+    const ids = this.element.querySelector('[aria-describedby]')?.getAttribute('aria-describedby')
+    return (ids ?? '')
+      .split(/\s+/)
+      .map(id => (id ? document.getElementById(id)?.textContent?.trim() : undefined))
+      .filter((text): text is string => Boolean(text))
+  }
+
   /** The character count that `@showCount` shows, e.g. "7 / 200". */
   get characterCount(): string | undefined {
     return this.element.querySelector('[data-test-fw-count]')?.textContent?.trim()

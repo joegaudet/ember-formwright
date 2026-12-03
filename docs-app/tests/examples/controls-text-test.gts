@@ -8,6 +8,7 @@ import TextControls, { createModel } from 'docs-app/examples/controls-text'
 class PersonHarness extends FormHarness {
   static formName = 'person'
   @field(InputHarness) declare email: InputHarness
+  @field(InputHarness) declare meeting: InputHarness
   @field(InputHarness) declare birthday: InputHarness
   @field(InputHarness) declare color: InputHarness
 }
@@ -20,11 +21,11 @@ module('Example | controls-text', function (hooks) {
     await render(<template><TextControls @model={{model}} /></template>)
     const person = new PersonHarness()
 
-    assert.dom(person.email.control).hasAttribute('type', 'email')
-    assert.dom('[data-test-fw-field="meeting"] input').hasAttribute('type', 'datetime-local')
+    await person.email.controlAttribute('type').should.equal('email')
+    await person.meeting.controlAttribute('type').should.equal('datetime-local')
     await person.birthday.fillIn('1815-12-10')
     assert.strictEqual(model.birthday, '1815-12-10')
-    assert.strictEqual(person.color.value, '#4f46e5')
+    await person.color.read('value').should.equal('#4f46e5')
     await a11yAudit()
   })
 })

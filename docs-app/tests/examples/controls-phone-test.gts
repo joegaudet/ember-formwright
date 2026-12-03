@@ -21,19 +21,20 @@ module('Example | controls-phone', function (hooks) {
     await render(<template><ContactForm @model={{model}} /></template>)
     const contact = new ContactHarness()
 
-    assert.strictEqual(contact.phone.value, '+1 212 555-0123', 'the stored number, formatted')
+    // The stored number, formatted.
+    await contact.phone.read('value').should.equal('+1 212 555-0123')
 
     await contact.mobile.fillIn('07700900123')
-    assert.strictEqual(contact.mobile.value, '+44 7700 900123')
+    await contact.mobile.read('value').should.equal('+44 7700 900123')
     assert.strictEqual(model.mobile, '+447700900123')
 
     await contact.office.fillIn('+33612')
     await contact.submit()
-    assert.deepEqual(contact.office.errors, ['That number looks off'])
+    await contact.office.read('errors').should.eql(['That number looks off'])
 
     await contact.office.fillIn('+33612345678')
     assert.strictEqual(model.office, '+33612345678')
-    assert.deepEqual(contact.office.errors, [])
+    await contact.office.read('errors').should.eql([])
     await a11yAudit()
   })
 })

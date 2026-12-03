@@ -26,14 +26,14 @@ module('Example | validation-zod', function (hooks) {
     await registration.confirm.fillIn('engine')
     await registration.submit()
 
-    assert.deepEqual(registration.email.errors, ['That email looks off'])
-    assert.deepEqual(registration.confirm.errors, ['Passwords must match'])
-    assert.deepEqual(registration.age.errors, ['Enter your age'])
-    assert.dom(registration.email.control).isFocused('focus moves to the first invalid field')
+    await registration.email.read('errors').should.eql(['That email looks off'])
+    await registration.confirm.read('errors').should.eql(['Passwords must match'])
+    await registration.age.read('errors').should.eql(['Enter your age'])
+    await registration.email.read('isFocused').should.be.true() // focus moves to the first invalid field
     await a11yAudit()
 
     await registration.confirm.fillIn('analytical')
-    assert.deepEqual(registration.confirm.errors, [])
+    await registration.confirm.read('errors').should.eql([])
     assert.strictEqual(model.confirm, 'analytical')
   })
 })

@@ -32,8 +32,10 @@ module('Example | custom-rating', function (hooks) {
     await render(<template><FeedbackForm @model={{model}} /></template>)
     const feedback = new FeedbackHarness()
 
-    assert.strictEqual(feedback.quality.value, 4)
-    assert.strictEqual(feedback.quality.label, 'Product quality', 'group controls get a legend')
+    await feedback.quality.read('value').should.equal(4)
+    // Group controls get a legend.
+    await feedback.quality.read('hasLegend').should.be.true()
+    await feedback.quality.read('label').should.equal('Product quality')
     await feedback.support.rate(5)
     assert.strictEqual(model.support, 5)
     await a11yAudit()

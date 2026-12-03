@@ -23,12 +23,12 @@ module('Example | controls-power-select', function (hooks) {
     await ticket.owner.search('hop')
     await ticket.owner.select('Grace Hopper')
     assert.strictEqual(model.owner?.name, 'Grace Hopper')
-    assert.deepEqual(ticket.owner.selected, ['Grace Hopper grace@example.com'])
+    await ticket.owner.read('selected').should.eql(['Grace Hopper grace@example.com'])
 
     await ticket.owner.clear()
     assert.strictEqual(model.owner, null)
 
-    assert.deepEqual(ticket.watchers.selected, ['Grace Hopper'])
+    await ticket.watchers.read('selected').should.eql(['Grace Hopper'])
     await ticket.watchers.select('Alan Turing')
     assert.deepEqual(model.watchers, [2, 3], 'stores the ids')
     await a11yAudit()

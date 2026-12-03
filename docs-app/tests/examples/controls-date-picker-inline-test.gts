@@ -19,15 +19,15 @@ module('Example | controls-date-picker-inline', function (hooks) {
     await render(<template><ReleaseForm @model={{model}} /></template>)
     const release = new ReleaseHarness()
 
-    assert.strictEqual(release.shipsOn.displayText, 'Wednesday, November 18, 2026')
+    await release.shipsOn.read('displayText').should.equal('Wednesday, November 18, 2026')
     await release.shipsOn.edit()
-    assert.true(await release.shipsOn.isDayDisabled('2026-11-21'), 'a Saturday')
-    assert.true(await release.shipsOn.isDayDisabled('2026-12-21'), 'after @max')
+    await release.shipsOn.isDayDisabled('2026-11-21').should.be.true() // a Saturday
+    await release.shipsOn.isDayDisabled('2026-12-21').should.be.true() // after @max
 
     await release.shipsOn.select('2026-12-02')
     await release.shipsOn.commit()
     assert.deepEqual(model.shipsOn, new Date(2026, 11, 2), 'stores a Date')
-    assert.strictEqual(release.shipsOn.displayText, 'Wednesday, December 2, 2026')
+    await release.shipsOn.read('displayText').should.equal('Wednesday, December 2, 2026')
     await a11yAudit()
   })
 })

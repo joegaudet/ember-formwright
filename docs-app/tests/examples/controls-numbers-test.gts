@@ -22,12 +22,12 @@ module('Example | controls-numbers', function (hooks) {
 
     await order.quantity.fillIn(5)
     assert.strictEqual(model.quantity, 5)
-    assert.strictEqual(order.volume.value, 60)
-    assert.strictEqual(order.total.value, '1.499,50 €')
+    await order.volume.read('value').should.equal(60)
+    await order.total.read('value').should.equal('1.499,50 €')
 
     await order.total.fillIn('20,5')
     assert.strictEqual(model.total, 20.5)
-    assert.strictEqual(order.total.value, '20,50 €')
+    await order.total.read('value').should.equal('20,50 €')
     await a11yAudit()
   })
 })
