@@ -24,7 +24,7 @@ module('Example | getting-started', function (hooks) {
 
     assert.strictEqual(model.name, 'Ada')
     assert.strictEqual(model.email, 'ada@example.com')
-    assert.strictEqual(signup.email.hint, 'We never share it.')
+    await signup.email.read('hint').should.equal('We never share it.')
     await a11yAudit()
   })
 })

@@ -5,9 +5,18 @@ import { render } from '@ember/test-helpers'
 import { FormHarness, InputHarness, RadioHarness, field } from '@ember-formwright/test-support'
 import MemberForm, { createModel } from 'docs-app/examples/layouts-horizontal'
 
+/** Adds a read of the horizontal layout's two columns. */
+class ColumnsHarness extends InputHarness {
+  get hasLabelColumn(): boolean {
+    return (
+      this.element.querySelector(':scope > .fw-horizontal-label + .fw-horizontal-body') !== null
+    )
+  }
+}
+
 class MemberHarness extends FormHarness {
   static formName = 'member'
-  @field(InputHarness) declare email: InputHarness
+  @field(ColumnsHarness) declare email: ColumnsHarness
   @field(RadioHarness) declare role: RadioHarness
 }
 
@@ -19,8 +28,8 @@ module('Example | layouts-horizontal', function (hooks) {
     await render(<template><MemberForm @model={{model}} /></template>)
     const member = new MemberHarness()
 
-    assert.dom('[data-test-fw-field="email"] > .fw-horizontal-label + .fw-horizontal-body').exists()
-    assert.strictEqual(member.email.hint, 'Where invites go')
+    await member.email.read('hasLabelColumn').should.be.true()
+    await member.email.read('hint').should.equal('Where invites go')
     await member.email.fillIn('ada@example.com')
     await member.role.select('admin')
     assert.strictEqual(model.email, 'ada@example.com')

@@ -20,8 +20,8 @@ module('Example | field-layout', function (hooks) {
 
     await tweet.text.fillIn('Hello')
     assert.strictEqual(model.text, 'Hello')
-    assert.dom('[data-test-fw-count]').hasText('5 / 280')
-    assert.dom(tweet.text.control).hasAttribute('maxlength', '280')
+    await tweet.text.read('characterCount').should.equal('5 / 280')
+    await tweet.text.controlAttribute('maxlength').should.equal('280')
     await a11yAudit()
   })
 })

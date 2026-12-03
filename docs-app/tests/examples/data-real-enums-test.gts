@@ -19,11 +19,11 @@ module('Example | data-real-enums', function (hooks) {
     await render(<template><OrderForm @model={{model}} /></template>)
     const order = new OrderHarness()
 
-    assert.deepEqual(order.state.options, ['pending', 'shipped', 'delivered', 'cancelled'])
+    await order.state.read('options').should.eql(['pending', 'shipped', 'delivered', 'cancelled'])
     await order.state.select('delivered')
     assert.strictEqual(model.state, OrderState.Delivered)
 
-    assert.deepEqual(order.nextState.options, ['shipped', 'delivered', 'cancelled'])
+    await order.nextState.read('options').should.eql(['shipped', 'delivered', 'cancelled'])
     await order.nextState.select('cancelled')
     assert.strictEqual(model.nextState, 'cancelled')
     await a11yAudit()

@@ -57,7 +57,7 @@ class BookingForm extends FormHarness {
 
 await booking.checkIn.select('2026-03-04') // opens, pages to March 2026, clicks the 4th
 await booking.stay.selectRange('2026-03-04', '2026-03-09')
-assert.strictEqual(booking.checkIn.text, 'Mar 4, 2026')
+await booking.checkIn.read('text').should.equal('Mar 4, 2026')
 ```
 
 It also has `open()`, `close()`, `isOpen`, `month`, `nextMonth()`, `previousMonth()`,

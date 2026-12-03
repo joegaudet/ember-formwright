@@ -22,7 +22,7 @@ module('Example | controls-file-upload-upload', function (hooks) {
     const notes = new File(['minutes'], 'notes.txt', { type: 'text/plain' })
     const huge = new File([new Uint8Array(2_000_000)], 'huge.mov', { type: 'video/quicktime' })
     await message.attachments.select(notes, huge)
-    assert.deepEqual(message.attachments.uploading, ['notes.txt', 'huge.mov'])
+    await message.attachments.read('uploading').should.eql(['notes.txt', 'huge.mov'])
     await a11yAudit()
 
     await message.attachments.waitForUploads()
@@ -31,9 +31,9 @@ module('Example | controls-file-upload-upload', function (hooks) {
       ['notes.txt'],
       'stores what the upload resolved to',
     )
-    assert.deepEqual(message.attachments.failed, ['huge.mov'])
+    await message.attachments.read('failed').should.eql(['huge.mov'])
 
     await message.attachments.remove('huge.mov')
-    assert.deepEqual(message.attachments.files, ['notes.txt'])
+    await message.attachments.read('files').should.eql(['notes.txt'])
   })
 })

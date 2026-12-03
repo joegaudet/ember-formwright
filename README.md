@@ -202,7 +202,7 @@ await signup.email.fillIn('ada@example.com')
 await signup.plan.select('team')
 await signup.address.city.fillIn('Lisbon')
 await signup.submit()
-assert.deepEqual(signup.email.errors, [])
+await signup.email.read('errors').should.eql([])
 ```
 
 Every form renders normalized `data-test-fw-*` selectors that the harnesses use; see the

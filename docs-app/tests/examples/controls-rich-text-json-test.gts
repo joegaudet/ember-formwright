@@ -19,12 +19,12 @@ module('Example | controls-rich-text-json', function (hooks) {
     await render(<template><CommentForm @model={{model}} /></template>)
     const comment = new CommentHarness()
 
-    assert.deepEqual(comment.body.tools, ['bold', 'italic', 'bullet-list'])
+    await comment.body.read('tools').should.eql(['bold', 'italic', 'bullet-list'])
     await comment.submit()
-    assert.deepEqual(comment.body.errors, ['Write a comment first'])
+    await comment.body.read('errors').should.eql(['Write a comment first'])
 
     await comment.body.typeText('Looks good')
-    assert.deepEqual(comment.body.errors, [])
+    await comment.body.read('errors').should.eql([])
     assert.deepEqual(model.body, {
       type: 'doc',
       content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Looks good' }] }],

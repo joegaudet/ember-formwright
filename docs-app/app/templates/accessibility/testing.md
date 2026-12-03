@@ -11,12 +11,12 @@ npm install --save-dev ember-a11y-testing
 ```ts
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 
-test('a failed signup', async function (assert) {
+test('a failed signup', async function () {
   await render(<template><Signup /></template>)
   const signup = new SignupForm()
 
   await signup.submit()
-  assert.deepEqual(signup.email.errors, ['Enter your email'])
+  await signup.email.read('errors').should.eql(['Enter your email'])
   await a11yAudit() // with the errors showing
 })
 ```
@@ -28,13 +28,16 @@ open, while a file uploads.
 
 The [harnesses](../going-further/testing.md) find fields through `data-test-fw-*` selectors, not
 through ARIA, so a passing harness test does not prove a field is accessible. Assert the ARIA you
-rely on with `assert.dom`. `field.control` is the element a field's label points at:
+rely on with the field readers. `field.control` is the element a field's label points at:
 
 ```ts
 await signup.submit()
-assert.dom(signup.email.control).isFocused()
-assert.dom(signup.email.control).hasAttribute('aria-invalid', 'true')
+await signup.email.read('isFocused').should.be.true()
+await signup.email.controlAttribute('aria-invalid').should.equal('true')
+await signup.email.read('descriptions').should.eql(['Work address', 'Enter your email'])
 ```
+
+`descriptions` reads the texts that `aria-describedby` points at: the hint and the errors.
 
 The [overview](overview.md) example's test checks focus, `aria-describedby` and the live
 region this way.

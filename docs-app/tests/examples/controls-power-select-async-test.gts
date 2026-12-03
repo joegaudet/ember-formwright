@@ -19,15 +19,15 @@ module('Example | controls-power-select-async', function (hooks) {
     await render(<template><ProjectForm @model={{model}} /></template>)
     const project = new ProjectHarness()
 
-    assert.strictEqual(project.lead.displayText, 'Ada Lovelace')
+    await project.lead.read('displayText').should.equal('Ada Lovelace')
     await project.lead.edit()
     await project.lead.search('marg')
-    assert.deepEqual(await project.lead.options(), ['Margaret Hamilton'])
+    await project.lead.options().should.eql(['Margaret Hamilton'])
     await project.lead.select('Margaret Hamilton')
     await project.lead.commit()
 
     assert.strictEqual(model.lead?.name, 'Margaret Hamilton')
-    assert.strictEqual(project.lead.displayText, 'Margaret Hamilton')
+    await project.lead.read('displayText').should.equal('Margaret Hamilton')
     await a11yAudit()
   })
 })

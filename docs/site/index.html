@@ -539,7 +539,9 @@ export const UserValidations = {
           Describe a form once as a harness class. Decorators declare its fields, each with the
           harness for its control, and its nested forms. Every harness is created once and looks up
           the DOM live, so it survives re-renders. Custom controls get their own harness by
-          subclassing <code>FieldHarness</code>, as <code>PowerSelectHarness</code> does.
+          subclassing <code>FieldHarness</code>, as <code>PowerSelectHarness</code> does. The
+          harnesses are <a href="https://joegaudet.com/harnessed/">Harnessed</a> component
+          harnesses, so they take <code>should</code> assertions.
         </p>
         <div class="grid">
           <pre><code class="language-typescript">import {
@@ -560,7 +562,7 @@ export class SignupForm extends FormHarness {
   @field(CheckboxHarness) declare terms: CheckboxHarness
   @form(AddressForm) declare address: AddressForm
 }</code></pre>
-          <pre><code class="language-typescript">test('signing up', async function (assert) {
+          <pre><code class="language-typescript">test('signing up', async function () {
   await render(&lt;template&gt;&lt;Signup /&gt;&lt;/template&gt;)
   const signup = new SignupForm()
 
@@ -570,10 +572,10 @@ export class SignupForm extends FormHarness {
   await signup.address.city.fillIn('Lisbon')
   await signup.submit()
 
-  assert.deepEqual(signup.terms.errors, [
+  await signup.terms.read('errors').should.eql([
     'Please accept the terms',
   ])
-  assert.true(signup.terms.isInvalid)
+  await signup.terms.read('isInvalid').should.be.true()
 })</code></pre>
         </div>
         <div class="overflow-auto">

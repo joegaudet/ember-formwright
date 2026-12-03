@@ -1,3 +1,4 @@
+import '@harnessed-ts/should/register'
 import Application from 'docs-app/app'
 import config from 'docs-app/config/environment'
 import * as QUnit from 'qunit'
@@ -9,5 +10,9 @@ export function start() {
   setApplication(Application.create(config.APP))
   setup(QUnit.assert)
   setupEmberOnerrorValidation()
+  // shortcut: @harnessed-ts/should does not report to QUnit yet; remove when harnessed ships the QUnit reporter
+  QUnit.hooks.afterEach(function (assert) {
+    if (QUnit.config.current.assertions.length === 0) assert.expect(0)
+  })
   qunitStart()
 }

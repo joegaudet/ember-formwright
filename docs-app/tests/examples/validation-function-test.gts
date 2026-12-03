@@ -21,14 +21,14 @@ module('Example | validation-function', function (hooks) {
 
     await handle.username.fillIn('Ada')
     await handle.submit()
-    assert.deepEqual(handle.username.errors, ['That username is taken'])
-    assert.deepEqual(handle.errors, ['Please accept the code of conduct to continue.'])
+    await handle.username.read('errors').should.eql(['That username is taken'])
+    await handle.read('errors').should.eql(['Please accept the code of conduct to continue.'])
     await a11yAudit()
 
     await handle.username.fillIn('countess')
     await handle.agree.check()
-    assert.deepEqual(handle.username.errors, [])
-    assert.deepEqual(handle.errors, [])
+    await handle.username.read('errors').should.eql([])
+    await handle.read('errors').should.eql([])
     assert.true(model.agree)
   })
 })

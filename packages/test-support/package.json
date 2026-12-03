@@ -38,6 +38,7 @@
   },
   "dependencies": {
     "@embroider/addon-shim": "^1.10.3",
+    "@harnessed-ts/core": "^0.10.0",
     "@sindresorhus/is": "^8.1.0"
   },
   "peerDependencies": {

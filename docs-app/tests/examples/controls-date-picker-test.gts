@@ -20,13 +20,13 @@ module('Example | controls-date-picker', function (hooks) {
     await render(<template><BookingForm @model={{model}} /></template>)
     const booking = new BookingHarness()
 
-    assert.strictEqual(booking.checkIn.text, 'Nov 12, 2026')
+    await booking.checkIn.read('text').should.equal('Nov 12, 2026')
     await booking.checkIn.select('2026-12-03')
     assert.strictEqual(model.checkIn, '2026-12-03')
 
     await booking.stay.selectRange('2026-12-03', '2026-12-07')
     assert.deepEqual(model.stay, { start: '2026-12-03', end: '2026-12-07' })
-    assert.strictEqual(booking.stay.text, 'Dec 3 – 7, 2026')
+    await booking.stay.read('text').should.equal('Dec 3 – 7, 2026')
 
     await booking.stay.open()
     await a11yAudit()

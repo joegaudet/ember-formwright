@@ -53,8 +53,8 @@ class PostForm extends FormHarness {
 await post.body.typeText('Hello')
 await post.body.selectAll()
 await post.body.press('bold')
-assert.true(post.body.isActive('bold'))
-assert.strictEqual(post.body.html, '<p><strong>Hello</strong></p>')
+await post.body.read('isActive', 'bold').should.be.true()
+await post.body.read('html').should.equal('<p><strong>Hello</strong></p>')
 ```
 
 It also has `text`, `setContent(html)`, `tools`, `isEditable` and `editor` (the Tiptap

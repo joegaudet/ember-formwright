@@ -161,6 +161,9 @@ importers:
       '@glint/template':
         specifier: ^1.9.0
         version: 1.9.0
+      '@harnessed-ts/should':
+        specifier: ^0.10.0
+        version: 0.10.0(@babel/core@7.29.7)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.7))(typescript@6.0.3)
       '@maskito/core':
         specifier: ^5.6.1
         version: 5.6.1
@@ -312,6 +315,9 @@ importers:
       '@glimmer/tracking':
         specifier: ^1.1.2
         version: 1.1.2
+      '@harnessed-ts/should':
+        specifier: ^0.10.0
+        version: 0.10.0(@babel/core@7.29.7)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.7))(typescript@6.0.3)
       broccoli-asset-rev:
         specifier: ^3.0.0
         version: 3.0.0
@@ -854,6 +860,9 @@ importers:
       '@embroider/addon-shim':
         specifier: ^1.10.3
         version: 1.10.3
+      '@harnessed-ts/core':
+        specifier: ^0.10.0
+        version: 0.10.0(@babel/core@7.29.7)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.7))(typescript@6.0.3)
       '@sindresorhus/is':
         specifier: ^8.1.0
         version: 8.1.0
@@ -1061,6 +1070,12 @@ importers:
       '@glint/template':
         specifier: ^1.9.0
         version: 1.9.0
+      '@harnessed-ts/core':
+        specifier: ^0.10.0
+        version: 0.10.0(@babel/core@7.29.7)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.7))(typescript@6.0.3)
+      '@harnessed-ts/should':
+        specifier: ^0.10.0
+        version: 0.10.0(@babel/core@7.29.7)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.7))(typescript@6.0.3)
       '@jig-ts/ember':
         specifier: ^0.2.0
         version: 0.2.0(@babel/core@7.29.7)(@glimmer/component@2.2.1)(@real-enums/core@2.3.0)(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.9.0))(ember-source@7.3.1(@glimmer/component@2.2.1))
@@ -2211,6 +2226,37 @@ packages:
   '@handlebars/parser@2.2.4':
     resolution: {integrity: sha512-/h1xCfa032pytotQCcvL6TROzLK7KUjnzCYk17ZfFCSP5Shp+k0E8JMnwgz+DqlqbRGZMyk2kFYXtx+wYkx/eA==}
     engines: {node: ^18 || ^20 || ^22 || >=24}
+
+  '@harnessed-ts/core@0.10.0':
+    resolution: {integrity: sha512-wTe2i68mVcXblC1G31C5yLK0siY9TId4Xpg8Z7mkXX25mIvPg+ijbF4zt0OuLGO4+AaM7GZ+e3/HqBlIBEJpTw==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@babel/core': '>=7.24.0 <8'
+      '@babel/plugin-proposal-decorators': '>=7.24.0 <8'
+      '@babel/plugin-syntax-jsx': '>=7.24.0 <8'
+      '@babel/plugin-transform-class-static-block': '>=7.24.0 <8'
+      '@babel/plugin-transform-typescript': '>=7.24.0 <8'
+      esbuild: '>=0.21'
+      typescript: '>=5.2'
+    peerDependenciesMeta:
+      '@babel/core':
+        optional: true
+      '@babel/plugin-proposal-decorators':
+        optional: true
+      '@babel/plugin-syntax-jsx':
+        optional: true
+      '@babel/plugin-transform-class-static-block':
+        optional: true
+      '@babel/plugin-transform-typescript':
+        optional: true
+      esbuild:
+        optional: true
+      typescript:
+        optional: true
+
+  '@harnessed-ts/should@0.10.0':
+    resolution: {integrity: sha512-xrCD4Z2qeSWq3cPfKYocwzr7olXhFkaGOlxa8wSID4ULwv65zZS8QfmgijBGuLt70CGAzGvjrFv/wJKpSKOixA==}
+    engines: {node: '>=22.12.0'}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -10100,6 +10146,26 @@ snapshots:
   '@glint/template@1.9.0': {}
 
   '@handlebars/parser@2.2.4': {}
+
+  '@harnessed-ts/core@0.10.0(@babel/core@7.29.7)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.7))(typescript@6.0.3)':
+    optionalDependencies:
+      '@babel/core': 7.29.7
+      '@babel/plugin-proposal-decorators': 7.29.7(@babel/core@7.29.7)
+      '@babel/plugin-transform-class-static-block': 7.29.7(@babel/core@7.29.7)
+      '@babel/plugin-transform-typescript': 7.29.9(@babel/core@7.29.7)
+      typescript: 6.0.3
+
+  '@harnessed-ts/should@0.10.0(@babel/core@7.29.7)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.7))(typescript@6.0.3)':
+    dependencies:
+      '@harnessed-ts/core': 0.10.0(@babel/core@7.29.7)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.7))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.7))(typescript@6.0.3)
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@babel/plugin-proposal-decorators'
+      - '@babel/plugin-syntax-jsx'
+      - '@babel/plugin-transform-class-static-block'
+      - '@babel/plugin-transform-typescript'
+      - esbuild
+      - typescript
 
   '@humanfs/core@0.19.2':
     dependencies:

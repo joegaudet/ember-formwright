@@ -20,7 +20,7 @@ module('Example | controls-textarea', function (hooks) {
 
     await review.body.fillIn('Lovely.')
     assert.strictEqual(model.body, 'Lovely.')
-    assert.dom('[data-test-fw-count]').hasText('7 / 200')
+    await review.body.read('characterCount').should.equal('7 / 200')
     await a11yAudit()
   })
 })

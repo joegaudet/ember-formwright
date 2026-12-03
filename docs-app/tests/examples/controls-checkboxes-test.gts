@@ -29,7 +29,8 @@ module('Example | controls-checkboxes', function (hooks) {
 
     await pizza.toppings.select(['basil', 'olives', 'chili'])
     assert.deepEqual(model.toppings, ['basil', 'olives', 'chili'])
-    assert.dom('[data-test-fw-option="anchovies"]').isDisabled('the fourth is disabled at the cap')
+    // The fourth topping is disabled at the cap.
+    await pizza.toppings.isOptionDisabled('anchovies').should.be.true()
     await a11yAudit()
   })
 })

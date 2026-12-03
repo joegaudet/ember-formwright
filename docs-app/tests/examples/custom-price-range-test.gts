@@ -31,7 +31,7 @@ module('Example | custom-price-range', function (hooks) {
     await render(<template><SearchForm @model={{model}} /></template>)
     const search = new SearchHarness()
 
-    assert.deepEqual(search.price.value, { min: 100, max: 400 })
+    await search.price.read('value').should.eql({ min: 100, max: 400 })
     await search.price.setRange(150, 300)
     assert.deepEqual(model.price, { min: 150, max: 300 })
     await a11yAudit()

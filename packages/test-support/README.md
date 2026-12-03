@@ -3,7 +3,14 @@
 Harness classes for testing Formwright forms the way a user uses them.
 
 ```bash
-npm install --save-dev @ember-formwright/test-support
+npm install --save-dev @ember-formwright/test-support @harnessed-ts/should
+```
+
+The harnesses are [Harnessed](https://joegaudet.com/harnessed/) component harnesses. Import
+`should` once, in `tests/test-helper.ts`:
+
+```ts
+import '@harnessed-ts/should/register'
 ```
 
 ## Describe a form once
@@ -49,12 +56,22 @@ await signup.terms.check()
 await signup.address.city.fillIn('Lisbon')
 await signup.submit()
 
-signup.email.value // what the control shows
-signup.email.errors // ['That email looks off']
-signup.email.isInvalid // also: isDirty, isRequired, isDisabled, label, hint
-signup.errors // form-level errors from <f.Errors />
-signup.status // 'clean', 'dirty', 'invalid' or 'submitting'
+await signup.email.read('value').should.equal('ada@example.com') // what the control shows
+await signup.email.read('errors').should.eql([])
+await signup.email.read('isInvalid').should.be.false() // also: isDirty, isRequired, label, hint
+await signup.read('errors').should.eql([]) // form-level errors from <f.Errors />
+await signup.read('status').should.equal('clean') // 'clean', 'dirty', 'invalid' or 'submitting'
+await signup.address.should.not.be.absent()
 ```
+
+`read(name)` reads a getter as a promise, so it gets a `should`. `read(name, ...args)` calls a
+method that does not return a promise. A method that returns a promise has its own `should`:
+`await signup.terms.controlAttribute('aria-invalid').should.equal('true')`. `signup.should` and
+`signup.email.should` assert on the form or field element. Await every assertion.
+
+The getters stay plain getters (`signup.email.value`), so tests that read them directly work
+as before. A form or field harness extends `ComponentHarness` from `@harnessed-ts/core` and
+addresses one element: `nth(0)` is the harness itself, and other indexes throw.
 
 Each child harness is created once, the first time you read it, and kept: `signup.email` is
 the same object for the life of `signup`. Only the DOM lookup behind it is live, so a harness
@@ -66,16 +83,16 @@ With Ember's legacy decorators, write `declare` (TypeScript) or a bare field (Ja
 
 ## Field harnesses
 
-| Class                  | Controls                                                                                | Adds                                                                                                                                      |
-| ---------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `FieldHarness`         | any                                                                                     | `label`, `hint`, `errors`, `isInvalid`, `isDirty`, `isRequired`, `isDisabled`, `control`, `edit()`, `commit()`, `cancel()`, `displayText` |
-| `InputHarness`         | input, email, password, search, tel, url, color, date, datetime, time, textarea, masked | `fillIn(text)`, `value`                                                                                                                   |
-| `NumberHarness`        | number, range                                                                           | `fillIn(n)`, `value: number \| null`                                                                                                      |
-| `CurrencyHarness`      | currency                                                                                | `fillIn(text)` (then blurs), `value` (the formatted text)                                                                                 |
-| `SelectHarness`        | select                                                                                  | `select(key)`, `value`, `options`                                                                                                         |
-| `RadioHarness`         | radio                                                                                   | `select(key)`, `value`, `options`                                                                                                         |
-| `CheckboxHarness`      | checkbox                                                                                | `check()`, `uncheck()`, `toggle()`, `value: boolean`                                                                                      |
-| `CheckboxGroupHarness` | checkbox-group                                                                          | `select(keys)`, `toggle(key)`, `value: string[]`                                                                                          |
+| Class                  | Controls                                                                                | Adds                                                                                                                                                                                                                                                                   |
+| ---------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FieldHarness`         | any                                                                                     | `label`, `hint`, `errors`, `isInvalid`, `isDirty`, `isRequired`, `isDisabled`, `isFocused`, `hasLegend`, `descriptions`, `characterCount`, `control`, `controlAttribute(name)`, `isOptionDisabled(key)`, `edit()`, `commit()`, `cancel()`, `displayText`, `read(name)` |
+| `InputHarness`         | input, email, password, search, tel, url, color, date, datetime, time, textarea, masked | `fillIn(text)`, `value`                                                                                                                                                                                                                                                |
+| `NumberHarness`        | number, range                                                                           | `fillIn(n)`, `value: number \| null`                                                                                                                                                                                                                                   |
+| `CurrencyHarness`      | currency                                                                                | `fillIn(text)` (then blurs), `value` (the formatted text)                                                                                                                                                                                                              |
+| `SelectHarness`        | select                                                                                  | `select(key)`, `value`, `options`                                                                                                                                                                                                                                      |
+| `RadioHarness`         | radio                                                                                   | `select(key)`, `value`, `options`                                                                                                                                                                                                                                      |
+| `CheckboxHarness`      | checkbox                                                                                | `check()`, `uncheck()`, `toggle()`, `value: boolean`                                                                                                                                                                                                                   |
+| `CheckboxGroupHarness` | checkbox-group                                                                          | `select(keys)`, `toggle(key)`, `value: string[]`                                                                                                                                                                                                                       |
 
 A harness pointed at the wrong control fails with a message saying so.
 
@@ -99,6 +116,9 @@ class StepperHarness extends FieldHarness {
 class OrderForm extends FormHarness {
   @field(StepperHarness) declare seats: StepperHarness
 }
+
+await order.seats.increment()
+await order.seats.read('value').should.equal(2)
 ```
 
 ## Translation
@@ -108,9 +128,15 @@ test; call it before `render`. `pseudoTranslator` wraps every string in `⟦ ⟧
 so a built-in string that skipped the translator is plain English and easy to assert against:
 
 ```ts
+class SignupHarness extends FormHarness {
+  get submitText() {
+    return this.element.querySelector('[data-test-fw-submit]')?.textContent?.trim()
+  }
+}
+
 registerTranslator(pseudoTranslator)
 await render(<template><SignupForm /></template>)
-assert.dom('[data-test-fw-submit]').hasText('⟦Śũƀɱĩţ⟧')
+await new SignupHarness().read('submitText').should.equal('⟦Śũƀɱĩţ⟧')
 ```
 
 ## Selectors

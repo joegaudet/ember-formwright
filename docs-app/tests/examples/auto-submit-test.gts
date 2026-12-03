@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { render } from '@ember/test-helpers'
+import { find, render } from '@ember/test-helpers'
 import { FormHarness, CheckboxHarness, RadioHarness, field } from '@ember-formwright/test-support'
 import PreferencesForm, { createModel } from 'docs-app/examples/auto-submit'
 
@@ -9,6 +9,11 @@ class PreferencesHarness extends FormHarness {
   static formName = 'preferences'
   @field(CheckboxHarness) declare newsletter: CheckboxHarness
   @field(RadioHarness) declare digest: RadioHarness
+
+  /** The example's save message, below the form. */
+  get saveMessage(): string | undefined {
+    return find('.status')?.textContent?.trim()
+  }
 }
 
 module('Example | auto-submit', function (hooks) {
@@ -20,8 +25,8 @@ module('Example | auto-submit', function (hooks) {
     const preferences = new PreferencesHarness()
 
     await preferences.digest.select('daily')
-    assert.dom('.status').hasText('All changes saved')
-    assert.false(preferences.isDirty)
+    await preferences.read('saveMessage').should.equal('All changes saved')
+    await preferences.read('isDirty').should.be.false()
 
     await preferences.newsletter.uncheck()
     assert.false(model.newsletter)

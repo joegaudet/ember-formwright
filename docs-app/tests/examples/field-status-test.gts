@@ -1,13 +1,23 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { render } from '@ember/test-helpers'
+import { find, render } from '@ember/test-helpers'
 import { FormHarness, InputHarness, field } from '@ember-formwright/test-support'
 import AccountForm, { createModel } from 'docs-app/examples/field-status'
 
 class AccountHarness extends FormHarness {
   static formName = 'account'
   @field(InputHarness) declare username: InputHarness
+
+  /** The badge the example's layout shows beside the field. */
+  get badge(): string | undefined {
+    return find('.status-badge')?.textContent?.trim()
+  }
+
+  /** The example's status line, with the badge and its explanation. */
+  get statusLine(): string | undefined {
+    return find('.status')?.textContent?.replace(/\s+/g, ' ').trim()
+  }
 }
 
 module('Example | field-status', function (hooks) {
@@ -18,14 +28,14 @@ module('Example | field-status', function (hooks) {
     await render(<template><AccountForm @model={{model}} /></template>)
     const account = new AccountHarness()
 
-    assert.dom('.status-badge').hasText('idle')
+    await account.read('badge').should.equal('idle')
 
     await account.username.fillIn('countess')
-    assert.dom('.status-badge').hasText('pending')
-    assert.dom('.status').includesText('press Enter or ✓ to apply it', 'status.isPending')
+    await account.read('badge').should.equal('pending')
+    await account.read('statusLine').should.include('press Enter or ✓ to apply it') // status.isPending
 
     await account.username.commit()
-    assert.dom('.status-badge').hasText('idle')
+    await account.read('badge').should.equal('idle')
     assert.strictEqual(model.username, 'countess')
     await a11yAudit()
   })

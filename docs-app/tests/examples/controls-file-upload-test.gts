@@ -20,14 +20,16 @@ module('Example | controls-file-upload', function (hooks) {
     await render(<template><ApplicationForm @model={{model}} /></template>)
     const form = new ApplicationHarness()
 
-    assert.deepEqual(form.resume.files, ['ada-lovelace-cv.pdf'])
+    await form.resume.read('files').should.eql(['ada-lovelace-cv.pdf'])
     const cv = new File(['%PDF'], 'cv-2026.pdf', { type: 'application/pdf' })
     await form.resume.select(cv)
     assert.strictEqual(model.resume, cv, 'stores the File')
 
     const sketch = new File(['<svg/>'], 'sketch.svg', { type: 'image/svg+xml' })
     await form.samples.drop(sketch)
-    assert.deepEqual(form.samples.files, ['analytical-engine.png', 'note-g.pdf', 'sketch.svg'])
+    await form.samples
+      .read('files')
+      .should.eql(['analytical-engine.png', 'note-g.pdf', 'sketch.svg'])
 
     await form.samples.remove('note-g.pdf')
     assert.deepEqual(
