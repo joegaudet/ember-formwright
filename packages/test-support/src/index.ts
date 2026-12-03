@@ -1,4 +1,4 @@
-import { isObject } from '@sindresorhus/is'
+import { isFunction, isObject } from '@sindresorhus/is'
 import { blur, click, fillIn, find, select as selectOption, settled } from '@ember/test-helpers'
 import { ComponentHarness, Harness, testId, type EnvConfig, type Query } from '@harnessed-ts/core'
 import { ElementQuery } from './element-query.js'
@@ -76,8 +76,6 @@ const host = Harness({ host: testId('formwright') })
 const decorateHost = (Class: abstract new (...args: never[]) => unknown) =>
   host(Class, {} as ClassDecoratorContext)
 
-/** The arguments `read(key, ...args)` takes: a method's own, or none for a getter. */
-export type ReadArgs<V> = V extends (...args: infer A) => unknown ? A : []
 /** What `read(key, ...args)` resolves to: a method's result, or a getter's value. */
 export type ReadValue<V> = V extends (...args: never[]) => infer R ? Awaited<R> : V
 
@@ -88,7 +86,7 @@ async function read<T, K extends keyof T>(
   args: unknown[],
 ): Promise<ReadValue<T[K]>> {
   const value = harness[key]
-  return (typeof value === 'function' ? await value.apply(harness, args) : value) as ReadValue<T[K]>
+  return (isFunction(value) ? await value.apply(harness, args) : value) as ReadValue<T[K]>
 }
 
 /** Elements that belong to `scope` itself, not to a form nested inside it. */
@@ -139,10 +137,7 @@ export class FieldHarness extends ComponentHarness {
    * Any getter of this harness, or any method called with `args`, as a promise, for
    * `should`: `await field.read('errors').should.eql(['Required'])`.
    */
-  async read<K extends keyof this>(
-    key: K,
-    ...args: ReadArgs<this[K]>
-  ): Promise<ReadValue<this[K]>> {
+  async read<K extends keyof this>(key: K, ...args: unknown[]): Promise<ReadValue<this[K]>> {
     return read(this, key, args)
   }
 
@@ -473,10 +468,7 @@ export class FormHarness extends ComponentHarness {
    * Any getter of this harness, or any method called with `args`, as a promise, for
    * `should`: `await form.read('status').should.equal('clean')`.
    */
-  async read<K extends keyof this>(
-    key: K,
-    ...args: ReadArgs<this[K]>
-  ): Promise<ReadValue<this[K]>> {
+  async read<K extends keyof this>(key: K, ...args: unknown[]): Promise<ReadValue<this[K]>> {
     return read(this, key, args)
   }
 
