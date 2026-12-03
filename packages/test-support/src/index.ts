@@ -76,9 +76,19 @@ const host = Harness({ host: testId('formwright') })
 const decorateHost = (Class: abstract new (...args: never[]) => unknown) =>
   host(Class, {} as ClassDecoratorContext)
 
-/** Reads a getter as a promise, so `should` can assert on it. */
-function read<T, K extends keyof T>(harness: T, key: K): Promise<T[K]> {
-  return Promise.resolve(harness[key])
+/** The arguments `read(key, ...args)` takes: a method's own, or none for a getter. */
+export type ReadArgs<V> = V extends (...args: infer A) => unknown ? A : []
+/** What `read(key, ...args)` resolves to: a method's result, or a getter's value. */
+export type ReadValue<V> = V extends (...args: never[]) => infer R ? Awaited<R> : V
+
+/** Reads a getter, or calls a method, as a promise, so `should` can assert on it. */
+async function read<T, K extends keyof T>(
+  harness: T,
+  key: K,
+  args: unknown[],
+): Promise<ReadValue<T[K]>> {
+  const value = harness[key]
+  return (typeof value === 'function' ? await value.apply(harness, args) : value) as ReadValue<T[K]>
 }
 
 /** Elements that belong to `scope` itself, not to a form nested inside it. */
@@ -126,11 +136,14 @@ export class FieldHarness extends ComponentHarness {
   }
 
   /**
-   * Any getter of this harness, as a promise, for `should`:
-   * `await field.read('errors').should.eql(['Required'])`.
+   * Any getter of this harness, or any method called with `args`, as a promise, for
+   * `should`: `await field.read('errors').should.eql(['Required'])`.
    */
-  async read<K extends keyof this>(key: K): Promise<this[K]> {
-    return read(this, key)
+  async read<K extends keyof this>(
+    key: K,
+    ...args: ReadArgs<this[K]>
+  ): Promise<ReadValue<this[K]>> {
+    return read(this, key, args)
   }
 
   /** The field's wrapper element, looked up on every read. */
@@ -196,6 +209,32 @@ export class FieldHarness extends ComponentHarness {
   /** The inline value shown before editing (`@inline` forms). */
   get displayText(): string | undefined {
     return this.element.querySelector('[data-test-fw-display]')?.textContent?.trim()
+  }
+
+  /** Whether the field's control has the focus. */
+  get isFocused(): boolean {
+    return document.activeElement === this.control
+  }
+
+  /** Whether the label is the `<legend>` of a group (radio, checkbox group, custom groups). */
+  get hasLegend(): boolean {
+    return this.element.querySelector('legend[data-test-fw-label]') !== null
+  }
+
+  /** The character count that `@showCount` shows, e.g. "7 / 200". */
+  get characterCount(): string | undefined {
+    return this.element.querySelector('[data-test-fw-count]')?.textContent?.trim()
+  }
+
+  /** One attribute of the control, e.g. `type`, `maxlength` or `aria-invalid`. */
+  async controlAttribute(name: string): Promise<string | null> {
+    return this.control.getAttribute(name)
+  }
+
+  /** Whether one option of a select, radio or checkbox group is disabled. */
+  async isOptionDisabled(key: string): Promise<boolean> {
+    const option = this.option(key) as HTMLInputElement
+    return option.disabled || option.hasAttribute('disabled')
   }
 
   /** Inline editing: open the control. */
@@ -419,11 +458,14 @@ export class FormHarness extends ComponentHarness {
   }
 
   /**
-   * Any getter of this harness, as a promise, for `should`:
-   * `await form.read('status').should.equal('clean')`.
+   * Any getter of this harness, or any method called with `args`, as a promise, for
+   * `should`: `await form.read('status').should.equal('clean')`.
    */
-  async read<K extends keyof this>(key: K): Promise<this[K]> {
-    return read(this, key)
+  async read<K extends keyof this>(
+    key: K,
+    ...args: ReadArgs<this[K]>
+  ): Promise<ReadValue<this[K]>> {
+    return read(this, key, args)
   }
 
   /** The harness for one field, created once per path and class. */

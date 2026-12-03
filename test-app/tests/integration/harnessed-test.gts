@@ -3,7 +3,15 @@ import { setupRenderingTest } from 'test-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { ComponentHarness } from '@harnessed-ts/core'
 import { Form } from '@ember-formwright/ember'
-import { FormHarness, InputHarness, field, form } from '@ember-formwright/test-support'
+import {
+  CheckboxGroupHarness,
+  FieldHarness,
+  FormHarness,
+  InputHarness,
+  RadioHarness,
+  field,
+  form,
+} from '@ember-formwright/test-support'
 
 class CompanyForm extends FormHarness {
   @field(InputHarness) declare name: InputHarness
@@ -78,4 +86,58 @@ module('Integration | test-support on Harnessed', function (hooks) {
     assert.strictEqual((await user.all()).length, 1)
     assert.strictEqual((await new FormHarness('nope').all()).length, 0)
   })
+
+  test('field readers for focus, control attributes, options, legends and counts', async function () {
+    const model = { bio: 'Hello', email: '', size: 'm', toppings: ['basil'] }
+    const SIZES = ['s', 'm']
+    const TOPPINGS = ['basil', 'olives']
+    await render(
+      <template>
+        <Form @model={{model}} @name="extra" as |f|>
+          <f.Field @for="bio" @control="textarea" @label="Bio" @maxLength={{200}} @showCount={{true}} />
+          <f.Field @for="email" @control="email" @label="Email" />
+          <f.Field @for="size" @control="radio" @label="Size" @options={{SIZES}} />
+          <f.Field
+            @for="toppings"
+            @control="checkbox-group"
+            @label="Toppings"
+            @options={{TOPPINGS}}
+            @max={{1}}
+          />
+        </Form>
+      </template>,
+    )
+    const extra = new ExtraForm()
+    await extra.email.read('isFocused').should.be.false()
+    await extra.email.control.focus()
+    await extra.email.read('isFocused').should.be.true()
+    await extra.email.controlAttribute('type').should.equal('email')
+    await extra.bio.read('characterCount').should.equal('5 / 200')
+    await extra.size.read('hasLegend').should.be.true()
+    await extra.email.read('hasLegend').should.be.false()
+    await extra.toppings.isOptionDisabled('olives').should.be.true()
+    await extra.toppings.isOptionDisabled('basil').should.be.false()
+  })
+
+  test('read() calls a method with its arguments', async function () {
+    await new ProbeForm('user').probe.read('echo', 'hi').should.equal('hi!')
+  })
 })
+
+class ExtraForm extends FormHarness {
+  static formName = 'extra'
+  @field(InputHarness) declare bio: InputHarness
+  @field(InputHarness) declare email: InputHarness
+  @field(RadioHarness) declare size: RadioHarness
+  @field(CheckboxGroupHarness) declare toppings: CheckboxGroupHarness
+}
+
+class ProbeHarness extends FieldHarness {
+  echo(text: string): string {
+    return `${text}!`
+  }
+}
+
+class ProbeForm extends FormHarness {
+  @field(ProbeHarness, 'name') declare probe: ProbeHarness
+}

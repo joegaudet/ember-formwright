@@ -10,4 +10,8 @@ Import `@harnessed-ts/should/register` once in `tests/test-helper.ts` to use `sh
 - `await form.should.not.be.absent()` and `await form.email.should.be.absent()` assert on the form or field element.
 - Every method has a `should`: `await form.owner.options.should.eql(['Ada', 'Grace'])`.
 
+`read(name, ...args)` also calls a method that does not return a promise, such as `isActive('bold')`.
+
+New field readers: `isFocused`, `hasLegend` and `characterCount` getters, and the async methods `controlAttribute(name)` and `isOptionDisabled(key)`.
+
 A form or field harness finds one element, so `nth(0)` returns the harness and other indexes throw.
