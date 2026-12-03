@@ -16,8 +16,9 @@ The harnesses are [Harnessed](https://joegaudet.com/harnessed/) component harnes
 import '@harnessed-ts/should/register'
 ```
 
-A `should` assertion throws when it fails, and QUnit does not count it. So that a test with only
-`should` assertions does not fail as a test with no assertions, add this hook in `start()`:
+At this time, `@harnessed-ts/should` does not report to QUnit: an assertion throws when it
+fails, and QUnit does not count it. So that a test with only `should` assertions does not fail as
+a test with no assertions, add this temporary hook in `start()`:
 
 ```ts
 QUnit.hooks.afterEach(function (assert) {
