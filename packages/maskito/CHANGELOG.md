@@ -1,5 +1,13 @@
 # @ember-formwright/maskito
 
+## 4.0.0
+
+### Patch Changes
+
+- Updated dependencies [3f8a53f]
+  - @ember-formwright/test-support@4.0.0
+  - @ember-formwright/ember@4.0.0
+
 ## 3.0.0
 
 ### Patch Changes

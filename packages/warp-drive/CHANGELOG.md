@@ -1,5 +1,11 @@
 # @ember-formwright/warp-drive
 
+## 4.0.0
+
+### Patch Changes
+
+- @ember-formwright/ember@4.0.0
+
 ## 3.0.0
 
 ### Patch Changes
