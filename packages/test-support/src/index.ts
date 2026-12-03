@@ -1,5 +1,7 @@
 import { isObject } from '@sindresorhus/is'
 import { blur, click, fillIn, find, select as selectOption, settled } from '@ember/test-helpers'
+import { ComponentHarness, Harness, testId, type EnvConfig, type Query } from '@harnessed-ts/core'
+import { ElementQuery } from './element-query.js'
 
 /**
  * Harnesses drive a Formwright form the way a user would, through the normalized
@@ -24,6 +26,13 @@ import { blur, click, fillIn, find, select as selectOption, settled } from '@emb
  *
  * Child harnesses are created on first use and kept, so `signup.email` is one object for the
  * life of `signup`. Only the DOM lookup behind it is live, so it survives re-renders.
+ *
+ * Form and field harnesses extend Harnessed's `ComponentHarness`. With
+ * `@harnessed-ts/should/register` in the test setup, every method has a `should`, and
+ * `read(name)` gives one to a getter:
+ *
+ *   await signup.email.read('value').should.equal('ada@example.com')
+ *   await signup.email.should.not.be.absent()
  */
 
 export const selectors = {
@@ -39,11 +48,37 @@ export function normalizePath(path: string): string {
     .replace(/^\./, '')
 }
 
+class NotFound extends Error {}
+
 function required<T>(value: T | null | undefined, description: string): T {
   if (value === null || value === undefined) {
-    throw new Error(`Formwright harness: no ${description} found`)
+    throw new NotFound(`Formwright harness: no ${description} found`)
   }
   return value
+}
+
+/** The element `get` returns, or undefined when it is not on the page. */
+function lookup(get: () => Element): () => Element | undefined {
+  return () => {
+    try {
+      return get()
+    } catch (error) {
+      if (error instanceof NotFound) return undefined
+      throw error
+    }
+  }
+}
+
+// shortcut: Formwright harnesses find their elements themselves, so the env and host are
+// placeholders, and Harnessed element decorators (`@ByRole`) do not work inside them.
+const ENV: EnvConfig = { driver: 'formwright' }
+const host = Harness({ host: testId('formwright') })
+const decorateHost = (Class: abstract new (...args: never[]) => unknown) =>
+  host(Class, {} as ClassDecoratorContext)
+
+/** Reads a getter as a promise, so `should` can assert on it. */
+function read<T, K extends keyof T>(harness: T, key: K): Promise<T[K]> {
+  return Promise.resolve(harness[key])
 }
 
 /** Elements that belong to `scope` itself, not to a form nested inside it. */
@@ -61,7 +96,7 @@ type Scope = () => Element
  * A field of any control. Subclass it for your own controls: add getters that read the
  * control and async methods that act on it, and list the control names it drives.
  */
-export class FieldHarness {
+export class FieldHarness extends ComponentHarness {
   /** Control names (data-test-fw-type) this harness can drive; empty means any. */
   static controls: readonly string[] = []
 
@@ -69,8 +104,33 @@ export class FieldHarness {
   private readonly scope: Scope
 
   constructor(scope: Scope, path: string) {
+    super(ENV)
     this.scope = scope
     this.path = normalizePath(path)
+  }
+
+  /** The field's wrapper element, as a Harnessed query: `field.should.be.absent()`. */
+  override get self(): Query {
+    return new ElementQuery(
+      lookup(() => this.element),
+      `field "${this.path}"`,
+    )
+  }
+
+  /** A field harness addresses one field, so only `nth(0)` exists. */
+  override nth(index: number): this {
+    if (index === 0) return this
+    throw new Error(
+      `Formwright harness: "${this.path}" addresses one field; it has no nth(${index})`,
+    )
+  }
+
+  /**
+   * Any getter of this harness, as a promise, for `should`:
+   * `await field.read('errors').should.eql(['Required'])`.
+   */
+  async read<K extends keyof this>(key: K): Promise<this[K]> {
+    return read(this, key)
   }
 
   /** The field's wrapper element, looked up on every read. */
@@ -313,7 +373,7 @@ export type HarnessClass<T> = new (...args: any[]) => T
  * A form. Use it directly (`new FormHarness('signup')`) or subclass it and declare the form's
  * fields with `@field` and nested forms with `@form`.
  */
-export class FormHarness {
+export class FormHarness extends ComponentHarness {
   /** The `@name` of the form this class describes; the constructor argument wins. */
   static formName?: string
 
@@ -328,6 +388,7 @@ export class FormHarness {
    * @param parent the form this one is nested in
    */
   constructor(name?: string, parent?: FormHarness) {
+    super(ENV)
     this.formName = name ?? (this.constructor as typeof FormHarness).formName
     const description = this.formName ? `form "${this.formName}"` : 'form'
     this.scope = parent
@@ -342,6 +403,27 @@ export class FormHarness {
   /** The <form> (or nested <fieldset>), looked up on every read. */
   get element(): Element {
     return this.scope()
+  }
+
+  /** The form element, as a Harnessed query: `form.should.not.be.absent()`. */
+  override get self(): Query {
+    return new ElementQuery(lookup(this.scope), this.formName ? `form "${this.formName}"` : 'form')
+  }
+
+  /** A form harness addresses one form, so only `nth(0)` exists. */
+  override nth(index: number): this {
+    if (index === 0) return this
+    throw new Error(
+      `Formwright harness: ${this.formName ? `"${this.formName}"` : 'this harness'} addresses one form; it has no nth(${index})`,
+    )
+  }
+
+  /**
+   * Any getter of this harness, as a promise, for `should`:
+   * `await form.read('status').should.equal('clean')`.
+   */
+  async read<K extends keyof this>(key: K): Promise<this[K]> {
+    return read(this, key)
   }
 
   /** The harness for one field, created once per path and class. */
@@ -403,6 +485,9 @@ export class FormHarness {
     )
   }
 }
+
+decorateHost(FieldHarness)
+decorateHost(FormHarness)
 
 // ---- decorators ------------------------------------------------------------------------
 

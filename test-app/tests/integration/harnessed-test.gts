@@ -1,0 +1,81 @@
+import { module, test } from 'qunit'
+import { setupRenderingTest } from 'test-app/tests/helpers'
+import { render } from '@ember/test-helpers'
+import { ComponentHarness } from '@harnessed-ts/core'
+import { Form } from '@ember-formwright/ember'
+import { FormHarness, InputHarness, field, form } from '@ember-formwright/test-support'
+
+class CompanyForm extends FormHarness {
+  @field(InputHarness) declare name: InputHarness
+}
+
+class UserForm extends FormHarness {
+  static formName = 'user'
+  @field(InputHarness) declare name: InputHarness
+  @field(InputHarness) declare missing: InputHarness
+  @form(CompanyForm) declare company: CompanyForm
+}
+
+const validator = (model: { name: string }) => (model.name ? {} : { name: ['Required'] })
+
+module('Integration | test-support on Harnessed', function (hooks) {
+  setupRenderingTest(hooks)
+
+  hooks.beforeEach(async function () {
+    const user = { name: 'Ada', company: { name: 'Analytical Engines' } }
+    await render(
+      <template>
+        <Form @model={{user}} @name="user" @validator={{validator}} as |f|>
+          <f.Field @for="name" @label="Your name" @hint="As on your passport" @required={{true}} />
+          <f.Form @model={{user.company}} @name="company" as |c|>
+            <c.Field @for="name" @label="Company name" />
+          </f.Form>
+        </Form>
+      </template>,
+    )
+  })
+
+  test('form and field harnesses are Harnessed component harnesses', function (assert) {
+    const user = new UserForm()
+    assert.true(user instanceof ComponentHarness)
+    assert.true(user.name instanceof ComponentHarness)
+  })
+
+  test('should asserts on a form, a nested form and a field', async function () {
+    const user = new UserForm()
+    await user.should.not.be.absent()
+    await new FormHarness('nope').should.be.absent()
+    await user.company.should.not.be.absent()
+    await user.company.name.should.not.be.absent()
+    await user.missing.should.be.absent()
+    await new FormHarness('nope').field('name', InputHarness).should.be.absent()
+    await user.name.should.readAs(/Your name/)
+  })
+
+  test('read() gives every getter a should', async function (assert) {
+    const user = new UserForm()
+    await user.name.read('value').should.equal('Ada')
+    await user.name.read('hint').should.equal('As on your passport')
+    await user.name.read('isRequired').should.be.true()
+    await user.company.name.read('label').should.equal('Company name')
+    await user.read('status').should.equal('clean')
+
+    await user.name.fillIn('')
+    await user.submit()
+    await user.name.read('errors').should.eql(['Required'])
+    await assert.rejects(
+      user.name.read('value').should.equal('Grace') as Promise<void>,
+      /to equal "Grace", but it was ""/,
+    )
+  })
+
+  test('a harness addresses one element: nth(0) is itself, other indexes throw', async function (assert) {
+    const user = new UserForm()
+    assert.strictEqual(user.nth(0), user)
+    assert.strictEqual(user.first(), user)
+    assert.throws(() => user.nth(1), /addresses one form/)
+    assert.throws(() => user.name.nth(1), /addresses one field/)
+    assert.strictEqual((await user.all()).length, 1)
+    assert.strictEqual((await new FormHarness('nope').all()).length, 0)
+  })
+})
