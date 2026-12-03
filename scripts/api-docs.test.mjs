@@ -15,6 +15,7 @@ const packages = [
   'file-upload',
   'layouts',
   'maskito',
+  'millwork',
   'power-calendar',
   'power-select',
   'real-enums',

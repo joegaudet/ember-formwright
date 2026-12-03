@@ -46,6 +46,12 @@ setDefaultAdapter(warpDriveAdapter)
 `@ember-formwright/changeset` edits through an ember-changeset changeset, so the model
 changes only on a valid submit. See [Changesets](../going-further/changesets.md).
 
+## Millwork
+
+`@ember-formwright/millwork` edits a Millwork shape. Fields read and write nested paths, reset
+calls `shape.rollback()`, and a nested form over a nested shape rolls back only that path. See
+[Millwork](../going-further/millwork.md).
+
 ## Rolling back
 
 A reset (`<f.Reset>`, `f.state.reset()`, or a form torn down with unsaved changes) undoes
@@ -56,6 +62,7 @@ edits in one of three ways, depending on the adapter.
 | Native (default adapter) | Formwright                    | changes as you type      | the fields' values from first render or last save   |
 | WarpDrive                | `record.rollbackAttributes()` | changes as you type      | every attribute's last saved value                  |
 | Changeset                | `changeset.rollback()`        | stays as it was          | nothing to put back: the buffered edits are dropped |
+| Millwork                 | `shape.rollback()`            | changes as you type      | the value the shape was made from                   |
 
 ### Native rollback
 

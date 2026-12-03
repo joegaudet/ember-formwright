@@ -10,6 +10,7 @@ overrides:
   '@ember-formwright/file-upload': workspace:*
   '@ember-formwright/layouts': workspace:*
   '@ember-formwright/maskito': workspace:*
+  '@ember-formwright/millwork': workspace:*
   '@ember-formwright/power-calendar': workspace:*
   '@ember-formwright/power-select': workspace:*
   '@glint/template': ^1.9.0
@@ -98,6 +99,9 @@ importers:
       '@ember-formwright/maskito':
         specifier: workspace:*
         version: link:../packages/maskito
+      '@ember-formwright/millwork':
+        specifier: workspace:*
+        version: link:../packages/millwork
       '@ember-formwright/power-calendar':
         specifier: workspace:*
         version: link:../packages/power-calendar
@@ -173,6 +177,9 @@ importers:
       '@maskito/phone':
         specifier: ^5.6.1
         version: 5.6.1(@maskito/core@5.6.1)(@maskito/kit@5.6.1(@maskito/core@5.6.1))(libphonenumber-js@1.13.15)
+      '@millwork-ts/core':
+        specifier: ^1.0.0
+        version: 1.0.0
       '@rollup/plugin-babel':
         specifier: ^7.1.0
         version: 7.1.0(@babel/core@7.29.7)(rollup@4.64.6)
@@ -687,6 +694,28 @@ importers:
         specifier: ~6.0.3
         version: 6.0.3
 
+  packages/millwork:
+    dependencies:
+      '@embroider/addon-shim':
+        specifier: ^1.10.3
+        version: 1.10.3
+    devDependencies:
+      '@ember-formwright/ember':
+        specifier: workspace:*
+        version: link:../ember
+      '@ember/library-tsconfig':
+        specifier: ^3.0.0
+        version: 3.0.0
+      '@millwork-ts/core':
+        specifier: ^1.0.0
+        version: 1.0.0
+      ember-source:
+        specifier: ~7.3.0
+        version: 7.3.1(@glimmer/component@2.2.1)
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+
   packages/power-calendar:
     dependencies:
       '@embroider/addon-shim':
@@ -1007,6 +1036,9 @@ importers:
       '@ember-formwright/maskito':
         specifier: workspace:*
         version: link:../packages/maskito
+      '@ember-formwright/millwork':
+        specifier: workspace:*
+        version: link:../packages/millwork
       '@ember-formwright/power-calendar':
         specifier: workspace:*
         version: link:../packages/power-calendar
@@ -1094,6 +1126,9 @@ importers:
       '@maskito/phone':
         specifier: ^5.6.1
         version: 5.6.1(@maskito/core@5.6.1)(@maskito/kit@5.6.1(@maskito/core@5.6.1))(libphonenumber-js@1.13.15)
+      '@millwork-ts/core':
+        specifier: ^1.0.0
+        version: 1.0.0
       '@rollup/plugin-babel':
         specifier: ^7.1.0
         version: 7.1.0(@babel/core@7.29.7)(rollup@4.64.6)
@@ -2559,6 +2594,10 @@ packages:
       '@maskito/core': ^5.6.1
       '@maskito/kit': ^5.6.1
       libphonenumber-js: '>=1.0.0'
+
+  '@millwork-ts/core@1.0.0':
+    resolution: {integrity: sha512-ahIUHTK9h6/ZZCyChs1HW62YvKrQ0DxDT6z2O2wLrYzLULnJOJN1idHRfOTLAeL+Nlt2plgJp8Zi6XD6qZP9Bg==}
+    engines: {node: '>=22.12.0'}
 
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     resolution: {integrity: sha512-oTXEIha4SsuXdTA4Iyskj0kpdx2yVXdhd75c2v3xGrHFfVMsbhTPZU/nMPL4sWKo4pBHm3aucLaqGlF696dTyQ==}
@@ -9652,7 +9691,7 @@ snapshots:
 
   '@embroider/addon-shim@1.10.3':
     dependencies:
-      '@embroider/shared-internals': 3.2.0
+      '@embroider/shared-internals': 3.2.1
       broccoli-funnel: 3.0.8
       common-ancestor-path: 1.0.1
       semver: 7.8.5
@@ -10519,6 +10558,11 @@ snapshots:
       '@maskito/core': 5.6.1
       '@maskito/kit': 5.6.1(@maskito/core@5.6.1)
       libphonenumber-js: 1.13.15
+
+  '@millwork-ts/core@1.0.0':
+    dependencies:
+      '@sindresorhus/is': 8.1.0
+      '@standard-schema/spec': 1.1.0
 
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     optional: true
