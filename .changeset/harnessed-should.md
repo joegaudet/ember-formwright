@@ -1,8 +1,8 @@
 ---
-'@ember-formwright/test-support': minor
+'@ember-formwright/test-support': major
 ---
 
-`FormHarness` and `FieldHarness` (and every field harness) now extend `ComponentHarness` from `@harnessed-ts/core`. All names, methods and return types stay the same, so your tests continue to work.
+`FormHarness` and `FieldHarness` (and every field harness) now extend `ComponentHarness` from `@harnessed-ts/core`. All names, methods and return types stay the same.
 
 Import `@harnessed-ts/should/register` once in `tests/test-helper.ts` to use `should` assertions:
 
@@ -16,4 +16,4 @@ New field readers: `isFocused`, `hasLegend`, `descriptions` and `characterCount`
 
 A form or field harness finds one element, so `nth(0)` returns the harness and other indexes throw.
 
-Your own harness subclasses now inherit these members from `ComponentHarness`: `self`, `should`, `count()`, `isAbsent()`, `nth()`, `first()`, `last()`, `all()`, `each()`, `map()`, `filter()` and `read()`. If a subclass has a member with one of these names, rename it.
+**Breaking change.** Your own harness subclasses now inherit these members from `ComponentHarness`: `self`, `should`, `count()`, `isAbsent()`, `nth()`, `first()`, `last()`, `all()`, `each()`, `map()`, `filter()` and `read()`. If a subclass has a member with one of these names, rename it.
