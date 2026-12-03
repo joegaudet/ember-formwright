@@ -12,6 +12,7 @@ import '@ember-formwright/file-upload/theme.css'
 import '@ember-formwright/tiptap/theme.css'
 import '@ember-formwright/layouts/layouts.css'
 import './styles/app.css'
+import './styles/workbench-footer.css'
 
 export default class App extends Application {
   modulePrefix = config.modulePrefix

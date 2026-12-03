@@ -1,0 +1,22 @@
+{
+  "slug": "ember-formwright",
+  "links": [
+    ["Guide", "guide/"],
+    ["Stories", "stories/"],
+    ["Demo", "demo/"],
+    ["API", "api/"],
+    ["GitHub", "https://github.com/joegaudet/ember-formwright"],
+    ["llms.txt", "llms.txt"],
+    ["Migration guide", "https://github.com/joegaudet/ember-formwright/blob/main/MIGRATION.md"],
+    ["Contributing", "https://github.com/joegaudet/ember-formwright/blob/main/CONTRIBUTING.md"]
+  ],
+  "targets": [
+    { "type": "html", "root": "docs/site", "pages": ["index.html"] },
+    {
+      "type": "gts",
+      "file": "docs-app/app/components/workbench-footer.gts",
+      "base": "https://joegaudet.com/ember-formwright/",
+      "css": "docs-app/app/styles/workbench-footer.css"
+    }
+  ]
+}

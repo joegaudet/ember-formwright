@@ -1,0 +1,10 @@
+{
+  "source": "https://raw.githubusercontent.com/joegaudet/joegaudet.github.io/master/ember-workbench/footer/",
+  "files": {
+    "family.json": "bf3cd913e18311dff4ca0926660730b4cae0b4e50498bccd3b6dfb7b8b04c8e1",
+    "footer.css": "33d7e03aa282d189d2926a41af5d6154824a673c790f977049e858c009ce2d50",
+    "footer.mjs": "33d9f97f0e53266c71f10340007cda3361edab22aa1fb0c23f9be5bbd81009a9",
+    "README.md": "f4dce1e928a69d9d9b65e07c4877a46084544c2450b336690d26619999f8aa4f"
+  },
+  "version": 1
+}

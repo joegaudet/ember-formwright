@@ -13,3 +13,8 @@ docs/api/
 docs/api-md/
 _site/
 test-app/dist-jig/
+# The shared Ember Workbench footer: copies of the kit, written by scripts/workbench-footer/footer.mjs.
+scripts/workbench-footer/
+docs/site/workbench-footer.css
+docs-app/app/styles/workbench-footer.css
+docs-app/app/components/workbench-footer.gts

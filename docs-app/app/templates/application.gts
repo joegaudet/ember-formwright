@@ -1,5 +1,6 @@
 import { PageNav } from 'kolay/components'
 import BasicDropdownWormhole from 'ember-basic-dropdown/components/basic-dropdown-wormhole'
+import WorkbenchFooter from 'docs-app/components/workbench-footer'
 
 const LOGO = `${import.meta.env.BASE_URL}logo.svg`
 
@@ -52,20 +53,6 @@ function title(name: string): string {
     </main>
   </div>
 
-  <footer class="guide-footer">
-    More open source from
-    <a href="https://joegaudet.com/">Joe Gaudet</a>:
-    <a href="https://joegaudet.com/harnessed/">harnessed</a>
-    ·
-    <a href="https://joegaudet.com/real-enums/">real-enums</a>
-    ·
-    <a href="https://joegaudet.com/ember-formwright/" aria-current="page">Formwright</a>
-    ·
-    <a href="https://joegaudet.com/ember-joinery/">Joinery</a>
-    ·
-    <a href="https://joegaudet.com/switchyard/">switchyard</a>
-    ·
-    <a href="https://joegaudet.com/jig/">Jig</a>
-  </footer>
+  <WorkbenchFooter />
   <BasicDropdownWormhole />
 </template>
