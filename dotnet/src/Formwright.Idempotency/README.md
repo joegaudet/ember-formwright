@@ -9,7 +9,8 @@ run again.
 The package follows the Idempotency Protocol of Formwright. The TypeScript, Ruby, Python, PHP,
 Java, Go and C# middlewares give the same answers to the same requests.
 
-The package targets .NET 8 (`net8.0`) and .NET 10 (`net10.0`).
+The package targets .NET 11 (`net11.0`) and .NET 10 (`net10.0`). CI runs the tests and the
+conformance suite on each of the two.
 
 ## Install
 

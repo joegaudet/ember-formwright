@@ -10,6 +10,8 @@ For a Spring Boot app, use
 It adds the filters, the configuration and the Redis and JDBC stores. Use this module alone to put
 the engine in another framework.
 
+The engine needs Java 21 or later. CI tests it on Java 25 and on Java 21.
+
 ## Install
 
 ```kotlin

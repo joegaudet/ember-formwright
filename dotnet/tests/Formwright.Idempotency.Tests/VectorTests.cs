@@ -164,16 +164,8 @@ public class ProblemVectorTests
         Assert.Equal(expectedHeaders, response.Headers.ToDictionary(h => h.Key, h => h.Value));
 
         using var body = JsonDocument.Parse(response.Body);
-        Assert.True(Same(p.GetProperty("body"), body.RootElement), "the body is the problem of problems.json");
+        Assert.True(JsonElement.DeepEquals(p.GetProperty("body"), body.RootElement), "the body is the problem of problems.json");
     }
-
-    // The same properties with the same values. JsonElement.DeepEquals is not in .NET 8.
-    private static bool Same(JsonElement expected, JsonElement actual) =>
-        expected.EnumerateObject().Count() == actual.EnumerateObject().Count()
-        && expected.EnumerateObject().All(p =>
-            actual.TryGetProperty(p.Name, out var value)
-            && value.ValueKind == p.Value.ValueKind
-            && (value.ValueKind == JsonValueKind.String ? value.GetString() == p.Value.GetString() : value.GetRawText() == p.Value.GetRawText()));
 
     [Fact]
     public void TheBodyIsCompactJson()

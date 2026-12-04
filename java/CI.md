@@ -1,22 +1,55 @@
 # CI of the Java packages
 
 These are the commands for Ubuntu 24.04 (GitHub Actions `ubuntu-latest`). Run each command from
-the repository root, unless the step says otherwise.
+the repository root, unless the step says otherwise. The workflow is
+`.github/workflows/idempotency-java.yml`.
+
+## The lanes
+
+CI runs the unit tests and the conformance apps on each lane of `protocol/support.json` (NFR-5 of
+the plan). A lane is one JDK and one Spring Boot version:
+
+| Lane     | JDK | Spring Boot |
+| -------- | --- | ----------- |
+| newest   | 25  | 4.2.0       |
+| previous | 21  | 3.5.16      |
+
+The code compiles for Java 21 (`--release 21`) on each JDK. When Spring Boot gets a new major,
+change the `java` block of `protocol/support.json`. The workflow reads its lanes from that file.
 
 ## 1. Install the toolchain
 
-The packages need a JDK 21 or later. The Gradle wrapper (`java/gradlew`) downloads Gradle 9.9.3.
+Install the JDK of the lane. The Gradle wrapper (`java/gradlew`) downloads Gradle 9.9.3.
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y openjdk-21-jdk-headless
+sudo apt-get install -y openjdk-25-jdk-headless openjdk-21-jdk-headless
+export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64   # the newest lane
+export PATH="$JAVA_HOME/bin:$PATH"
 java -version
 ```
 
-In GitHub Actions, `actions/setup-java` with `distribution: temurin`, `java-version: 21` and
-`cache: gradle` does the same.
+For the previous lane, use `/usr/lib/jvm/java-21-openjdk-amd64`. Gradle runs on the JDK in
+`JAVA_HOME`. The conformance apps run on the `java` of the `PATH`. Set the two to the same JDK.
 
-## 2. Start the services
+In GitHub Actions, `actions/setup-java` with `distribution: temurin`, `java-version: <JDK>` and
+`cache: gradle` sets the two.
+
+## 2. Select the Spring Boot version
+
+The default Spring Boot version is in `java/gradle.properties`. Gradle also reads the version from
+the environment. Set it for the lane:
+
+```bash
+export ORG_GRADLE_PROJECT_springBootVersion=4.2.0   # the newest lane
+export ORG_GRADLE_PROJECT_springBootVersion=3.5.16  # the previous lane
+```
+
+The variable applies to each Gradle command: the build, the tests and the start command of each
+conformance app. Do not use `-PspringBootVersion` for a lane. The start commands of the apps do not
+get it, so the apps run on a different version.
+
+## 3. Start the services
 
 The Redis tests and the Postgres tests need a running server. As service containers:
 
@@ -40,7 +73,7 @@ Then make the database of the Java packages:
 PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -c 'CREATE DATABASE fw_idem_java'
 ```
 
-## 3. Download the dependencies and run the unit tests
+## 4. Download the dependencies and run the unit tests
 
 ```bash
 cd java
@@ -54,18 +87,12 @@ conformance jar (`java/conformance/dist/libs/formwright-idempotency-conformance.
 tagged `redis` and `postgres` run only when their variable is set. Without the variable, Gradle
 prints the tags that it did not run.
 
-The previous Spring Boot major also gets the tests:
-
-```bash
-./gradlew test --console=plain -PspringBootVersion=3.5.16
-```
-
 The test results are in `java/*/dist/test-results/test/`.
 
-## 4. Run the conformance suite
+## 5. Run the conformance suite
 
-Build the jar first (step 3, or `cd java && ./gradlew :conformance:bootJar`). Then, from the
-repository root:
+Build the jar first (step 4, or `cd java && ./gradlew :conformance:bootJar`). Then, from the
+repository root, with the variables of steps 1 and 2:
 
 ```bash
 pnpm install --frozen-lockfile
@@ -76,9 +103,15 @@ FW_IDEM_POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:5432/fw_idem_java pn
 ```
 
 The start command of each entry runs `./gradlew :conformance:bootJar` again. Gradle skips it when
-the jar is current.
+the jar is current. After a change of the Spring Boot version, Gradle builds the jar again.
 
-## 5. FW-2 (optional, no gate)
+To see the Spring Boot version of the jar:
+
+```bash
+jar tf java/conformance/dist/libs/formwright-idempotency-conformance.jar | grep 'BOOT-INF/lib/spring-boot-[0-9]'
+```
+
+## 6. FW-2 (optional, no gate)
 
 ```bash
 cd java && ./gradlew :conformance:fw2 --console=plain

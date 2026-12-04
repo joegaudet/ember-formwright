@@ -11,7 +11,8 @@ container.
 
 ## Install
 
-The starter needs Java 21 or later.
+The starter needs Java 21 or later. CI tests it on Spring Boot 4.2 with Java 25, and on Spring
+Boot 3.5 with Java 21.
 
 Gradle:
 

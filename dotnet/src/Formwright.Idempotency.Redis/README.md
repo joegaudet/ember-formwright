@@ -3,7 +3,8 @@
 A Redis store for `Formwright.Idempotency`, on
 StackExchange.Redis. Use it when more than one process of your app serves requests.
 
-The package targets .NET 8 (`net8.0`) and .NET 10 (`net10.0`).
+The package targets .NET 11 (`net11.0`) and .NET 10 (`net10.0`). CI runs the tests and the
+conformance suite on each of the two.
 
 ## Install
 
