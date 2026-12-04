@@ -1,5 +1,5 @@
 {
-  "$comment": "formwright-idempotency (Ruby) as a plain Rack middleware on Puma, with MemoryStore. The app is in ruby/formwright-idempotency/conformance/rack/config.ru. It needs Ruby 3.3 and bundle install in that folder.",
+  "$comment": "formwright-idempotency (Ruby) as a plain Rack middleware on Puma, with MemoryStore. The app is in ruby/formwright-idempotency/conformance/rack/config.ru. It runs on the gems of BUNDLE_GEMFILE: CI sets it to the Gemfile of the lane, in ruby/formwright-idempotency/gemfiles.",
   "name": "rack",
   "url": "http://127.0.0.1:4312",
   "cwd": "ruby/formwright-idempotency",

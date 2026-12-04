@@ -11,6 +11,9 @@ require "tempfile"
 # checks each request and each response, in front of the middleware and of the handler.
 RSpec.describe Formwright::Idempotency::Middleware do
   idempotency = Formwright::Idempotency
+  # CI runs these specs on Rack 3 and on Rack 2 (protocol/support.json). Rack 2 has no streaming
+  # body, and it joins the values of a repeated header with "\n" in place of an Array.
+  rack2 = Gem::Version.new(Rack.release) < Gem::Version.new("3")
 
   let(:key) { "8e03978e-40d5-43e8-bc93-6894a57f9324" }
   let(:order) { '{"sku":"TBL-OAK-180","qty":1}' }
@@ -29,9 +32,12 @@ RSpec.describe Formwright::Idempotency::Middleware do
     end
   end
 
+  # The handler behind the middleware.
+  let(:inner) { Rack::Lint.new(handler) }
+
   let(:app) do
     settings = { store: store, on_event: ->(event) { events << event } }.merge(options)
-    Rack::Lint.new(described_class.new(Rack::Lint.new(handler), **settings))
+    Rack::Lint.new(described_class.new(inner, **settings))
   end
 
   def json_headers(count)
@@ -43,6 +49,17 @@ RSpec.describe Formwright::Idempotency::Middleware do
     request_env = { method: method, input: body, "CONTENT_TYPE" => "application/json" }
     request_env["HTTP_IDEMPOTENCY_KEY"] = header if header
     Rack::MockRequest.new(app).request(method, path, request_env.merge(env))
+  end
+
+  # The headers of a POST as the middleware gives them, with no Rack::MockResponse. The
+  # MockResponse of Rack 2 adds a Content-Length header.
+  def response_headers
+    env = Rack::MockRequest.env_for("/orders", method: "POST", input: order, "CONTENT_TYPE" => "application/json",
+                                               "HTTP_IDEMPOTENCY_KEY" => %("#{key}"))
+    _status, headers, body = app.call(env)
+    body.each { |_chunk| nil }
+    body.close
+    headers
   end
 
   def replayed(response) = response.headers["idempotent-replayed"]
@@ -222,11 +239,16 @@ RSpec.describe Formwright::Idempotency::Middleware do
   end
 
   describe "NFR-2" do
-    it "a replay has the allowed headers, and never Set-Cookie" do
+    it "a replay has the allowed headers, and never Set-Cookie or Content-Length" do
+      allow(respond).to receive(:call).and_wrap_original do |original, *arguments|
+        status, headers, body = original.call(*arguments)
+        [status, headers.merge("content-length" => body.sum(&:bytesize).to_s), body]
+      end
       first = post
-      retry_response = post
-      %w[content-type location etag].each { |name| expect(retry_response.headers[name]).to eq(first.headers[name]) }
-      %w[set-cookie x-request-id content-length].each { |name| expect(retry_response.headers[name]).to be_nil }
+      headers = response_headers
+      expect(headers["idempotent-replayed"]).to eq("true")
+      %w[content-type location etag].each { |name| expect(headers[name]).to eq(first.headers[name]) }
+      %w[set-cookie x-request-id content-length].each { |name| expect(headers).not_to have_key(name) }
     end
 
     it "save_headers keeps more headers" do
@@ -236,9 +258,11 @@ RSpec.describe Formwright::Idempotency::Middleware do
     end
 
     it "a repeated header keeps each value" do
-      allow(respond).to receive(:call).and_return([201, { "link" => ["</a>; rel=a", "</b>; rel=b"] }, ["ok"]])
+      link = rack2 ? "</a>; rel=a\n</b>; rel=b" : ["</a>; rel=a", "</b>; rel=b"]
+      allow(respond).to receive(:call).and_return([201, { "link" => link }, ["ok"]])
       post
-      expect(post.headers["link"]).to eq(["</a>; rel=a", "</b>; rel=b"])
+      retry_response = post
+      expect([retry_response.headers["link"], replayed(retry_response)]).to eq([link, "true"])
     end
   end
 
@@ -344,11 +368,17 @@ RSpec.describe Formwright::Idempotency::Middleware do
       file&.close!
     end
 
-    it "a streaming body is saved with an empty body" do
-      allow(respond).to receive(:call) { [201, {}, ->(stream) { stream.write("live") && stream.close }] }
-      app.call(Rack::MockRequest.env_for("/orders", method: "POST", input: order, "HTTP_IDEMPOTENCY_KEY" => key))
-      retry_response = post
-      expect([retry_response.status, retry_response.body, replayed(retry_response)]).to eq([201, "", "true"])
+    context "with a streaming body (call and no each)" do
+      # Rack 2 has no streaming body. Its Lint gives each body an each method, so on Rack 2 the
+      # handler here has no Lint.
+      let(:inner) { rack2 ? handler : Rack::Lint.new(handler) }
+
+      it "saves the record with an empty body" do
+        allow(respond).to receive(:call) { [201, {}, ->(stream) { stream.write("live") && stream.close }] }
+        app.call(Rack::MockRequest.env_for("/orders", method: "POST", input: order, "HTTP_IDEMPOTENCY_KEY" => key))
+        retry_response = post
+        expect([retry_response.status, retry_response.body, replayed(retry_response)]).to eq([201, "", "true"])
+      end
     end
   end
 

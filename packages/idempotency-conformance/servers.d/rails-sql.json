@@ -1,5 +1,5 @@
 {
-  "$comment": "formwright-idempotency (Ruby) on Rails 8 and Puma, with ActiveRecordStore on PostgreSQL. The app is in ruby/formwright-idempotency/conformance/rails/app.rb. It makes the idempotency_records table with the migration of the install generator.",
+  "$comment": "formwright-idempotency (Ruby) on Rails and Puma, with ActiveRecordStore on PostgreSQL. The app is in ruby/formwright-idempotency/conformance/rails/app.rb. It makes the idempotency_records table with the migration of the install generator. It runs on the gems of BUNDLE_GEMFILE: CI sets it to the Gemfile of the lane, in ruby/formwright-idempotency/gemfiles.",
   "name": "rails-sql",
   "url": "http://127.0.0.1:4511",
   "cwd": "ruby/formwright-idempotency",

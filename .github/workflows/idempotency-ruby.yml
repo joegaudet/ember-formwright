@@ -29,7 +29,7 @@ jobs:
           echo "servers=$(node scripts/support-matrix.mjs servers ruby)" >> "$GITHUB_OUTPUT"
 
   test:
-    name: ruby (${{ matrix.lane }}, Ruby ${{ matrix.ruby }}, Rails ${{ matrix.rails }})
+    name: ruby (${{ matrix.lane }}, Ruby ${{ matrix.ruby }}, Rails ${{ matrix.rails }}, Rack ${{ matrix.rack }})
     needs: lanes
     runs-on: ubuntu-latest
     strategy:
@@ -53,6 +53,8 @@ jobs:
       FW_IDEM_REDIS_URL: redis://127.0.0.1:6379
       FW_IDEM_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/fw_idem_ruby
       # Each lane has its own Gemfile and lockfile in ruby/formwright-idempotency/gemfiles.
+      # Set it at the job level, so that setup-ruby and each step use it. The conformance runner
+      # gives its environment to each app, so `bundle exec puma` in servers.d uses the lane too.
       BUNDLE_GEMFILE: ${{ github.workspace }}/ruby/formwright-idempotency/gemfiles/${{ matrix.lane }}.gemfile
     steps:
       - uses: actions/checkout@v7
@@ -61,6 +63,9 @@ jobs:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
           working-directory: ruby/formwright-idempotency
+      - name: Check the versions of the lane against protocol/support.json
+        run: bundle exec ruby gemfiles/check_lane.rb ${{ matrix.lane }}
+        working-directory: ruby/formwright-idempotency
       - run: bundle exec rspec
         working-directory: ruby/formwright-idempotency
       # The conformance runner is TypeScript, on Node 24.

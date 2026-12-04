@@ -1,0 +1,14 @@
+# frozen_string_literal: true
+
+# The newest lane of protocol/support.json: Ruby 4.0, Rails 8.1 and Rack 3.2. CI sets
+# BUNDLE_GEMFILE to this file. CI.md tells how to update the lockfile.
+source "https://rubygems.org"
+
+gemspec path: ".."
+
+eval_gemfile "common.rb"
+
+group :development, :test do
+  gem "rack", "~> 3.2.0"
+  gem "rails", "~> 8.1.0"
+end
