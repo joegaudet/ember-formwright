@@ -1,21 +1,6 @@
-// The conformance suite against the Hono app, in this process. `pnpm conformance` runs the
-// same suite against each app of servers.d, each in its own process.
-import { describe, test, after, before } from 'node:test'
-import assert from 'node:assert/strict'
-import { PROFILES } from '../../idempotency-conformance/src/app.ts'
-import type { Served } from '../../idempotency-conformance/src/app.ts'
-import { runCases } from '../../idempotency-conformance/src/runner.ts'
+// The conformance suite against the Hono app, in this process: with the memory store, and with
+// the Redis store (node-redis) and the SQL store (pg) when their variables are set.
+import { describeApp } from './conformance/describe-app.ts'
 import { serve } from './conformance/hono.ts'
 
-for (const profile of PROFILES) {
-  describe(`the Hono conformance app, ${profile} profile`, () => {
-    let served: Served
-    before(async () => (served = await serve(0, profile)))
-    after(() => served.close())
-
-    test('each case passes', async () => {
-      const failed = (await runCases(served.url, profile)).filter(r => r.error)
-      assert.deepEqual(failed, [])
-    })
-  })
-}
+describeApp('Hono', ['memory', 'node-redis', 'pg'], serve)

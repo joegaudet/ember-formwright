@@ -19,6 +19,25 @@ The runner sets `FW_IDEM_PROFILE` to `default` or `custom`. The app sets the opt
 middleware from it. The Idempotency Protocol page (FR-10) gives the options of each profile, the
 routes and the `X-Respond-*` headers.
 
+The runner starts `start` in its own process group. After each profile, it stops the group. Then
+it waits until each process of the group exits and the port is closed, so the next profile never
+meets the old app. Start the app with `exec` where you can, so that the app gets the signal. When
+another process answers on the port of an entry, the runner does not start the app, and the
+entry fails.
+
+## The bench limit
+
+`--bench` measures NFR-1 of the plan on the default profile of each app: the time that the
+middleware adds at the 95th percentile. Each app has its own limit, so one run can measure each
+app:
+
+| Entry                                                                                   | Limit |
+| --------------------------------------------------------------------------------------- | ----- |
+| Its `requires` names `FW_IDEM_REDIS_URL`, `FW_IDEM_POSTGRES_URL` or `FW_IDEM_MYSQL_URL` | 5 ms  |
+| Each other entry (a store in memory)                                                    | 2 ms  |
+
+`--bench-limit <ms>` sets one limit for each app of the run.
+
 ## Ports
 
 | Language   | Ports                                                                      |
@@ -34,6 +53,10 @@ routes and the `X-Respond-*` headers.
 An app with a Redis store adds 100 to its port, and an app with a SQL store adds 200. For example,
 the Hono app is 4401 with Redis and 4501 with SQL. Such an entry lists its URL variable in
 `requires`, so the runner skips it when the variable is not set.
+
+An app on a service must leave nothing on it. Give each run its own namespace, and delete it
+when the app stops. The Node apps use a random key prefix on Redis and a table of their own on
+SQL. On SIGTERM, they delete the keys or drop the table, then exit.
 
 | Variable               | Example                                               |
 | ---------------------- | ----------------------------------------------------- |

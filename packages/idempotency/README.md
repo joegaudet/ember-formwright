@@ -61,6 +61,104 @@ method and the path, so two users with one key get two records.
 | `saveHeaders`      | `[]`                                           | More response headers to save. Never `Set-Cookie`. |
 | `onEvent(event)`   | warnings for `too-large` and `anonymous-scope` | Gets each event, for logs and metrics.             |
 
+## Stores
+
+A store keeps the records. The package has three stores. The Redis store and the SQL store take
+a client that you make, so the package has no runtime dependency. They run where the client
+runs.
+
+| Store         | Use it for                                      | Client                                 |
+| ------------- | ----------------------------------------------- | -------------------------------------- |
+| `MemoryStore` | Tests, and an app with one process.             | None                                   |
+| `RedisStore`  | An app with more than one process.              | node-redis (`redis`), or `ioredis`     |
+| `SqlStore`    | An app with more than one process and no Redis. | `pg` (PostgreSQL), or `mysql2` (MySQL) |
+
+### Redis
+
+Give the store a connected client:
+
+```ts
+import { createClient } from 'redis'
+import { RedisStore, idempotency } from '@ember-formwright/idempotency'
+
+const redis = await createClient({ url: process.env.REDIS_URL }).connect()
+app.use(idempotency({ store: new RedisStore(redis) }))
+```
+
+The code is the same for ioredis:
+
+```ts
+import { Redis } from 'ioredis'
+import { RedisStore } from '@ember-formwright/idempotency'
+
+const store = new RedisStore(new Redis(process.env.REDIS_URL))
+```
+
+`RedisStore` finds the kind of client: an ioredis client has `call`, and a node-redis client
+has `sendCommand`. So you change only the line that makes the client.
+
+A claim is one `SET` with `NX` and `PX`. `complete` and `release` run a Lua script that compares
+the token. Redis deletes each record when it expires. Each record is one key,
+`idempotency:<store key>`, with a JSON value. The Go, Ruby and C# stores use the same key and the
+same value, so apps in those languages can share one Redis. The option `prefix` changes the
+start of each key.
+
+### SQL
+
+Give the store a pool, and make the table:
+
+```ts
+import pg from 'pg'
+import { SqlStore, idempotency } from '@ember-formwright/idempotency'
+
+const store = new SqlStore(new pg.Pool({ connectionString: process.env.DATABASE_URL }))
+await store.createTable()
+app.use(idempotency({ store }))
+```
+
+The code is the same for MySQL:
+
+```ts
+import mysql from 'mysql2/promise'
+import { SqlStore } from '@ember-formwright/idempotency'
+
+const store = new SqlStore(mysql.createPool(process.env.DATABASE_URL))
+```
+
+`SqlStore` finds the dialect: a `mysql2` client has `execute`, and a `pg` client has only
+`query`. Each record is one row of the table `idempotency_records`, and the store key is its
+primary key. Each statement uses bound parameters only.
+
+Make the table in one of two ways:
+
+- Put the SQL of `sqlSchema('postgres')` or `sqlSchema('mysql')` in a migration.
+- Call `store.createTable()` at start. It runs the same SQL, with `IF NOT EXISTS`.
+
+The PostgreSQL table is the table of the Go, Ruby and C# stores. A claim on PostgreSQL is one
+`INSERT … ON CONFLICT DO UPDATE … WHERE expires_at < now`. On MySQL, it is an `INSERT IGNORE`,
+then one `UPDATE` that takes over an expired row. A claim takes over an expired row of its own
+key, so the table works with no clean-up. To keep the table small, call `store.deleteExpired()`
+from a job, for example one time each hour.
+
+The store compares times from the clock of the app. Keep the clocks of the app servers correct.
+By default, each commit of PostgreSQL and MySQL waits for the disk. A request with a key has two
+commits: the claim and the saved response. On a slow disk, these commits are most of the time
+that the store adds. By default, MySQL 8.0 also writes its binary log to the disk on each commit,
+so a MySQL commit costs more.
+
+| Option   | Store        | Default               | Meaning                                       |
+| -------- | ------------ | --------------------- | --------------------------------------------- |
+| `prefix` | `RedisStore` | `idempotency:`        | The start of each Redis key.                  |
+| `table`  | `SqlStore`   | `idempotency_records` | The table. A name with a schema is valid too. |
+| `now`    | `SqlStore`   | `Date.now`            | The clock, in milliseconds. Tests set it.     |
+
+### A store of your own
+
+Implement `IdempotencyStore`: `claim`, `complete` and `release`. The claim must be atomic.
+`complete` and `release` must change the record only when its token is the token of the caller.
+In the repository, `packages/idempotency/tests/store-suite.ts` has the cases that each store
+passes. Run them against your store.
+
 ## A middleware of your own
 
 `IdempotencyEngine` has no framework. Call `begin` before the handler. It returns `pass`,

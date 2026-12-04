@@ -2,6 +2,20 @@ import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { MemoryStore } from '../src/index.ts'
 import type { SavedResponse } from '../src/index.ts'
+import { fakeClock, storeSuite } from './store-suite.ts'
+
+storeSuite('MemoryStore: the store suite', {
+  open: () => {
+    const clock = fakeClock()
+    const store = new MemoryStore({ now: clock.now })
+    return Promise.resolve({
+      stores: [store, store],
+      advance: clock.advance,
+      exactClock: true,
+      close: () => Promise.resolve(),
+    })
+  },
+})
 
 const response: SavedResponse = {
   status: 201,

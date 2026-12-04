@@ -1,0 +1,7 @@
+{
+  "$comment": "@ember-formwright/idempotency on Hono, with RedisStore on node-redis. The app is in packages/idempotency/tests/conformance/hono.ts. Each start uses a new random key prefix. The command uses exec, so that the runner stops the app itself.",
+  "name": "hono-redis",
+  "url": "http://127.0.0.1:4401",
+  "start": "exec node packages/idempotency/tests/conformance/hono.ts 4401 node-redis",
+  "requires": ["FW_IDEM_REDIS_URL"]
+}

@@ -1,13 +1,16 @@
 {
   "name": "@ember-formwright/idempotency",
   "version": "4.0.0",
-  "description": "Run each POST and PATCH one time: the Idempotency-Key engine, a middleware for the Fetch API (Hono, Bun, Deno, Workers) and a memory store.",
+  "description": "Run each POST and PATCH one time: the Idempotency-Key engine, a middleware for the Fetch API (Hono, Bun, Deno, Workers), and a memory, a Redis and a SQL store.",
   "keywords": [
     "idempotency",
     "idempotency-key",
     "middleware",
     "fetch",
     "hono",
+    "redis",
+    "postgres",
+    "mysql",
     "formwright"
   ],
   "license": "MIT",
@@ -39,7 +42,12 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.5",
+    "@types/pg": "^8.23.1",
     "hono": "^4.13.23",
+    "ioredis": "^6.1.1",
+    "mysql2": "^3.26.1",
+    "pg": "^8.23.1",
+    "redis": "^5.12.5",
     "typescript": "~6.0.3"
   },
   "publishConfig": {

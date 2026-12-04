@@ -1,13 +1,15 @@
 #!/usr/bin/env node
-// pnpm conformance [--server <name>]… [--bench] [--url <url> --profile <profile>]
+// pnpm conformance [--server <name>]… [--bench [--bench-limit <ms>]] [--url <url> --profile <profile>]
 //
 // Starts each app of servers.d with each profile and runs the suite over HTTP. An entry whose
 // `requires` variables are not set is skipped. --url runs the suite against an app that runs
-// already. --bench also measures NFR-1 of the plan on the default profile.
+// already. --bench also measures NFR-1 of the plan on the default profile. The limit is 2 ms
+// for an app with a store in memory, and 5 ms for an app whose entry requires a Redis or a SQL
+// URL. --bench-limit sets one limit for each app.
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { PROFILES, profileFrom } from './app.ts'
-import { bench } from './bench.ts'
+import { bench, benchLimit } from './bench.ts'
 import { readServers, runCases, startServer } from './runner.ts'
 import type { CaseResult } from './runner.ts'
 
@@ -41,13 +43,19 @@ async function runBench(name: string, url: string, limit: number) {
   if (result.added > limit) failed = true
 }
 
-const limit = Number(values['bench-limit'] ?? 2)
+const override = values['bench-limit'] === undefined ? undefined : Number(values['bench-limit'])
+if (override !== undefined && !(override > 0)) {
+  console.log(`--bench-limit must be a number of milliseconds, not ${values['bench-limit']}`)
+  process.exit(1)
+}
 
 if (values.url) {
   const profile = profileFrom(values.profile)
   const start = performance.now()
   report(values.url, await runCases(values.url, profile), (performance.now() - start) / 1_000)
-  if (values.bench && profile === 'default') await runBench(values.url, values.url, limit)
+  if (values.bench && profile === 'default') {
+    await runBench(values.url, values.url, benchLimit(undefined, override))
+  }
 } else {
   const entries = readServers(join(import.meta.dirname, '../servers.d')).filter(
     e => !values.server || values.server.includes(e.name),
@@ -79,7 +87,9 @@ if (values.url) {
       }
       try {
         results.push(...(await runCases(entry.url, profile)))
-        if (values.bench && profile === 'default') await runBench(entry.name, entry.url, limit)
+        if (values.bench && profile === 'default') {
+          await runBench(entry.name, entry.url, benchLimit(entry, override))
+        }
       } finally {
         if (results.some(r => r.error)) console.log(app.output())
         await app.stop()
