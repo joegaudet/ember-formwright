@@ -62,9 +62,9 @@ final class HttpFoundationAdapter
             } finally {
                 $content = (string) ob_get_clean();
             }
-            $buffered = new Response($content, $response->getStatusCode());
-            $buffered->headers = clone $response->headers;
-            $response = $buffered;
+            // Symfony 8.1 deprecates a write to Response::$headers. The constructor takes the
+            // headers, and the Set-Cookie lines give the cookies.
+            $response = new Response($content, $response->getStatusCode(), $response->headers->allPreserveCase());
         }
         $headers = [];
         foreach ($response->headers->allPreserveCaseWithoutCookies() as $name => $values) {

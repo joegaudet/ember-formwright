@@ -11,6 +11,7 @@ use Formwright\Idempotency\IdempotencyEngine;
 use Formwright\Idempotency\SavedResponse;
 use Formwright\Idempotency\Scope;
 use Formwright\Idempotency\Store\MemoryStore;
+use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -96,6 +97,34 @@ test('a streamed response is read, saved and sent', function () use ($noUser) {
 
     $replay = HttpFoundationAdapter::toResponse($adapter->begin(hfRequest(), $noUser)->response);
     expect($replay->getContent())->toBe('part one, part two');
+});
+
+test('a streamed response keeps its headers and cookies, with no deprecated HttpFoundation call', function () use ($noUser) {
+    $adapter = adapter();
+    $begin = $adapter->begin(hfRequest(), $noUser);
+    $streamed = new StreamedResponse(function () {
+        echo 'streamed';
+    }, 201, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store', 'Link' => ['<a>', '<b>']]);
+    $streamed->headers->setCookie(Cookie::create('session', 'a1'));
+
+    // Symfony 8.1 deprecates a write to Response::$headers.
+    $deprecations = [];
+    set_error_handler(function (int $level, string $message) use (&$deprecations) {
+        $deprecations[] = $message;
+
+        return true;
+    }, E_DEPRECATED | E_USER_DEPRECATED);
+    try {
+        $sent = $adapter->finish($begin->ticket, $streamed);
+    } finally {
+        restore_error_handler();
+    }
+
+    expect($deprecations)->toBe([]);
+    expect($sent->getStatusCode())->toBe(201);
+    expect($sent->getContent())->toBe('streamed');
+    expect($sent->headers->allPreserveCase())->toBe($streamed->headers->allPreserveCase());
+    expect($sent->headers->getCookies())->toHaveCount(1);
 });
 
 test('a multipart request that PHP parsed uses its fields and files', function () use ($noUser) {
