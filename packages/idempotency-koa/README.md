@@ -39,3 +39,13 @@ The body parser, a multipart parser and the handler then read the full body.
 
 Use a Redis store or a SQL store in production. A second instance of the app does not share a
 memory store.
+
+## Versions
+
+The middleware works on Koa 2.16 and later, and on Koa 3. CI runs the tests and the conformance
+app on the two lanes of `protocol/support.json`:
+
+| Lane     | Node.js | Koa |
+| -------- | ------- | --- |
+| newest   | 26      | 3   |
+| previous | 24      | 2   |

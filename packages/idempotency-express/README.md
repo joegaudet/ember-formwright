@@ -34,8 +34,21 @@ first, keep the raw bytes in `req.rawBody` with its `verify` option.
 - Mount the middleware after `compression()`. Then it saves the body before the compression.
 - An error that goes to `next(error)` goes on to the error handler of Express. A 5xx from the
   error handler deletes the record, so a retry runs the handler again.
+- Express 4 does not catch the rejection of an async handler. Catch the error and give it to
+  `next(error)`. If you do not, the request does not end, and the key stays in progress until
+  `lockTimeout`.
 - Express has no logger. With no `onEvent`, the middleware writes the warnings with
   `console.warn`.
 
 Use a Redis store or a SQL store in production. A second instance of the app does not share a
 memory store.
+
+## Versions
+
+The middleware works on Express 4.22 and later, and on Express 5. CI runs the tests and the
+conformance app on the two lanes of `protocol/support.json`:
+
+| Lane     | Node.js | Express |
+| -------- | ------- | ------- |
+| newest   | 26      | 5       |
+| previous | 24      | 4       |

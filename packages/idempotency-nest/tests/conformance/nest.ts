@@ -1,4 +1,4 @@
-// The conformance app on NestJS 12 and the Express platform, for `pnpm conformance`:
+// The conformance app on NestJS 12 or 11 and the Express platform, for `pnpm conformance`:
 //
 //   FW_IDEM_PROFILE=default node packages/idempotency-nest/tests/conformance/nest.ts 4306
 //

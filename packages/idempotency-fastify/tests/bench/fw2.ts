@@ -1,4 +1,4 @@
-// The FW-2 upload app on Fastify 5, with @fastify/multipart. The handler hashes the file as it
+// The FW-2 upload app on Fastify, with @fastify/multipart. The handler hashes the file as it
 // streams. `bench/fw2.ts` of the conformance package starts it:
 // node packages/idempotency-fastify/tests/bench/fw2.ts 0
 import { createHash } from 'node:crypto'

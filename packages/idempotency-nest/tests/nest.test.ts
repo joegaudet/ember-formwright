@@ -1,5 +1,6 @@
-// The NestJS module, on a real Nest 12 app on the Express platform. Node.js strips the types of
-// this file but does not run decorators, so the tests call each decorator as a function.
+// The NestJS module, on a real Nest app on the Express platform: Nest 12 in the newest lane, Nest
+// 11 in the previous lane (protocol/support.json). Node.js strips the types of this file but does
+// not run decorators, so the tests call each decorator as a function.
 import { describe, test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'

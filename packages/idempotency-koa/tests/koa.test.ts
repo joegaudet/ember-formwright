@@ -1,4 +1,5 @@
-// The Koa middleware, on a real Koa 3 app with @koa/bodyparser after it.
+// The Koa middleware, on a real Koa app with @koa/bodyparser after it: Koa 3 in the newest lane,
+// Koa 2 in the previous lane (protocol/support.json).
 import { describe, test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'

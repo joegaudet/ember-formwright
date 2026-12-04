@@ -43,7 +43,7 @@
     "typescript": "~6.0.3"
   },
   "peerDependencies": {
-    "fastify": "^5.0.0"
+    "fastify": "^4.29.0 || ^5.0.0"
   },
   "publishConfig": {
     "access": "public"

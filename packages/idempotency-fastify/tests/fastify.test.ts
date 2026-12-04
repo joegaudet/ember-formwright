@@ -1,7 +1,9 @@
-// The Fastify plugin, on a real Fastify 5 app.
+// The Fastify plugin, on a real Fastify app: Fastify 5 in the newest lane, Fastify 4 in the
+// previous lane (protocol/support.json).
 import { describe, test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import { Readable } from 'node:stream'
 import { createGunzip, gzipSync } from 'node:zlib'
 import Fastify from 'fastify'
@@ -329,5 +331,20 @@ describe('idempotency for Fastify', () => {
     fastify.get('/', async () => 'ok')
     const url = await listen(fastify)
     assert.equal(await (await fetch(url, { headers: { 'Idempotency-Key': KEY } })).text(), 'ok')
+  })
+
+  test('the plugin meta names each major of the peer range, so each major registers the plugin', async () => {
+    // Fastify refuses a plugin when its version is not in the `fastify` range of the meta. CI
+    // registers the plugin on one major in each lane, so this test compares the two lists.
+    const manifest = JSON.parse(
+      await readFile(new URL('../package.json', import.meta.url), 'utf8'),
+    ) as { peerDependencies: { fastify: string } }
+    const majors = [...manifest.peerDependencies.fastify.matchAll(/\^(\d+)\./g)].map(
+      ([, major]) => `${major}.x`,
+    )
+    const meta = (idempotency as unknown as Record<symbol, { fastify: string } | undefined>)[
+      Symbol.for('plugin-meta')
+    ]
+    assert.deepEqual(meta?.fastify.split(' || '), majors)
   })
 })

@@ -1,4 +1,4 @@
-// The conformance app on Fastify 5, for `pnpm conformance`:
+// The conformance app on Fastify 5 or 4, for `pnpm conformance`:
 //
 //   FW_IDEM_PROFILE=default node packages/idempotency-fastify/tests/conformance/fastify.ts 4305
 //

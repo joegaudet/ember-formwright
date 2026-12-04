@@ -44,3 +44,13 @@ The body parsers of Fastify and `@fastify/multipart` need no change.
 
 Use a Redis store or a SQL store in production. A second instance of the app does not share a
 memory store.
+
+## Versions
+
+The plugin works on Fastify 4.29 and later, and on Fastify 5. CI runs the tests and the
+conformance app on the two lanes of `protocol/support.json`:
+
+| Lane     | Node.js | Fastify | `@fastify/multipart` in the tests |
+| -------- | ------- | ------- | --------------------------------- |
+| newest   | 26      | 5       | 10                                |
+| previous | 24      | 4       | 8                                 |

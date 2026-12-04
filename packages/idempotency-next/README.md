@@ -37,3 +37,9 @@ its type, so `NextRequest` and the `params` context pass through.
 Use a Redis store or a SQL store in production. A serverless function and a second instance of
 the app do not share a memory store. A Server Action cannot send the header, so this package is
 for route handlers only.
+
+## Versions
+
+The package follows the route handler API of Next.js 15 and Next.js 16. It uses only the Fetch
+API, so it does not depend on Next.js. CI runs the tests and the conformance app, which serves
+the route handlers on Node.js, on Node.js 26 and on Node.js 24.

@@ -28,6 +28,36 @@ pnpm --filter docs-app test             # every guide example and page
 pnpm --filter ember-classic test        # the classic ember-cli example
 ```
 
+### The Node.js middlewares on each lane
+
+`.github/workflows/idempotency-typescript.yml` runs the build, the tests and the conformance apps
+of the `packages/idempotency*` packages on each lane of `protocol/support.json`:
+
+| Lane     | Node.js | Hono | Express | Koa | Fastify | NestJS | Next.js (API only) |
+| -------- | ------- | ---- | ------- | --- | ------- | ------ | ------------------ |
+| newest   | 26      | 4    | 5       | 3   | 5       | 12     | 16                 |
+| previous | 24      | 3    | 4       | 2   | 4       | 11     | 15                 |
+
+The lockfile has the newest majors. The previous lane installs the older majors in the step
+"Install the frameworks of the lane". No package installs Next.js: the Next.js package uses
+only the Fetch API. The last step, `pnpm exec node scripts/typescript-lane.mjs <lane>`, stops
+the job when Node.js or a framework is not the version of the lane.
+
+`pnpm-workspace.yaml` runs each pnpm script on Node.js 24.11.1 (`useNodeVersion`). The workflow
+removes that line, so pnpm uses the Node.js of the lane. To run the previous lane on your
+computer:
+
+1. Remove the `useNodeVersion` line from `pnpm-workspace.yaml`. Put Node.js 24 first on your
+   `PATH`.
+2. Run `pnpm install`. Then run the commands of the step "Install the frameworks of the lane",
+   with the majors of the lane.
+3. Run `pnpm --filter "./packages/idempotency*" build` and
+   `pnpm --filter "./packages/idempotency*" test`. Then run the conformance apps and
+   `pnpm exec node scripts/typescript-lane.mjs previous`.
+4. Revert `pnpm-workspace.yaml`, `pnpm-lock.yaml` and each `package.json`. Then run
+   `pnpm install --force`. A plain `pnpm install` does not put back each link of
+   `node_modules/.pnpm/node_modules`, and `pnpm typecheck` then fails.
+
 ### The idempotency middlewares of other languages
 
 Each language has its own toolchain and its own CI workflow,

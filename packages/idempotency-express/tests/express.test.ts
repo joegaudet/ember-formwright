@@ -1,4 +1,5 @@
-// The Express middleware, on a real Express 5 app with its body parsers and multer.
+// The Express middleware, on a real Express app with its body parsers and multer: Express 5 in
+// the newest lane, Express 4 in the previous lane (protocol/support.json).
 import { describe, test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -40,20 +41,26 @@ async function app(options: Partial<ExpressIdempotencyOptions<Request>> = {}) {
   })
   a.use(idempotency<Request>({ store: new MemoryStore(), onEvent: () => undefined, ...options }))
   a.use(express.json())
-  a.post('/orders', async (req, res) => {
-    count += 1
-    const delay = Number(req.get('x-delay') ?? 0)
-    if (delay) await new Promise(resolve => setTimeout(resolve, delay))
-    if (req.get('x-throw')) throw new Error('boom')
-    res.status(Number(req.get('x-status') ?? 201))
-    res.set('Location', `/orders/${40 + count}`)
-    res.set('X-Request-Id', String(count))
-    res.cookie('session', String(count))
-    res.json({
-      id: 40 + count,
-      qty: req.body.qty,
-      padding: 'x'.repeat(Number(req.get('x-size') ?? 0)),
-    })
+  // Express 4 does not catch the rejection of an async handler, so the handler gives each error
+  // to next(). Express 5 also catches a rejection, but next() works on the two majors.
+  a.post('/orders', async (req, res, next) => {
+    try {
+      count += 1
+      const delay = Number(req.get('x-delay') ?? 0)
+      if (delay) await new Promise(resolve => setTimeout(resolve, delay))
+      if (req.get('x-throw')) throw new Error('boom')
+      res.status(Number(req.get('x-status') ?? 201))
+      res.set('Location', `/orders/${40 + count}`)
+      res.set('X-Request-Id', String(count))
+      res.cookie('session', String(count))
+      res.json({
+        id: 40 + count,
+        qty: req.body.qty,
+        padding: 'x'.repeat(Number(req.get('x-size') ?? 0)),
+      })
+    } catch (error) {
+      next(error)
+    }
   })
   const url = await listen(a)
   return {
