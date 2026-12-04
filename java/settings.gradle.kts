@@ -4,6 +4,8 @@ pluginManagement {
     val springBootVersion = providers.gradleProperty("springBootVersion").get()
     plugins {
         id("org.springframework.boot") version springBootVersion
+        // Publishes the core and the starter to Maven Central (release-servers.yml).
+        id("com.vanniktech.maven.publish") version "0.37.0"
     }
     repositories {
         gradlePluginPortal()

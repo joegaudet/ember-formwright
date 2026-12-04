@@ -1,5 +1,5 @@
 // The Spring Boot starter: the servlet filter, its auto-configuration, @Idempotent, and the Redis
-// and JDBC stores. The app brings Spring Boot, so each Spring dependency is compileOnly.
+// and JDBC stores. The app brings Spring Boot and SLF4J, so each of them is compileOnly.
 description = "The Formwright idempotency middleware for Spring Boot: a servlet filter and three stores."
 
 val springBootVersion = providers.gradleProperty("springBootVersion").get()
@@ -7,7 +7,7 @@ val bootMajor = springBootVersion.substringBefore('.').toInt()
 
 dependencies {
     api(project(":formwright-idempotency-core"))
-    implementation("org.slf4j:slf4j-api")
+    compileOnly("org.slf4j:slf4j-api")
 
     compileOnly("org.springframework.boot:spring-boot-autoconfigure")
     compileOnly("org.springframework:spring-webmvc")

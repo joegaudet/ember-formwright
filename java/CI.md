@@ -118,3 +118,27 @@ cd java && ./gradlew :conformance:fw2 --console=plain
 ```
 
 It prints the time and the memory of one multipart POST of 10 MiB, with and with no key.
+
+## 7. The files for Maven Central
+
+`release-servers.yml` publishes the core and the starter on a `java/v*` tag (see "Releasing" in
+`CONTRIBUTING.md`). The plugin `com.vanniktech.maven.publish` makes the files and signs them.
+The conformance app is not published.
+
+`./gradlew build` runs `checkPublication` on each library. It fails when the POM or the Gradle
+module file gives no version of a dependency, or brings the Spring Boot BOM. A library takes the
+BOM only to compile and to test, so an app on each lane of Spring Boot can use it. The test
+fixtures (the store suite) are not published.
+
+To see the files with no upload, sign them with a test key:
+
+```bash
+export GNUPGHOME="$(mktemp -d)"
+gpg --batch --passphrase test --quick-gen-key "Test key" rsa3072 sign 1d
+export ORG_GRADLE_PROJECT_signingInMemoryKey="$(gpg --batch --pinentry-mode loopback --passphrase test --export-secret-keys --armor)"
+export ORG_GRADLE_PROJECT_signingInMemoryKeyPassword=test
+cd java && ./gradlew publishToMavenLocal -Dmaven.repo.local="$PWD/dist/m2" --no-configuration-cache
+```
+
+Each library gets its jar, a sources jar, a javadoc jar, the POM and the module file, each with
+an `.asc` signature.
