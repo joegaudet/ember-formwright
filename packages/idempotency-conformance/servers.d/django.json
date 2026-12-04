@@ -1,0 +1,8 @@
+{
+  "$comment": "formwright-idempotency on Django: the threaded development server and MemoryStore. The app is in python/formwright-idempotency/tests/conformance/django_app.py.",
+  "name": "django",
+  "url": "http://127.0.0.1:4321",
+  "cwd": "python/formwright-idempotency",
+  "start": "exec uv run --frozen python -m tests.conformance.django_app 4321",
+  "timeout": 120
+}
