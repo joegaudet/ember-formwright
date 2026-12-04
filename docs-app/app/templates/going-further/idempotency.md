@@ -116,11 +116,20 @@ Put a middleware in front of each route that saves data. Each middleware follows
 [Idempotency Protocol](https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotency-protocol/index.html)
 and passes the same conformance suite.
 
-| Server                      | Package                              | Setup                                                             |
-| --------------------------- | ------------------------------------ | ----------------------------------------------------------------- |
-| Hono                        | `@ember-formwright/idempotency`      | `app.use(idempotency({ store }))`                                 |
-| Next.js route handlers      | `@ember-formwright/idempotency-next` | `export const POST = idempotent(handler)`                         |
-| The Fetch API (Bun or Deno) | `@ember-formwright/idempotency`      | `export default { fetch: withIdempotency(app.fetch, { store }) }` |
+| Server                       | Package                                                                                                                   | Setup                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Hono                         | `@ember-formwright/idempotency`                                                                                           | `app.use(idempotency({ store }))`                                     |
+| Next.js route handlers       | `@ember-formwright/idempotency-next`                                                                                      | `export const POST = idempotent(handler)`                             |
+| The Fetch API (Bun or Deno)  | `@ember-formwright/idempotency`                                                                                           | `export default { fetch: withIdempotency(app.fetch, { store }) }`     |
+| Rails                        | gem [`formwright-idempotency`](https://github.com/joegaudet/ember-formwright/tree/main/ruby/formwright-idempotency)       | `config.idempotency.store = Formwright::Idempotency::MemoryStore.new` |
+| Rack (Sinatra, Hanami, Roda) | gem [`formwright-idempotency`](https://github.com/joegaudet/ember-formwright/tree/main/ruby/formwright-idempotency)       | `use Formwright::Idempotency::Middleware, store: store`               |
+| Django                       | [`formwright-idempotency[django]`](https://github.com/joegaudet/ember-formwright/tree/main/python/formwright-idempotency) | `formwright_idempotency.django.IdempotencyMiddleware` in `MIDDLEWARE` |
+| FastAPI and Starlette        | [`formwright-idempotency`](https://github.com/joegaudet/ember-formwright/tree/main/python/formwright-idempotency)         | `app.add_middleware(IdempotencyMiddleware, store=store)`              |
+| Flask                        | [`formwright-idempotency`](https://github.com/joegaudet/ember-formwright/tree/main/python/formwright-idempotency)         | `Idempotency(app, store=store)`                                       |
+| ASP.NET Core                 | [`Formwright.Idempotency`](https://github.com/joegaudet/ember-formwright/tree/main/dotnet)                                | `builder.Services.AddIdempotency(…)`, then `app.UseIdempotency()`     |
+| net/http                     | [`go/idempotency`](https://github.com/joegaudet/ember-formwright/tree/main/go/idempotency)                                | `idempotency.Middleware(options)(handler)`                            |
+| Gin                          | [`go/idempotency/gin`](https://github.com/joegaudet/ember-formwright/tree/main/go/idempotency)                            | `r.Use(ginidem.New(options))`                                         |
+| Echo                         | [`go/idempotency/echo`](https://github.com/joegaudet/ember-formwright/tree/main/go/idempotency)                           | `e.Use(echoidem.New(options))`                                        |
 
 ```ts
 import { Hono } from 'hono'
@@ -134,7 +143,8 @@ app.use(idempotency({ store: new MemoryStore(), scope: c => c.get('user')?.id })
   scope, the middleware uses a hash of the `Authorization` header. With no header, all clients
   share one scope, and the middleware writes a warning.
 - **Store.** `MemoryStore` keeps the records in one process. Use it for one server and for
-  tests.
+  tests. With more than one process, use a Redis store or a SQL store. The README of each
+  package gives its stores.
 - **Methods.** The middleware protects POST and PATCH. Add methods with the `methods` option.
 - **Errors.** A 5xx response or an exception does not save a record, so a retry runs the
   handler again.
