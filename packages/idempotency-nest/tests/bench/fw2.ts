@@ -1,4 +1,4 @@
-// The FW-2 upload app on NestJS 12 and the Express platform, with FileInterceptor (multer).
+// The FW-2 upload app on NestJS and the Express platform, with FileInterceptor (multer).
 // `bench/fw2.ts` of the conformance package starts it:
 // node packages/idempotency-nest/tests/bench/fw2.ts 0
 import { Controller, Module, Post, UploadedFile, UseInterceptors } from '@nestjs/common'

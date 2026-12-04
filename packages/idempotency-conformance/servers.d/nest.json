@@ -1,5 +1,5 @@
 {
-  "$comment": "@ember-formwright/idempotency-nest: the module on NestJS 12 and the Express platform. The app is in packages/idempotency-nest/tests/conformance/nest.ts.",
+  "$comment": "@ember-formwright/idempotency-nest: the module on the Express platform, with NestJS 12 in the newest lane and NestJS 11 in the previous lane. The app is in packages/idempotency-nest/tests/conformance/nest.ts.",
   "name": "nest",
   "url": "http://127.0.0.1:4306",
   "start": "exec node packages/idempotency-nest/tests/conformance/nest.ts 4306"

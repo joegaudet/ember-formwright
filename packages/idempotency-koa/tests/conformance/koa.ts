@@ -1,4 +1,4 @@
-// The conformance app on Koa 3, for `pnpm conformance`:
+// The conformance app on Koa 3 or 2, for `pnpm conformance`:
 //
 //   FW_IDEM_PROFILE=default node packages/idempotency-koa/tests/conformance/koa.ts 4304
 //

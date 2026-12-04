@@ -1,4 +1,4 @@
-// The FW-2 upload app on Express 5, with multer. `bench/fw2.ts` of the conformance package
+// The FW-2 upload app on Express, with multer. `bench/fw2.ts` of the conformance package
 // starts it: node packages/idempotency-express/tests/bench/fw2.ts 0
 import type { AddressInfo } from 'node:net'
 import express from 'express'

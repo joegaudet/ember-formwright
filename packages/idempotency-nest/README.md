@@ -56,3 +56,14 @@ the request stream, and puts the bytes back for `FileInterceptor`.
 
 Use a Redis store or a SQL store in production. A second instance of the app does not share a
 memory store.
+
+## Versions
+
+The module works on NestJS 11.2 and later, and on NestJS 12. CI runs the tests and the
+conformance app on the two lanes of `protocol/support.json`. The tests use the Express platform
+and the Fastify platform of the same NestJS major.
+
+| Lane     | Node.js | NestJS |
+| -------- | ------- | ------ |
+| newest   | 26      | 12     |
+| previous | 24      | 11     |

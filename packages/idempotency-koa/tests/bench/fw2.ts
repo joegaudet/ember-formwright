@@ -1,4 +1,4 @@
-// The FW-2 upload app on Koa 3. Koa has no multipart parser of its own, so the handler uses
+// The FW-2 upload app on Koa. Koa has no multipart parser of its own, so the handler uses
 // the parser of the Fetch API. `bench/fw2.ts` of the conformance package starts it:
 // node packages/idempotency-koa/tests/bench/fw2.ts 0
 import type { AddressInfo } from 'node:net'
