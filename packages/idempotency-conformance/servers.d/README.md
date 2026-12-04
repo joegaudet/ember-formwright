@@ -31,5 +31,12 @@ routes and the `X-Respond-*` headers.
 | C#         | 4351 ASP.NET Core                                                          |
 | Go         | 4361 net/http, 4362 Gin, 4363 Echo                                         |
 
-An app with a Redis store or a SQL store adds 100 to its port, for example 4401 for the Hono app
-with Redis. Such an entry lists its URL variable in `requires`.
+An app with a Redis store adds 100 to its port, and an app with a SQL store adds 200. For example,
+the Hono app is 4401 with Redis and 4501 with SQL. Such an entry lists its URL variable in
+`requires`, so the runner skips it when the variable is not set.
+
+| Variable               | Example                                               |
+| ---------------------- | ----------------------------------------------------- |
+| `FW_IDEM_REDIS_URL`    | `redis://127.0.0.1:6379`                              |
+| `FW_IDEM_POSTGRES_URL` | `postgres://postgres:postgres@127.0.0.1:5432/fw_idem` |
+| `FW_IDEM_MYSQL_URL`    | `mysql://root:root@127.0.0.1:3306/fw_idem`            |
