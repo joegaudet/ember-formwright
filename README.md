@@ -217,6 +217,9 @@ Every form renders normalized `data-test-fw-*` selectors that the harnesses use;
 | `test-app/`               | The test suite (Vite + ember-qunit), and the live demo |
 | `examples/ember-classic/` | A classic ember-cli app using the addon, run in CI     |
 | `docs/site/`              | The hand-written site                                  |
+| `docs/prd/`               | The plan, as a skillsaw page                           |
+
+The plan is in the [knowledge base](https://joegaudet.com/ember-formwright/docs/index.html).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 

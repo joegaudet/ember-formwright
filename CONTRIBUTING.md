@@ -111,6 +111,10 @@ and its tests keep Formwright's own theme.
 (packages, controls, arguments, an API used in a snippet), update `docs/site/` in the same PR.
 `docs/social-card.html` is the source of `docs/site/social-card.png`.
 
+The plan is a skillsaw page in `docs/prd/`, with the knowledge base `docs/index.html` (see
+"Plans and decisions" in CLAUDE.md). `pages.yml` copies them into `docs/` of the site, so the
+knowledge base is at https://joegaudet.com/ember-formwright/docs/index.html.
+
 The **API reference** at `/ember-formwright/api/` is generated: TypeDoc builds it from the
 packages' TSDoc (`pnpm docs:api`, after `pnpm build`) into `docs/api/`, styled by `docs/api.css`
 and `scripts/typedoc-site.mjs`, with `docs/api/llms-full.txt` beside it. TypeDoc can't read
@@ -128,5 +132,6 @@ To preview the site with the reference, assembled the way Pages deploys it:
 
 ```bash
 pnpm build && pnpm docs:api && rm -rf _site && cp -R docs/site _site && cp -R docs/api _site/api
+mkdir -p _site/docs && cp -R docs/prd docs/index.html _site/docs/
 python3 -m http.server 8766 --directory _site
 ```

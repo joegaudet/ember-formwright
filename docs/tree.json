@@ -1,0 +1,21 @@
+{
+  "title": "Formwright knowledge base",
+  "owner": "Joe Gaudet",
+  "groups": [
+    {
+      "id": "plan",
+      "title": "Plan",
+      "summary": "The plan that rebuilt ember-foxy-forms as Formwright."
+    }
+  ],
+  "place": {
+    "prd/2026-10-14-formwright-plan": {
+      "group": "plan"
+    }
+  },
+  "published": {},
+  "up": {
+    "title": "Ember Workbench",
+    "url": "https://ember-workbench.dev/knowledge-base/"
+  }
+}
