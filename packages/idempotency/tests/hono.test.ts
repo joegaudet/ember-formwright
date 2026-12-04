@@ -12,11 +12,12 @@ type Env = { Variables: { user: string | undefined } }
 function app(options: { required?: boolean; saveServerErrors?: boolean } = {}) {
   let count = 0
   const hono = new Hono<Env>()
-  hono.use(async (c, next) => {
+  hono.use('*', async (c, next) => {
     c.set('user', c.req.header('x-user'))
     await next()
   })
   hono.use(
+    '*',
     idempotency<Context<Env>>({
       store: new MemoryStore(),
       scope: c => c.get('user'),
@@ -103,7 +104,7 @@ describe('idempotency() for Hono', () => {
 
   test('a GET passes', async () => {
     const hono = new Hono()
-    hono.use(idempotency({ store: new MemoryStore() }))
+    hono.use('*', idempotency({ store: new MemoryStore() }))
     hono.get('/', c => c.text('ok'))
     assert.equal(await (await hono.request('/')).text(), 'ok')
   })

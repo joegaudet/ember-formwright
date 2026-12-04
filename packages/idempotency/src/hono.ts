@@ -27,7 +27,7 @@ export interface HonoIdempotencyOptions<
  *
  * @example
  * ```ts
- * app.use(idempotency({ store: new MemoryStore(), required: ['/payments'] }))
+ * app.use('*', idempotency({ store: new MemoryStore(), required: ['/payments'] }))
  * ```
  *
  * @param options - The store and the options. Give the type of your `Context` to read it in

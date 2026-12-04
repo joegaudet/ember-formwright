@@ -118,7 +118,7 @@ and passes the same conformance suite.
 
 | Server                       | Package                                                                                                                   | Setup                                                                 |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Hono                         | `@ember-formwright/idempotency`                                                                                           | `app.use(idempotency({ store }))`                                     |
+| Hono                         | `@ember-formwright/idempotency`                                                                                           | `app.use('*', idempotency({ store }))`                                |
 | Next.js route handlers       | `@ember-formwright/idempotency-next`                                                                                      | `export const POST = idempotent(handler)`                             |
 | The Fetch API (Bun or Deno)  | `@ember-formwright/idempotency`                                                                                           | `export default { fetch: withIdempotency(app.fetch, { store }) }`     |
 | Rails                        | gem [`formwright-idempotency`](https://github.com/joegaudet/ember-formwright/tree/main/ruby/formwright-idempotency)       | `config.idempotency.store = Formwright::Idempotency::MemoryStore.new` |
@@ -136,7 +136,7 @@ import { Hono } from 'hono'
 import { MemoryStore, idempotency } from '@ember-formwright/idempotency'
 
 const app = new Hono()
-app.use(idempotency({ store: new MemoryStore(), scope: c => c.get('user')?.id }))
+app.use('*', idempotency({ store: new MemoryStore(), scope: c => c.get('user')?.id }))
 ```
 
 - **Scope.** A key belongs to one user. Give the `scope` option the id of the user. With no

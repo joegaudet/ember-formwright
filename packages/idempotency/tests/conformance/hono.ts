@@ -20,6 +20,7 @@ export function honoApp(profile: Profile): Hono {
   const handler = conformanceHandler()
   const app = new Hono()
   app.use(
+    '*',
     idempotency({
       ...PROFILE_OPTIONS[profile],
       store: new MemoryStore(),

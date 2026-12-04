@@ -16,7 +16,7 @@ import { Hono } from 'hono'
 import { MemoryStore, idempotency } from '@ember-formwright/idempotency'
 
 const app = new Hono()
-app.use(idempotency({ store: new MemoryStore(), required: ['/payments'] }))
+app.use('*', idempotency({ store: new MemoryStore(), required: ['/payments'] }))
 ```
 
 Or wrap a Fetch API handler (Bun, Deno, Cloudflare Workers):
