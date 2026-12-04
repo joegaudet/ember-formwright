@@ -203,6 +203,11 @@
               is built in. Adapters add WarpDrive and ember-data (save, rollback, server errors) and
               ember-changeset (edits buffered until a valid submit).
             </p>
+            <p>
+              Each save gets an <code>Idempotency-Key</code>. With a server middleware, a retry
+              after a lost response saves one time.
+            </p>
+            <p><a href="guide/going-further/idempotency.md">Idempotent submits</a></p>
           </article>
           <article>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">

@@ -93,6 +93,9 @@ importers:
       '@ember-formwright/file-upload':
         specifier: workspace:*
         version: link:../packages/file-upload
+      '@ember-formwright/idempotency':
+        specifier: workspace:*
+        version: link:../packages/idempotency
       '@ember-formwright/layouts':
         specifier: workspace:*
         version: link:../packages/layouts
@@ -1068,6 +1071,9 @@ importers:
       '@ember-formwright/file-upload':
         specifier: workspace:*
         version: link:../packages/file-upload
+      '@ember-formwright/idempotency':
+        specifier: workspace:*
+        version: link:../packages/idempotency
       '@ember-formwright/layouts':
         specifier: workspace:*
         version: link:../packages/layouts

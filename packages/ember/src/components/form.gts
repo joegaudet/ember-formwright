@@ -24,6 +24,7 @@ import Errors from './errors.gts'
 import { translate } from '../i18n.ts'
 import { messages } from '../messages.ts'
 import { FormMachine, FormStatus, Submission, Validity } from '../machines.ts'
+import { IdempotencyError, SubmissionKey, type SaveContext } from '../idempotency.ts'
 
 /** What `<Form as |f|>` exposes as `f.state`. */
 export interface FormState<M extends object = object> {
@@ -33,6 +34,11 @@ export interface FormState<M extends object = object> {
   readonly isSubmitting: boolean
   readonly isValid: boolean
   readonly errors: ErrorMap<M>
+  /**
+   * The Idempotency-Key that the next save sends again: set after a failed save, and
+   * `undefined` before the first save and after a success, a reset or a change.
+   */
+  readonly idempotencyKey: string | undefined
   submit(): Promise<void>
   reset(): Promise<void>
   validate(): Promise<boolean>
@@ -47,8 +53,11 @@ export interface FormSignature<M extends object = object> {
     /** Typed against @model; M is inferred from @model alone. */
     adapter?: ModelAdapter<NoInfer<M>>
     validator?: Validator<M>
-    /** Persists the model. Default: the adapter's save (POJOs: `model.save()` if present). */
-    onSubmit?: (model: M) => unknown
+    /**
+     * Persists the model. Default: the adapter's save (POJOs: `model.save()` if present).
+     * The context has the Idempotency-Key of the save.
+     */
+    onSubmit?: (model: M, context: SaveContext) => unknown
     /** Return false (or a promise of false) to cancel a valid submit, e.g. after a confirm. */
     willSubmit?: (model: M) => boolean | Promise<boolean>
     didSubmit?: (model: M) => void
@@ -175,6 +184,10 @@ export default class Form<M extends object = object>
   resubmit = false
   validationRun = 0
   element?: HTMLElement
+  /** The Idempotency-Key of this form's saves. Each form of a tree has its own. */
+  key = new SubmissionKey()
+  /** The last save got a key-reused problem: f.Errors shows a message. */
+  @tracked keyReused?: boolean
 
   constructor(owner: Owner, args: FormSignature<M>['Args']) {
     super(owner, args)
@@ -206,6 +219,10 @@ export default class Form<M extends object = object>
 
   get isSubmitting(): boolean {
     return this.submitMachine.matches(Submission.Saving)
+  }
+
+  get idempotencyKey(): string | undefined {
+    return this.key.current
   }
 
   /** After a failed submit, every change revalidates so errors clear as they're fixed. */
@@ -275,7 +292,8 @@ export default class Form<M extends object = object>
     const orphans = Object.entries(this.errors as AnyErrorMap)
       .filter(([path]) => path !== '' && !shown.has(path))
       .flatMap(([, messages]) => messages ?? [])
-    return [...this.errorsFor(''), ...orphans]
+    const keyReused = this.keyReused ? [translate(this, messages.keyReused)] : []
+    return [...this.errorsFor(''), ...orphans, ...keyReused]
   }
 
   // ---- fields --------------------------------------------------------------------------
@@ -347,6 +365,7 @@ export default class Form<M extends object = object>
   /** Writes a value to the model: the one way every control changes data. */
   commit<P extends Path<M>>(path: P, value: PathValue<M, P>): void {
     this.adapter.set(this.model, path, value)
+    this.changed()
     this.args.onChange?.(path, value, this.model)
     if (this.hasFailedSubmit) void waitForPromise(this.root.validate())
     if (this.args.autoSubmit) void this.root.submitTree(true)
@@ -436,10 +455,35 @@ export default class Form<M extends object = object>
     return this.isDirty || Boolean(this.adapter.needsSave?.(this.model))
   }
 
+  /**
+   * The data of this form changed, so its next save gets a new key. Each parent gets one too:
+   * the save of a parent can send the data of a nested form.
+   */
+  changed(): void {
+    this.key.drop()
+    this.args.parent?.changed()
+  }
+
   async save(): Promise<void> {
+    this.keyReused = false
+    const key = this.key
+    // A save that does not read the key makes none, so it also works in a context that is not
+    // secure (no crypto.randomUUID).
+    const context: SaveContext = {
+      get idempotencyKey() {
+        return key.take()
+      },
+    }
     try {
-      await (this.args.onSubmit ? this.args.onSubmit(this.model) : this.adapter.save?.(this.model))
+      await (this.args.onSubmit
+        ? this.args.onSubmit(this.model, context)
+        : this.adapter.save?.(this.model, context))
     } catch (error) {
+      // The server has the key with other data: a new key makes the next submit a new request.
+      if (error instanceof IdempotencyError && error.status === 422) {
+        this.key.drop()
+        this.keyReused = true
+      }
       // A nested form hears about its own failure; the root still stops and reports it.
       if (this.args.parent) this.args.failedSubmit?.(error)
       throw error
@@ -451,6 +495,7 @@ export default class Form<M extends object = object>
     // Every path seen, not just rendered fields: a hidden field's saved value is clean too.
     const baseline = this.baselineOf()
     for (const path of baseline.keys()) baseline.set(path, snapshotOf(this.readAt(path)))
+    this.key.drop()
     this.version++ // the baseline isn't tracked
     this.children.forEach(c => c.markSaved())
   }
@@ -471,6 +516,8 @@ export default class Form<M extends object = object>
     }
     for (const field of this.fields) field.discard()
     this.errors = noErrors()
+    this.changed()
+    this.keyReused = false
     this.lifecycle?.reset()
     this.children.forEach(c => c.rollback())
   }

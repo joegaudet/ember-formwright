@@ -1,1 +1,1 @@
-{ "order": ["data-layers", "changesets", "millwork", "theming", "testing"] }
+{ "order": ["data-layers", "changesets", "idempotency", "millwork", "theming", "testing"] }

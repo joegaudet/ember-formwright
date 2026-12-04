@@ -18,4 +18,9 @@ export const messages = {
     message: 'Cancel',
     description: 'Accessible name of the button that discards a pending field change',
   },
+  keyReused: {
+    id: 'formwright.form.keyReused',
+    message: 'This form changed since the last try. Submit again.',
+    description: 'Form error: a retry sent changed data',
+  },
 } satisfies Record<string, Message>
