@@ -681,11 +681,12 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   </article>
   <article class="req" id="FR-4">
     <h3><span class="req-id">FR-4</span>The WarpDrive adapter sends the header</h3>
-    <p>With <code>idempotencyHandler</code> in the request manager, a create or an update from a form sends the key. The handler retries a 409 <code>in-progress</code> after <code>Retry-After</code>, 3 times at most.</p>
+    <p><code>warpDriveAdapter</code> gives the key to <code>record.save()</code> in <code>adapterOptions</code> (<a href="#DEC-9">DEC-9</a>). With <code>idempotentAdapter</code> around a legacy adapter, a create or an update from a form sends the key. With the request builders, <code>idempotencyHandler</code> keeps the header that <code>@onSubmit</code> sets. Both retry a 409 <code>in-progress</code> after <code>Retry-After</code>, 3 times at most.</p>
     <ul class="ac">
-      <li><b>Given</b> a store with <code>idempotencyHandler</code> before <code>Fetch</code><br><b>When</b> a form saves a new record<br><b>Then</b> the <code>POST</code> has the <code>Idempotency-Key</code> header with the key of the form<br></li>
+      <li><b>Given</b> a legacy adapter in <code>idempotentAdapter</code><br><b>When</b> a form saves a new record<br><b>Then</b> the <code>POST</code> has the <code>Idempotency-Key</code> header with the key of the form<br></li>
       <li><b>Given</b> a server that answers 409 <code>in-progress</code> with <code>Retry-After: 1</code>, then 201<br><b>When</b> a form saves<br><b>Then</b> the save succeeds after one retry<br><b>And</b> the Submit button stays busy during the wait<br></li>
-      <li><b>Given</b> a store with no <code>idempotencyHandler</code><br><b>When</b> a form saves<br><b>Then</b> the request has no <code>Idempotency-Key</code> header<br></li>
+      <li><b>Given</b> a legacy adapter with no <code>idempotentAdapter</code><br><b>When</b> a form saves<br><b>Then</b> the request has no <code>Idempotency-Key</code> header<br></li>
+      <li><b>Given</b> a store with <code>idempotencyHandler</code> and a save with the request builders<br><b>When</b> the server answers 409 <code>in-progress</code> four times<br><b>Then</b> the form gets an <code>IdempotencyError</code> after 3 retries<br></li>
     </ul>
   </article>
   <article class="req" id="FR-5">
@@ -896,13 +897,29 @@ Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
       </div>
     </details>
     <details class="endpoint" id="api-5" data-change="added" data-reqs="FR-4" data-kind="function">
-      <summary><code class="signature">idempotencyHandler: Handler</code><span class="purpose">A WarpDrive request handler that writes the header</span></summary>
-      <div class="semantics"><p>Exported from <code>@ember-formwright/warp-drive</code>. It reads the key that the adapter passes with the save, and adds the header to a create or an update request. It retries a 409 <code>in-progress</code> after <code>Retry-After</code>, 3 times at most. How the key reaches the request is the subject of <a href="#FW-1">FW-1</a>.</p></div>
+      <summary><code class="signature">idempotencyHandler: Handler</code><span class="purpose">A WarpDrive request handler for the request builders</span></summary>
+      <div class="semantics"><p>Exported from <code>@ember-formwright/warp-drive</code>. It keeps the <code>Idempotency-Key</code> header that <code>@onSubmit</code> sets. It adds the header to a create or an update with <code>adapterOptions.idempotencyKey</code> in its save options. It retries a 409 <code>in-progress</code> after <code>Retry-After</code>, 3 times at most. It throws each problem of the protocol as an <code>IdempotencyError</code>. <a href="#DEC-9">DEC-9</a> chose this design.</p></div>
       <div class="exchange">
         <div><div class="overline">Call</div><pre class="request"><code>import { idempotencyHandler } from '@ember-formwright/warp-drive'
 
-manager.use([idempotencyHandler, Fetch])</code></pre></div>
+useLegacyStore({ linksMode: true, cache: JSONAPICache, handlers: [idempotencyHandler] })
+
+// @onSubmit
+const request = createRecord(order)
+request.headers.set('Idempotency-Key', `"${idempotencyKey}"`)</code></pre></div>
         <div><div class="overline">Return</div><pre class="response"><code>POST /api/orders
+Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"</code></pre></div>
+      </div>
+    </details>
+    <details class="endpoint" id="api-9" data-change="added" data-reqs="FR-4 FR-5" data-kind="function">
+      <summary><code class="signature">idempotentAdapter(Base)</code><span class="purpose">Makes a legacy adapter send the key of a form save</span></summary>
+      <div class="semantics"><p>Exported from <code>@ember-formwright/warp-drive</code>. A legacy adapter sends its own requests, so no request handler sees them. <code>createRecord</code> and <code>updateRecord</code> add the header when the snapshot has <code>adapterOptions.idempotencyKey</code>. A problem of the protocol becomes an <code>IdempotencyError</code>, and a 409 <code>in-progress</code> is sent again, 3 times at most.</p></div>
+      <div class="exchange">
+        <div><div class="overline">Call</div><pre class="request"><code>import { JSONAPIAdapter } from '@warp-drive/legacy/adapter/json-api'
+import { idempotentAdapter } from '@ember-formwright/warp-drive'
+
+export default class ApplicationAdapter extends idempotentAdapter(JSONAPIAdapter) {}</code></pre></div>
+        <div><div class="overline">Return</div><pre class="response"><code>POST /orders
 Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"</code></pre></div>
       </div>
     </details>
@@ -1082,7 +1099,13 @@ release(storeKey, token) -&gt; void</code></pre></div>
             +save(record, context) Promise
           }
           class IdempotencyHandler {
-            +request(context, next) Future
+            +request(context, next) Promise
+          }
+          class idempotentAdapter {
+            +createRecord(store, type, snapshot) Promise
+            +updateRecord(store, type, snapshot) Promise
+            +ajaxOptions(url, method, options) object
+            +handleResponse(status, headers, payload) unknown
           }
           class IdempotencyError {
             +type string
@@ -1094,17 +1117,19 @@ release(storeKey, token) -&gt; void</code></pre></div>
           Form --> ModelAdapter
           Form ..> SaveContext
           ModelAdapter <|.. warpDriveAdapter
-          warpDriveAdapter ..> IdempotencyHandler
+          warpDriveAdapter ..> idempotentAdapter
+          idempotentAdapter ..> IdempotencyError
           IdempotencyHandler ..> IdempotencyError
           Form ..> IdempotencyError
       </script>
       <script type="application/json" class="uml-details">
         {"Form": {"title": "Form", "summary": "Gets idempotencyKey.", "body": "save() passes the context. commit(), rollback() and a successful runSubmit() drop the key. f.state.idempotencyKey reads it.", "why": "Only the form knows when a payload changes and when a submission succeeds.", "reqs": ["FR-1", "FR-2", "FR-3", "FR-5"], "paths": ["packages/ember/src/components/form.gts:439", "packages/ember/src/components/form.gts:348"]},
          "ModelAdapter": {"title": "ModelAdapter", "summary": "save gets a second parameter.", "body": "save(model, context). The parameter is optional for an implementation, so adapters of version 4 compile and work.", "why": "The adapter makes the request, so it must get the key.", "reqs": ["FR-3"], "paths": ["packages/ember/src/adapter.ts:13"]},
-         "warpDriveAdapter": {"title": "warpDriveAdapter", "summary": "Passes the key to the save.", "body": "Calls record.save() with the key in the options that FW-1 chooses.", "why": "WarpDrive builds the request, not the adapter, so the key must travel with the save.", "reqs": ["FR-4"], "paths": ["packages/warp-drive/src/index.ts:27"]},
+         "warpDriveAdapter": {"title": "warpDriveAdapter", "summary": "Passes the key to the save.", "body": "Calls record.save({ adapterOptions: { idempotencyKey } }) (DEC-9). The key is a getter, so a save makes a key only when an adapter or a handler reads it.", "why": "WarpDrive builds the request, not the adapter, so the key must travel with the save.", "reqs": ["FR-4"], "paths": ["packages/warp-drive/src/index.ts:37"]},
+         "idempotentAdapter": {"title": "idempotentAdapter (new)", "summary": "A mixin for a legacy adapter.", "body": "createRecord and updateRecord put the key of the snapshot in ajaxOptions. handleResponse makes an IdempotencyError of a problem. A 409 is sent again.", "why": "A legacy adapter calls fetch itself, so no request handler sees its requests.", "reqs": ["FR-4", "FR-5"], "paths": ["packages/warp-drive/src/idempotency.ts"]},
          "SubmissionKey": {"title": "SubmissionKey (new)", "summary": "The key state of one form.", "body": "use() returns the key and makes one if there is none. drop() forgets it. It holds no tracked state.", "why": "The rules of FR-1 are small but must be the same for a root form and for a nested form.", "reqs": ["FR-1", "FR-2"]},
          "SaveContext": {"title": "SaveContext (new)", "summary": "The second argument of a save.", "body": "{ idempotencyKey }. A later version can add fields with no break.", "why": "An object, not a string, so the save can get more context later.", "reqs": ["FR-3"]},
-         "IdempotencyHandler": {"title": "IdempotencyHandler (new)", "summary": "A WarpDrive handler.", "body": "Adds the header and retries a 409 in-progress.", "why": "WarpDrive sends requests through a handler chain. A handler is the place to set a header on each save.", "reqs": ["FR-4"]},
+         "IdempotencyHandler": {"title": "IdempotencyHandler (new)", "summary": "A WarpDrive handler.", "body": "Keeps the header of a request from the builders, retries a 409 in-progress and makes an IdempotencyError of a problem.", "why": "WarpDrive sends the requests of the builders through a handler chain, and the Fetch handler throws a plain error.", "reqs": ["FR-4", "FR-5"], "paths": ["packages/warp-drive/src/idempotency.ts"]},
          "IdempotencyError": {"title": "IdempotencyError (new)", "summary": "A problem of the protocol.", "body": "Made from a 400, 409 or 422 problem body. The form drops the key on key-reused.", "why": "The form must tell a key conflict from other save errors.", "reqs": ["FR-5"]}}
       </script>
     </figure>
@@ -1157,7 +1182,7 @@ release(storeKey, token) -&gt; void</code></pre></div>
   </article>
   <article class="work" id="WI-4" data-depends="WI-3" data-reqs="FR-4 FR-5" data-estimate="3" data-team="Formwright" data-issue="">
     <h3><span class="work-id">WI-4</span>WarpDrive request handler</h3>
-    <p><code>idempotencyHandler</code> and the change to <code>warpDriveAdapter</code>, with the design that FW-1 chose. A guide example in "Data layers".</p>
+    <p><code>idempotencyHandler</code>, <code>idempotentAdapter</code> and the change to <code>warpDriveAdapter</code>, with the design of <a href="#DEC-9">DEC-9</a>. A guide example in "Data layers".</p>
   </article>
   <article class="work" id="WI-5" data-depends="WI-2" data-reqs="FR-15" data-estimate="5" data-team="Formwright" data-issue="">
     <h3><span class="work-id">WI-5</span>Express, Koa, Fastify and NestJS middlewares</h3>
@@ -1208,6 +1233,7 @@ release(storeKey, token) -&gt; void</code></pre></div>
     <h3><span class="future-id">FW-1</span>How does a WarpDrive save carry the key to its request?</h3>
     <p>Try <code>record.save({ adapterOptions: { idempotencyKey } })</code> with the request manager and with a legacy adapter, and a map from the record to its key. Use the WarpDrive version of the test app.</p>
     <p class="decides"><b>Decides:</b> The API of <code>idempotencyHandler</code> and of the adapter change in WI-4. Joe Gaudet decides.</p>
+    <p><b>Done:</b> Joe Gaudet chose the save options and a mixin for legacy adapters. See <a href="#DEC-9">DEC-9</a>.</p>
   </article>
   <article class="future" id="FW-2" data-kind="spike" data-timebox="3d" data-reqs="FR-9 NFR-1">
     <h3><span class="future-id">FW-2</span>Can each framework hash the body and still give it to the handler?</h3>
@@ -1339,6 +1365,20 @@ release(storeKey, token) -&gt; void</code></pre></div>
     </table></div>
     <p class="revisit"><b>Revisit if:</b> The conformance step takes more than 10 minutes in CI.</p>
   </article>
+  <article class="decision" id="DEC-9" data-kind="technical" data-reqs="FR-4 FR-5">
+    <h3><span class="decision-id">DEC-9</span>How does a WarpDrive save carry the key to its request?</h3>
+    <p>The FW-1 spike ran on WarpDrive 5.9.1. <code>record.save(options)</code> builds the request <code>{ op, data: { options, record }, records }</code>. A legacy adapter calls <code>fetch</code> itself, so no request handler sees its requests. In linksMode, the cache handler skips a <code>record.save()</code> request, so the record does not commit. So a save reaches the request handlers only with the request builders.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>The save options: <code>record.save({ adapterOptions: { idempotencyKey } })</code>. <code>idempotentAdapter</code> sends it from a legacy adapter, and <code>idempotencyHandler</code> keeps the header of a builder request.</td><td>A mixin and a handler, about 180 lines</td><td>Explicit, with no hidden state. The tests run a real WarpDrive store with each adapter. <a href="#FR-4">FR-4</a></td></tr>
+        <tr><td>No package support: an app writes <code>@onSubmit</code> with <code>idempotencyHeaders</code></td><td>No package work</td><td>A legacy adapter has no place to put the header, so each app copies an override.</td></tr>
+        <tr><td>A WeakMap from the record to its key</td><td>A map and a store lookup in the handler</td><td>Hidden state. The handler sees only identifiers, so it needs <code>store.peekRecord</code>.</td></tr>
+        <tr><td>Both: the save options, then the WeakMap</td><td>The most code and the largest API</td><td>No case needs the WeakMap after the save options.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> WarpDrive 6 removes <code>record.save()</code>, or the request builders take headers from options.</p>
+  </article>
 </section>
 
 <section id="risks">
@@ -1405,7 +1445,7 @@ release(storeKey, token) -&gt; void</code></pre></div>
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>WI-3 done: the key of a form, <code>SaveContext</code>, <code>idempotencyHeaders</code>, <code>IdempotencyError</code>, the message <code>formwright.form.keyReused</code> and the guide page "Idempotent submits". In the chaos test, 100 submits make 124 requests, and the 24 retries of lost responses get replays: 100 orders. With no middleware, 20 submits make 24 orders. Three details: the key is made when a save reads it (FR-3), because a fallback for a page with no <code>crypto.randomUUID</code> costs 71 bytes. A change in a nested form drops the key of each parent (FR-2). NFR-3 is measured after a minifier, because the dist keeps its comments: the client part adds 452 bytes gzip (1,332 bytes with the comments). No CI step checks the size yet.</td></tr><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>WI-2 done: <code>@ember-formwright/idempotency-conformance</code> with 38 cases in two profiles, the servers.d runner and <code>pnpm conformance</code>. The Hono middleware and <code>@ember-formwright/idempotency-next</code> pass each case. The Hono bench adds 0.73 ms at p95 (NFR-1).</td></tr>
+    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>FW-1 and WI-4 done. Joe Gaudet chose the save options and a mixin (DEC-9). <code>warpDriveAdapter</code> gives the key in <code>adapterOptions</code>. <code>idempotentAdapter</code> sends it from <code>JSONAPIAdapter</code> and <code>RESTAdapter</code>. <code>idempotencyHandler</code> keeps the header of a builder request. FR-4 changed: in WarpDrive 5.9.1, a <code>record.save()</code> reaches a request handler only in linksMode, and there the record does not commit. The tests use a real WarpDrive 5.9.1 store in the test app. <code>RESTAdapter</code> updates with PUT, so its server must add PUT to <code>methods</code>.</td></tr><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>WI-3 done: the key of a form, <code>SaveContext</code>, <code>idempotencyHeaders</code>, <code>IdempotencyError</code>, the message <code>formwright.form.keyReused</code> and the guide page "Idempotent submits". In the chaos test, 100 submits make 124 requests, and the 24 retries of lost responses get replays: 100 orders. With no middleware, 20 submits make 24 orders. Three details: the key is made when a save reads it (FR-3), because a fallback for a page with no <code>crypto.randomUUID</code> costs 71 bytes. A change in a nested form drops the key of each parent (FR-2). NFR-3 is measured after a minifier, because the dist keeps its comments: the client part adds 452 bytes gzip (1,332 bytes with the comments). No CI step checks the size yet.</td></tr><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>WI-2 done: <code>@ember-formwright/idempotency-conformance</code> with 38 cases in two profiles, the servers.d runner and <code>pnpm conformance</code>. The Hono middleware and <code>@ember-formwright/idempotency-next</code> pass each case. The Hono bench adds 0.73 ms at p95 (NFR-1).</td></tr>
     <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>WI-1 done: the Idempotency Protocol page, version 1 of the vectors and <code>@ember-formwright/idempotency</code>. The protocol page adds four details (its DEC-1 to DEC-4). The anonymous-scope warning and the default log follow them.</td></tr>
     <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Approved by the owner. Three open questions answered. WI-1 started on <code>claude/wonderful-curie-00x53j</code>. Status Building.</td></tr>
     <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft from the interview.</td></tr></tbody>

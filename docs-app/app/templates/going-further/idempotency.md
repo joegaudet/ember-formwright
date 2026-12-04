@@ -66,6 +66,9 @@ save = async (order: Order, { idempotencyKey }: SaveContext) => {
 
 A save with one parameter works as before. A server with no middleware ignores the header.
 
+With WarpDrive or ember-data, `warpDriveAdapter` gives the key to `record.save()`. See
+[Idempotent saves](./data-layers.md#idempotent-saves) for the adapter and the request handler.
+
 A cross-origin API must allow the request header `Idempotency-Key`. It must also expose the
 response header `Idempotent-Replayed` in its CORS setup.
 

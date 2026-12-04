@@ -778,7 +778,8 @@ registerTiptapControl() // @control="rich-text"</code></pre>
                 <td>
                   WarpDrive and ember-data records: <code>save()</code> on submit and
                   <code>rollbackAttributes()</code> on reset. Server errors show on their fields.
-                  New nested records save with their parent.
+                  New nested records save with their parent. <code>idempotentAdapter</code> sends
+                  the <code>Idempotency-Key</code> of the form.
                 </td>
               </tr>
               <tr>
