@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Formwright.Idempotency/Formwright.Idempotency.csproj" />
+    <ProjectReference Include="../../src/Formwright.Idempotency.Redis/Formwright.Idempotency.Redis.csproj" />
+    <ProjectReference Include="../../src/Formwright.Idempotency.EntityFrameworkCore/Formwright.Idempotency.EntityFrameworkCore.csproj" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Using Include="Xunit" />
+    <Compile Include="../../conformance/Formwright.Idempotency.Conformance/PostgresUrl.cs" Link="PostgresUrl.cs" />
+  </ItemGroup>
+</Project>

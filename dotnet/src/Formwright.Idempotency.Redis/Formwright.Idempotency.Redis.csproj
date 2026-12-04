@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>A Redis store for Formwright.Idempotency, on StackExchange.Redis.</Description>
+    <PackageTags>idempotency;idempotency-key;redis;formwright</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Formwright.Idempotency/Formwright.Idempotency.csproj" />
+    <PackageReference Include="StackExchange.Redis" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
