@@ -1,24 +1,43 @@
 # CI for the Go module
 
-These commands run the tests of `go/idempotency` on Ubuntu 24.04 (GitHub Actions
-`ubuntu-latest`). Run them from the root of the repository. The module supports the two newest
-Go versions: 1.26 and 1.27. Run the tests one time with each version.
+These commands run the checks of `go/idempotency` on Ubuntu 24.04 (GitHub Actions
+`ubuntu-latest`). The workflow `.github/workflows/idempotency-go.yml` runs them. Run them from the
+root of the repository.
+
+## The lanes
+
+The module supports the two newest Go versions. `protocol/support.json` gives them as two lanes,
+and the workflow reads that file. Run each step below one time on each lane.
+
+| Lane       | Go   | `GOTOOLCHAIN` on your computer |
+| ---------- | ---- | ------------------------------ |
+| `newest`   | 1.27 | `go1.27.4`                     |
+| `previous` | 1.26 | `go1.26.11`                    |
+
+The `go` line of `go.mod` is `go 1.26.0`, so each Go 1.26 release builds the module. Do not raise
+it while CI tests Go 1.26. Each lane uses the versions of Gin, Echo and go-redis in `go.mod`. Gin
+has one major (v1). Each lane builds and tests the Echo v5 middleware (`echo`) and the Echo v4
+middleware (`echo4`).
 
 ## 1. Install the toolchain
 
-Install a Go from Ubuntu and `gcc`. The race detector needs `gcc`. Then set `GOTOOLCHAIN`. Go
-downloads that toolchain from the Go module proxy (`proxy.golang.org`) one time.
+In GitHub Actions, `actions/setup-go` installs the Go of the lane (`go-version: 1.27.x` or
+`1.26.x`). The workflow sets `GOTOOLCHAIN=local`, so that the `toolchain` line of `go.mod` does
+not select another Go.
+
+On your computer, install a Go from Ubuntu and `gcc`. The race detector needs `gcc`. Then set
+`GOTOOLCHAIN` to the toolchain of the lane. Go downloads that toolchain from the Go module proxy
+(`proxy.golang.org`) one time.
 
 ```bash
 sudo apt-get update
 sudo apt-get install -y golang-go gcc
-export GOTOOLCHAIN=go1.27.4   # the second run: GOTOOLCHAIN=go1.26.11
+export GOTOOLCHAIN=go1.27.4   # the previous lane: GOTOOLCHAIN=go1.26.11
 go version                    # go version go1.27.4 linux/amd64
 ```
 
-In GitHub Actions, you can use `actions/setup-go` instead, with a matrix of
-`go-version: ['1.26.x', '1.27.x']`. Then set `GOTOOLCHAIN=local`, so that `go.mod` does not
-select another toolchain.
+`GOTOOLCHAIN` changes the `go` command only. The `gofmt` on the `PATH` stays the Go of Ubuntu.
+Use `"$(go env GOROOT)/bin/gofmt"` to get the `gofmt` of the lane.
 
 ## 2. Install the dependencies
 
@@ -38,69 +57,77 @@ docker run -d --name fw-postgres -p 5432:5432 -e POSTGRES_PASSWORD=postgres post
 until docker exec fw-postgres pg_isready -U postgres; do sleep 1; done
 until docker exec fw-redis redis-cli ping; do sleep 1; done
 docker exec fw-postgres psql -U postgres -c 'CREATE DATABASE fw_idem_go'
+export FW_IDEM_REDIS_URL=redis://127.0.0.1:6379
+export FW_IDEM_POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:5432/fw_idem_go
 ```
 
-In GitHub Actions, you can use `services:` instead:
+The workflow uses `services:` instead. `POSTGRES_DB: fw_idem_go` makes the database:
 
 ```yaml
 services:
   redis:
     image: redis:7
     ports: ['6379:6379']
-    options: --health-cmd "redis-cli ping" --health-interval 2s --health-retries 30
+    options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
   postgres:
     image: postgres:16
     env:
       POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: fw_idem_go
     ports: ['5432:5432']
-    options: --health-cmd pg_isready --health-interval 2s --health-retries 30
-```
-
-Then create the database with the `psql` of the runner:
-
-```bash
-PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -c 'CREATE DATABASE fw_idem_go'
+    options: --health-cmd pg_isready --health-interval 5s --health-retries 10
 ```
 
 The SQL store creates its table. You do not need a migration.
 
-## 4. Run the unit tests
+## 4. Run the checks and the unit tests
 
 ```bash
 cd go/idempotency
-test -z "$(gofmt -l .)"
+test -z "$("$(go env GOROOT)/bin/gofmt" -l .)"
 go vet ./...
 go mod tidy -diff
-FW_IDEM_REDIS_URL=redis://127.0.0.1:6379 \
-FW_IDEM_POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:5432/fw_idem_go \
-  go test -race -count=1 ./...
+go test -race -count=1 -v ./... | tee /tmp/go-test.log
+! grep -e '--- SKIP' /tmp/go-test.log
 ```
 
 With no `FW_IDEM_REDIS_URL`, the test `TestRedisStoreOnRedis` skips. With no
 `FW_IDEM_POSTGRES_URL`, the tests `TestPostgresStore` and `TestPostgresStoreOnTheRealClock`
-skip. In CI, set both variables, so that no test skips. Add `-json` and check that no line has
-`"Action":"skip"` to make a skip fail the job.
+skip. The workflow sets both variables. It also looks for `--- SKIP` in the output of
+`go test -v`, so a skip fails the job. Do not use `-json` for this check: `go test -json` also
+writes `"Action":"skip"` for a package with no test files.
 
 The Redis tests use a random key prefix for each test. They do not run `FLUSHDB`.
 
 ## 5. Run the conformance suite
 
-The conformance suite starts each app with `go run`, from `go/idempotency`. Build the module
-first, so that the first start does not compile.
+The conformance runner needs Node 24 and pnpm. It starts each app with `go run`, from
+`go/idempotency`, so each app uses the Go of the lane. Build the module first, so that the first
+start does not compile.
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm --filter @ember-formwright/idempotency --filter @ember-formwright/idempotency-conformance build
 (cd go/idempotency && go build ./...)
-pnpm conformance --server nethttp --server gin --server echo
-FW_IDEM_REDIS_URL=redis://127.0.0.1:6379 pnpm conformance --server nethttp-redis
-FW_IDEM_POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:5432/fw_idem_go \
-  pnpm conformance --server nethttp-sql
+pnpm conformance $(node scripts/support-matrix.mjs servers go)
 ```
 
-Each app must pass 38 of 38 cases. Add `--bench` to print the time that the middleware adds.
-The apps use the ports 4361 (nethttp), 4362 (gin), 4363 (echo), 4461 (nethttp-redis) and 4561
-(nethttp-sql).
+The `servers` of the `go` block of `protocol/support.json` give the apps:
+
+| App             | Port | Framework | Store        |
+| --------------- | ---- | --------- | ------------ |
+| `nethttp`       | 4361 | net/http  | memory       |
+| `gin`           | 4362 | Gin       | memory       |
+| `echo`          | 4363 | Echo v5   | memory       |
+| `echo4`         | 4364 | Echo v4   | memory       |
+| `nethttp-redis` | 4461 | net/http  | `redisstore` |
+| `nethttp-sql`   | 4561 | net/http  | `sqlstore`   |
+
+Each app must pass 38 of 38 cases. The runner skips `nethttp-redis` and `nethttp-sql` when their
+variable is not set. Add `--bench` to print the time that the middleware adds.
+
+The runner stops an app with `SIGTERM`. Then `go run` does not delete its build folder
+(`/tmp/go-build*`). On your computer, delete these folders after a run.
 
 ## 6. The FW-2 measurement (not a gate)
 

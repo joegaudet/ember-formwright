@@ -52,20 +52,27 @@ jobs:
     env:
       FW_IDEM_REDIS_URL: redis://127.0.0.1:6379
       FW_IDEM_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/fw_idem_python
+      # uv makes .venv with the Python of the lane, and downloads that Python when it is missing.
       UV_PYTHON: ${{ matrix.python }}
-      # The apps of pnpm conformance start with uv run: keep the versions of the lane.
+      # uv run does not sync .venv to uv.lock. So the checks and the apps of pnpm conformance
+      # (uv run --frozen, in servers.d) keep the frameworks of the lane.
       UV_NO_SYNC: '1'
+      LANE: python=${{ matrix.python }} django=${{ matrix.django }} fastapi=${{ matrix.fastapi }} flask=${{ matrix.flask }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
           version: '0.11.32'
+      # uv.lock gives the newest versions. uv pip install then replaces the three frameworks with
+      # the versions of the lane. It also changes a dependency (Starlette) when a framework needs it.
       - name: Install the frameworks of the lane
         working-directory: python/formwright-idempotency
         run: |
           uv sync --frozen
           uv pip install "django~=${{ matrix.django }}.0" "fastapi~=${{ matrix.fastapi }}.0" "flask~=${{ matrix.flask }}.0"
-      - working-directory: python/formwright-idempotency
+          uv pip check
+      - name: Lint, type-check and test
+        working-directory: python/formwright-idempotency
         run: |
           uv run ruff check
           uv run ruff format --check
@@ -80,3 +87,18 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @ember-formwright/idempotency --filter @ember-formwright/idempotency-conformance build
       - run: pnpm conformance ${{ needs.lanes.outputs.servers }}
+      # A sync of .venv during a step gives the versions of uv.lock again. This step finds it.
+      - name: Check that .venv still has the versions of the lane
+        working-directory: python/formwright-idempotency
+        run: |
+          uv run python -c '
+          import os, sys
+          from importlib.metadata import version
+          found = {"python": "%d.%d" % sys.version_info[:2]}
+          for name in ("django", "fastapi", "flask"):
+              found[name] = ".".join(version(name).split(".")[:2])
+          lane = dict(pair.split("=") for pair in os.environ["LANE"].split())
+          print("lane: ", lane)
+          print("found:", found)
+          sys.exit(found != lane)
+          '

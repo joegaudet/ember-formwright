@@ -29,7 +29,7 @@ routes and the `X-Respond-*` headers.
 | PHP        | 4331 Laravel, 4332 Symfony                                                 |
 | Java       | 4341 Spring Boot                                                           |
 | C#         | 4351 ASP.NET Core                                                          |
-| Go         | 4361 net/http, 4362 Gin, 4363 Echo                                         |
+| Go         | 4361 net/http, 4362 Gin, 4363 Echo v5, 4364 Echo v4                        |
 
 An app with a Redis store adds 100 to its port, and an app with a SQL store adds 200. For example,
 the Hono app is 4401 with Redis and 4501 with SQL. Such an entry lists its URL variable in

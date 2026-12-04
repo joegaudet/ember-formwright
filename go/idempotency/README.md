@@ -20,7 +20,7 @@ The module has these packages:
 
 ## Install
 
-The module needs Go 1.26 or later.
+The module needs Go 1.26 or later. CI tests it on Go 1.26 and Go 1.27 (see Tests).
 
 ```bash
 go get github.com/joegaudet/ember-formwright/go/idempotency
@@ -245,6 +245,15 @@ and Echo packages show how.
 
 `go test ./...` runs the vectors of the protocol, the engine, the middlewares and the stores.
 The Redis and Postgres tests run only when `FW_IDEM_REDIS_URL` and `FW_IDEM_POSTGRES_URL` are
-set. `CI.md` has the commands. The conformance apps are in `internal/conformance`.
+set. `CI.md` has the commands. The conformance apps are in `internal/conformance`: net/http,
+Gin, Echo v5 and Echo v4, and net/http with the Redis store and with the SQL store.
+
+CI runs the checks, the tests and each conformance app on two lanes. The lanes come from
+`protocol/support.json` of the repository:
+
+| Lane       | Go   | Gin, Echo v5, Echo v4, go-redis |
+| ---------- | ---- | ------------------------------- |
+| `newest`   | 1.27 | the versions in `go.mod`        |
+| `previous` | 1.26 | the versions in `go.mod`        |
 
 The plan: [Idempotent submits](https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/).
