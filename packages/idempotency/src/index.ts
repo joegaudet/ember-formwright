@@ -18,6 +18,22 @@ export type { ProblemDetails, ProblemName } from './problems.ts'
 export type { Claim, IdempotencyStore, SavedResponse } from './store.ts'
 export { MemoryStore } from './memory-store.ts'
 export type { MemoryStoreOptions } from './memory-store.ts'
+export { RedisStore } from './redis-store.ts'
+export type {
+  IoredisClientLike,
+  NodeRedisClientLike,
+  RedisClientLike,
+  RedisStoreOptions,
+} from './redis-store.ts'
+export { SqlStore, sqlSchema } from './sql-store.ts'
+export type {
+  MysqlClientLike,
+  PgClientLike,
+  SqlClientLike,
+  SqlDialect,
+  SqlParameter,
+  SqlStoreOptions,
+} from './sql-store.ts'
 export { IdempotencyEngine, logEvents } from './engine.ts'
 export type {
   Begin,

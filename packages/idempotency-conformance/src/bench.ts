@@ -1,4 +1,35 @@
 // NFR-1 of the plan: the time that the middleware adds at the 95th percentile.
+import type { ServerEntry } from './runner.ts'
+
+/** The variables of the store services. An app that requires one has a store on a service. */
+export const SERVICE_VARIABLES: readonly string[] = [
+  'FW_IDEM_REDIS_URL',
+  'FW_IDEM_POSTGRES_URL',
+  'FW_IDEM_MYSQL_URL',
+]
+
+/**
+ * The limits of NFR-1, in milliseconds: the time that the middleware can add at the 95th
+ * percentile with a store in memory, and with a store on a service (Redis or SQL).
+ */
+export const BENCH_LIMITS = { memory: 2, service: 5 } as const
+
+/**
+ * The bench limit of an app: 5 ms when its entry requires a variable of
+ * {@link SERVICE_VARIABLES}, else 2 ms.
+ *
+ * @param entry - The `servers.d` entry, or `undefined` for an app at a URL.
+ * @param override - The value of `--bench-limit`. It wins over each default.
+ * @returns The limit in milliseconds.
+ */
+export function benchLimit(
+  entry: Pick<ServerEntry, 'requires'> | undefined,
+  override?: number,
+): number {
+  if (override !== undefined) return override
+  const service = entry?.requires?.some(name => SERVICE_VARIABLES.includes(name)) ?? false
+  return service ? BENCH_LIMITS.service : BENCH_LIMITS.memory
+}
 
 /** The result of {@link bench}. */
 export interface BenchResult {
