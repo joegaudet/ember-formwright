@@ -1,0 +1,6 @@
+# The build output of dotnet build, dotnet test and dotnet pack (see Directory.Build.props).
+dist/
+bin/
+obj/
+TestResults/
+*.user

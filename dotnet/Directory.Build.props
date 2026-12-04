@@ -1,0 +1,25 @@
+<Project>
+  <!-- The settings of each project in dotnet/. -->
+  <PropertyGroup>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <Version>0.1.0</Version>
+    <Authors>Joe Gaudet</Authors>
+    <Company>Ember Workbench</Company>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/joegaudet/ember-formwright</RepositoryUrl>
+    <PackageProjectUrl>https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md</PackageProjectUrl>
+  </PropertyGroup>
+  <!--
+    The build writes its output to dotnet/dist/ (bin/, obj/ and package/ in it). The root
+    .gitignore and .prettierignore ignore dist/, so git and `pnpm format:check` do not read the
+    JSON files of the build.
+  -->
+  <PropertyGroup>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)dist</ArtifactsPath>
+  </PropertyGroup>
+</Project>
