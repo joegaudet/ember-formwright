@@ -848,6 +848,14 @@ registerTiptapControl() // @control="rich-text"</code></pre>
                 <th scope="row"><code>@ember-formwright/test-support</code></th>
                 <td>The form harnesses above, with drivers you can extend for custom controls.</td>
               </tr>
+              <tr>
+                <th scope="row"><code>@ember-formwright/idempotency</code></th>
+                <td>
+                  The server part of idempotent submits. Its middleware for the Fetch API (Bun, Deno
+                  and Workers) runs each POST and PATCH with an <code>Idempotency-Key</code> one
+                  time. A retry gets the first response again.
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>

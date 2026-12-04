@@ -351,7 +351,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <div><dt>Created</dt><dd data-meta="created"><time>2026-12-04</time></dd></div>
     <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-04</time></dd></div>
     <div><dt>One-pager</dt><dd data-meta="one-pager">None</dd></div>
-    <div><dt>Related</dt><dd data-meta="related"><a href="../2026-10-14-formwright-plan/index.html">Formwright plan</a></dd></div>
+    <div><dt>Related</dt><dd data-meta="related"><a href="../2026-10-14-formwright-plan/index.html">Formwright plan</a>, <a href="../2026-12-04-idempotency-protocol/index.html">Idempotency Protocol</a></dd></div>
   </dl>
 </header>
 
@@ -1113,13 +1113,13 @@ release(storeKey, token) -&gt; void</code></pre></div>
   <h2>Security and permissions</h2>
   <p>A record holds a copy of a response body, which can contain personal data. The record is visible only to the server. A replay goes only to the same scope: the same principal, method and path (FR-11). The store key is a hash, so a store dump shows no client key (NFR-2). <code>Set-Cookie</code> is never saved, so a replay cannot set a session of another request.</p>
   <p>The middleware validates the key format before a store call, as the draft asks. So a key cannot inject into a Redis command or a SQL statement. The SQL store uses bound parameters only. A client can fill the store with new keys. The ttl, <code>maxResponseBytes</code> and the scope limit this, and the rate limit of the app still applies.</p>
-  <p>The <code>anonymous</code> scope joins all clients with no user and no <code>Authorization</code> header. On such a route, a client that guesses a key can get a saved response. The middleware logs a warning at start when a required route has the anonymous scope, and the guide tells teams to set <code>scope</code> there.</p>
+  <p>The <code>anonymous</code> scope joins all clients with no user and no <code>Authorization</code> header. On such a route, a client that guesses a key can get a saved response. The middleware warns when a required route has the anonymous scope. It warns at start where the framework lists its routes, else at the first such request, and the guide tells teams to set <code>scope</code> there.</p>
 </section>
 
 <section id="observability">
   <h2>Observability and success metrics</h2>
   <ul>
-    <li>Each middleware calls <code>onEvent</code> with the event name, the route, the hash of the store key and the duration. The default writes one debug line to the logger of the framework.</li>
+    <li>Each middleware calls <code>onEvent</code> with the event name, the route, the hash of the store key and the duration. The default writes one debug line to the logger of the framework. With no logger, as in the Fetch API, it writes only the warnings (DEC-4 of the protocol page).</li>
     <li>The guide shows a counter for each event: in Micrometer for Spring, in <code>ActiveSupport::Notifications</code> for Rails, and in the logging module for Python.</li>
     <li>A monitor that teams can copy: more than 1% of protected requests end in <code>key-reused</code> in 1 hour. It shows a client that changes its body between retries.</li>
     <li>Targets: 100 orders from 100 submits in the chaos test (FR-1). 100% of the conformance suite for each middleware in CI (FR-15). NFR-1 in the weekly <code>--bench</code> run.</li>
@@ -1403,7 +1403,8 @@ release(storeKey, token) -&gt; void</code></pre></div>
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Approved by the owner. Three open questions answered. WI-1 started on <code>claude/wonderful-curie-00x53j</code>. Status Building.</td></tr>
+    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>WI-1 done: the Idempotency Protocol page, version 1 of the vectors and <code>@ember-formwright/idempotency</code>. The protocol page adds four details (its DEC-1 to DEC-4). The anonymous-scope warning and the default log follow them.</td></tr>
+    <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Approved by the owner. Three open questions answered. WI-1 started on <code>claude/wonderful-curie-00x53j</code>. Status Building.</td></tr>
     <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft from the interview.</td></tr></tbody>
   </table></div>
 </section>

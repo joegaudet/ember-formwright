@@ -563,6 +563,15 @@ importers:
         specifier: ~6.0.3
         version: 6.0.3
 
+  packages/idempotency:
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.5
+        version: 26.6.5
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+
   packages/layouts:
     dependencies:
       '@embroider/addon-shim':

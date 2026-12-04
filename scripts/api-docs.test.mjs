@@ -13,6 +13,7 @@ const packages = [
   'changeset',
   'ember',
   'file-upload',
+  'idempotency',
   'layouts',
   'maskito',
   'millwork',

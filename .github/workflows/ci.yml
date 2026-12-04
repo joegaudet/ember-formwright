@@ -29,6 +29,9 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: node --test scripts/*.test.mjs
+      # The plain TypeScript packages (the idempotency engine and middlewares): node:test, with the
+      # shared vectors in protocol/vectors.
+      - run: pnpm test:packages
 
   test:
     name: test (ember ${{ matrix.ember }})
