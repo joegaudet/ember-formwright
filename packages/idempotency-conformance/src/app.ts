@@ -135,7 +135,16 @@ export interface Served {
   close(): Promise<void>
 }
 
-function toRequest(req: IncomingMessage, port: number): Request {
+/**
+ * A Fetch API `Request` from a Node.js request, for an app on a Node.js framework that calls
+ * {@link conformanceHandler}.
+ *
+ * @param req - The request.
+ * @param body - The raw body, when a body parser of the framework read the stream. The default
+ *   is the stream of the request.
+ * @returns The request.
+ */
+export function fetchRequest(req: IncomingMessage, body?: Uint8Array): Request {
   const headers = new Headers()
   for (const [name, value] of Object.entries(req.headers)) {
     if (Array.isArray(value)) for (const one of value) headers.append(name, one)
@@ -143,14 +152,21 @@ function toRequest(req: IncomingMessage, port: number): Request {
   }
   const method = req.method ?? 'GET'
   const hasBody = method !== 'GET' && method !== 'HEAD'
-  return new Request(`http://127.0.0.1:${port}${req.url ?? '/'}`, {
+  const stream = body === undefined ? (Readable.toWeb(req) as ReadableStream) : body
+  return new Request(`http://${req.headers.host ?? '127.0.0.1'}${req.url ?? '/'}`, {
     method,
     headers,
-    ...(hasBody ? { body: Readable.toWeb(req) as ReadableStream, duplex: 'half' } : {}),
+    ...(hasBody ? { body: stream, duplex: 'half' } : {}),
   } as RequestInit)
 }
 
-async function send(res: ServerResponse, response: Response) {
+/**
+ * Writes a Fetch API `Response` to a Node.js response, with each `Set-Cookie` header.
+ *
+ * @param res - The Node.js response.
+ * @param response - The response of {@link conformanceHandler}.
+ */
+export async function sendResponse(res: ServerResponse, response: Response): Promise<void> {
   const headers: Record<string, string | string[]> = {}
   for (const [name, value] of response.headers) if (name !== 'set-cookie') headers[name] = value
   const cookies = response.headers.getSetCookie()
@@ -175,11 +191,11 @@ export function serveFetch(
   const server = createServer(async (req, res) => {
     let response: Response
     try {
-      response = await handler(toRequest(req, actual))
+      response = await handler(fetchRequest(req))
     } catch {
       response = new Response('Internal Server Error', { status: 500 })
     }
-    await send(res, response)
+    await sendResponse(res, response)
   })
   return new Promise(resolve => {
     server.listen(port, '127.0.0.1', () => {

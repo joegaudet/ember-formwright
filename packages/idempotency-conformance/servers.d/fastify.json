@@ -1,0 +1,6 @@
+{
+  "$comment": "@ember-formwright/idempotency-fastify: the plugin on Fastify 5. The app is in packages/idempotency-fastify/tests/conformance/fastify.ts.",
+  "name": "fastify",
+  "url": "http://127.0.0.1:4305",
+  "start": "exec node packages/idempotency-fastify/tests/conformance/fastify.ts 4305"
+}

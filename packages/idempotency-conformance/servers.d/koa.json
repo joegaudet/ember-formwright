@@ -1,0 +1,6 @@
+{
+  "$comment": "@ember-formwright/idempotency-koa: the middleware on Koa 3. The app is in packages/idempotency-koa/tests/conformance/koa.ts.",
+  "name": "koa",
+  "url": "http://127.0.0.1:4304",
+  "start": "exec node packages/idempotency-koa/tests/conformance/koa.ts 4304"
+}

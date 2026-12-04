@@ -18,6 +18,20 @@ export async function defaultScope(
 }
 
 /**
+ * The id of the user that a framework gives, for {@link defaultScope}: the `id` of a user
+ * object (Passport), else its `sub` claim (a JWT), else the value itself, for example a string.
+ *
+ * @param user - For example `req.user` in Express, or `ctx.state.user` in Koa.
+ * @returns The id as a string, or `undefined` for no user, an empty id or an object id.
+ */
+export function userId(user: unknown): string | undefined {
+  const record = user instanceof Object ? (user as { id?: unknown; sub?: unknown }) : undefined
+  const id = record ? (record.id ?? record.sub) : user
+  if (id === undefined || id === null || id === '' || id instanceof Object) return undefined
+  return String(id)
+}
+
+/**
  * The key of a record in the store: the hex SHA-256 of the scope, the method, the path and
  * the key, with a line feed between each part. A store dump shows no client key.
  *

@@ -87,6 +87,11 @@ export interface EngineRequest {
   readonly scope: () => string | Promise<string>
   /** The body. The engine calls it only for a protected request, and one time. */
   readonly body: () => Uint8Array | Promise<Uint8Array>
+  /**
+   * `true` when the route requires a key, whatever the `required` option says. An adapter sets
+   * it from the route, for example from the `@Idempotent()` decorator of NestJS.
+   */
+  readonly required?: boolean | undefined
 }
 
 /** A claimed request. Give it to {@link IdempotencyEngine.finish} or {@link IdempotencyEngine.abort}. */
@@ -118,9 +123,48 @@ const WARNINGS: Partial<Record<IdempotencyEventType, string>> = {
     'a required route has the anonymous scope, so all anonymous clients share its keys. Set the scope option.',
 }
 
-const warn = (event: IdempotencyEvent) => {
+const warning = (event: IdempotencyEvent) => {
   const text = WARNINGS[event.type]
-  if (text) console.warn(`[idempotency] ${event.method} ${event.path}: ${text}`)
+  return text && `[idempotency] ${event.method} ${event.path}: ${text}`
+}
+
+const warn = (event: IdempotencyEvent) => {
+  const line = warning(event)
+  if (line) console.warn(line)
+}
+
+/** The two calls of a framework logger that {@link logEvents} uses. */
+export interface EventLogger {
+  /** Writes a debug line. */
+  debug(line: string): void
+  /** Writes a warning. */
+  warn(line: string): void
+}
+
+/**
+ * The default `onEvent` of a middleware whose framework has a logger (FR-9 of the protocol
+ * page): one debug line for each event, and a warning for `too-large` and `anonymous-scope`.
+ *
+ * @example
+ * ```ts
+ * new IdempotencyEngine({ store, onEvent: logEvents(fastify.log) })
+ * ```
+ *
+ * @param logger - The logger of the framework.
+ * @returns The `onEvent` function.
+ */
+export function logEvents(logger: EventLogger): (event: IdempotencyEvent) => void {
+  return event => {
+    const line = warning(event)
+    if (line) {
+      logger.warn(line)
+      return
+    }
+    const key = event.storeKey === undefined ? '' : ` ${event.storeKey}`
+    logger.debug(
+      `[idempotency] ${event.type} ${event.method} ${event.path}${key} (${event.duration.toFixed(2)} ms)`,
+    )
+  }
 }
 
 /**
@@ -160,6 +204,26 @@ export class IdempotencyEngine {
     this.#onEvent = options.onEvent ?? warn
   }
 
+  /** The limit of a request body. A bigger body passes with no protection. */
+  get maxBodyBytes(): number {
+    return this.#maxBodyBytes
+  }
+
+  /** The limit of a saved response body. An adapter keeps at most one byte more than it. */
+  get maxResponseBytes(): number {
+    return this.#maxResponseBytes
+  }
+
+  /**
+   * Whether the engine protects a method. An adapter can skip work for the other methods.
+   *
+   * @param method - The request method, in any case.
+   * @returns `true` for a method of the `methods` option.
+   */
+  protects(method: string): boolean {
+    return this.#methods.has(method.toUpperCase())
+  }
+
   /**
    * Decides what happens to a request before the handler.
    *
@@ -184,9 +248,10 @@ export class IdempotencyEngine {
     }
 
     if (!this.#methods.has(method)) return { action: 'pass' }
+    const required = () => request.required === true || this.#required(path, method)
     const parsed = parseKey(request.key)
     if (parsed.result === 'missing') {
-      return this.#required(path, method) ? problem('missing-key') : { action: 'pass' }
+      return required() ? problem('missing-key') : { action: 'pass' }
     }
     if (parsed.result === 'invalid') return problem('invalid-key')
 
@@ -202,7 +267,7 @@ export class IdempotencyEngine {
 
     const scope = await request.scope()
     const key = await storeKey(scope, method, path, parsed.key)
-    if (scope === 'anonymous' && !this.#anonymousReported && this.#required(path, method)) {
+    if (scope === 'anonymous' && !this.#anonymousReported && required()) {
       this.#anonymousReported = true
       emit('anonymous-scope', key)
     }

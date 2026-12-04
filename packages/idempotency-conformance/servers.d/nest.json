@@ -1,0 +1,6 @@
+{
+  "$comment": "@ember-formwright/idempotency-nest: the module on NestJS 12 and the Express platform. The app is in packages/idempotency-nest/tests/conformance/nest.ts.",
+  "name": "nest",
+  "url": "http://127.0.0.1:4306",
+  "start": "exec node packages/idempotency-nest/tests/conformance/nest.ts 4306"
+}
