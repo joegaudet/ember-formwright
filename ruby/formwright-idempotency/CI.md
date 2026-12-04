@@ -1,123 +1,158 @@
 # CI of formwright-idempotency
 
-The gem has its own toolchain: Ruby 3.3 and Bundler 4.0.18 (the version in `Gemfile.lock`). The
-specs need Redis and PostgreSQL for the stores. The conformance apps also need Node 24 and pnpm.
-This file gives the commands. It does not change `.github/workflows/`.
+`.github/workflows/idempotency-ruby.yml` runs the gem on each lane of `protocol/support.json`
+(NFR-5 of the plan). This file tells how a lane gets its gems and what the job runs. It also
+tells how to run a lane on your computer, and how to change a lane.
 
-## 1. The static job needs Ruby now
+## 1. The lanes
 
-The static job of `.github/workflows/ci.yml` runs `pnpm conformance` with no `--server`. That
-command starts each entry of `packages/idempotency-conformance/servers.d/`, and the `rails` and
-`rack` entries need the gems of this folder. Add this step before `pnpm conformance`:
+| Lane       | Ruby | Rails | Rack | Gemfile                     |
+| ---------- | ---- | ----- | ---- | --------------------------- |
+| `newest`   | 4.0  | 8.1   | 3.2  | `gemfiles/newest.gemfile`   |
+| `previous` | 3.4  | 7.2   | 2.2  | `gemfiles/previous.gemfile` |
 
-```yaml
-- uses: ruby/setup-ruby@v1
-  with:
-    ruby-version: '3.3'
-    bundler-cache: true
-    working-directory: ruby/formwright-idempotency
+`protocol/support.json` gives the versions. Each lane Gemfile has a committed lockfile next to
+it, for example `gemfiles/newest.gemfile.lock`. `gemfiles/common.rb` lists the gems of the specs
+and of the conformance apps. The lane Gemfiles and the `Gemfile` load it with `eval_gemfile`.
+
+The `Gemfile` and `Gemfile.lock` of this folder are for work on your computer. CI does not use
+them.
+
+## 2. How a lane gets its gems
+
+The job sets `BUNDLE_GEMFILE` to the Gemfile of its lane, at the job level:
+
+- `ruby/setup-ruby` installs the Bundler of the lane lockfile, then the gems of the lane, in
+  deployment mode. A lockfile that does not agree with its Gemfile stops the job.
+- Each `bundle exec` of the job uses the gems of the lane.
+- `pnpm conformance` gives its environment to each app that it starts. The entries in
+  `packages/idempotency-conformance/servers.d/` start the apps with `bundle exec puma`. Thus each
+  app also runs on the gems of the lane.
+
+`gemfiles/check_lane.rb` compares the Ruby, Rails and Rack of the lane with
+`protocol/support.json`. The job runs it before the specs. Thus a lockfile that does not agree
+with `protocol/support.json` stops the job.
+
+Each lane has its own Gemfile and lockfile, as with the Appraisal gem, but with no Appraisal gem:
+
+- The lockfile fixes each gem. A run of a lane gives the same result on each computer.
+- `ruby/setup-ruby` supports `BUNDLE_GEMFILE`, and it caches the gems of each lockfile.
+- The apps get the lane from the environment, so the `servers.d` entries name no lane.
+
+## 3. What the job runs
+
+For each lane, with Redis and PostgreSQL as services:
+
+1. `ruby/setup-ruby` with the Ruby of the lane and `bundler-cache: true`.
+2. `bundle exec ruby gemfiles/check_lane.rb <lane>`.
+3. `bundle exec rspec`. The specs of `RedisStore` and of PostgreSQL run, because the job sets
+   `FW_IDEM_REDIS_URL` and `FW_IDEM_POSTGRES_URL`.
+4. Node 24 and pnpm, the build of the runner, then
+   `pnpm conformance $(node scripts/support-matrix.mjs servers ruby)`. This starts the apps
+   `rails`, `rack`, `rails-redis` and `rails-sql`. Each app must pass 38 of 38 cases.
+
+## 4. Run a lane on your computer
+
+Start Redis and PostgreSQL in Docker:
+
+```bash
+docker run -d --name fw-idem-redis -p 6379:6379 redis:7
+docker run -d --name fw-idem-postgres -p 5432:5432 \
+  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=fw_idem_ruby postgres:16
+until docker exec fw-idem-postgres pg_isready -U postgres; do sleep 1; done
+export FW_IDEM_REDIS_URL=redis://127.0.0.1:6379
+export FW_IDEM_POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:5432/fw_idem_ruby
 ```
 
-The `rails-redis` and `rails-sql` entries need `FW_IDEM_REDIS_URL` and `FW_IDEM_POSTGRES_URL`.
-The static job does not set them, so the runner skips the two entries there.
+Install the packages and build the runner at the root of the repository, with Node 24 and pnpm:
 
-## 2. A job for the gem
-
-This job runs the specs with Redis and PostgreSQL, then the four conformance apps:
-
-```yaml
-ruby:
-  name: ruby (formwright-idempotency)
-  runs-on: ubuntu-24.04
-  services:
-    redis:
-      image: redis:7
-      ports: ['6379:6379']
-      options: >-
-        --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
-    postgres:
-      image: postgres:16
-      env:
-        POSTGRES_PASSWORD: postgres
-        POSTGRES_DB: fw_idem_ruby
-      ports: ['5432:5432']
-      options: >-
-        --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
-  env:
-    FW_IDEM_REDIS_URL: redis://127.0.0.1:6379
-    FW_IDEM_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/fw_idem_ruby
-  steps:
-    - uses: actions/checkout@v7
-    - uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: '3.3'
-        bundler-cache: true
-        working-directory: ruby/formwright-idempotency
-    - run: bundle exec rspec
-      working-directory: ruby/formwright-idempotency
-    - uses: pnpm/action-setup@v6
-    - uses: actions/setup-node@v7
-      with:
-        node-version: 24
-        cache: pnpm
-    - run: pnpm install --frozen-lockfile
-    - run: pnpm --filter @ember-formwright/idempotency --filter @ember-formwright/idempotency-conformance build
-    - run: pnpm conformance --server rails --server rack --server rails-redis --server rails-sql
+```bash
+pnpm install --frozen-lockfile
+pnpm --filter @ember-formwright/idempotency --filter @ember-formwright/idempotency-conformance build
 ```
 
-## 3. The same steps on an Ubuntu 24.04 computer
+### 4.1 In Docker
 
-Install the build tools. Ubuntu 24.04 has Ruby 3.2 only, so build Ruby 3.3 with ruby-build:
+Your computer does not need the Ruby of the lane. Run this command at the root of the
+repository. Set `LANE` and `RUBY` from the table in section 1:
+
+```bash
+LANE=previous RUBY=3.4
+docker run --rm --network host -v "$PWD:$PWD" -w "$PWD" -e "LANE=$LANE" \
+  -e "BUNDLE_GEMFILE=$PWD/ruby/formwright-idempotency/gemfiles/$LANE.gemfile" \
+  -e FW_IDEM_REDIS_URL -e FW_IDEM_POSTGRES_URL "ruby:$RUBY" bash -c '
+    set -e
+    curl -fsSL https://nodejs.org/dist/v24.11.1/node-v24.11.1-linux-x64.tar.xz | tar -xJ -C /opt
+    export PATH="/opt/node-v24.11.1-linux-x64/bin:$PATH"
+    gem install bundler -v 4.0.18
+    cd ruby/formwright-idempotency
+    bundle install
+    bundle exec ruby gemfiles/check_lane.rb "$LANE"
+    bundle exec rspec
+    cd ../..
+    node packages/idempotency-conformance/src/cli.ts $(node scripts/support-matrix.mjs servers ruby)
+  '
+```
+
+The command gets Node for Linux x64. On an ARM computer, write `linux-arm64` in the two Node
+paths. `--network host` lets the container reach Redis and PostgreSQL. On Linux, Docker runs as
+root. If the container writes a file into the repository, change its owner with `chown`.
+
+### 4.2 With the Ruby of the lane
+
+Install the Ruby of the lane, for example with ruby-build. On Ubuntu 24.04:
 
 ```bash
 sudo apt-get update
 sudo apt-get install -y build-essential git curl libssl-dev libyaml-dev libffi-dev zlib1g-dev libreadline-dev
 git clone https://github.com/rbenv/ruby-build.git "$HOME/ruby-build"
 sudo PREFIX=/usr/local "$HOME/ruby-build/install.sh"
-ruby-build 3.3.6 "$HOME/.rubies/ruby-3.3.6"
-export PATH="$HOME/.rubies/ruby-3.3.6/bin:$PATH"
+ruby-build 3.4.13 "$HOME/.rubies/ruby-3.4.13"
+export PATH="$HOME/.rubies/ruby-3.4.13/bin:$PATH"
 gem install bundler -v 4.0.18
 ```
 
-Install the gems and run the specs. With no service, the specs of RedisStore and PostgreSQL do
-not run:
+Then set `BUNDLE_GEMFILE` to an absolute path, and run the steps of the job:
 
 ```bash
+export BUNDLE_GEMFILE="$PWD/ruby/formwright-idempotency/gemfiles/previous.gemfile"
 cd ruby/formwright-idempotency
 bundle install
+bundle exec ruby gemfiles/check_lane.rb previous
 bundle exec rspec
-```
-
-Start Redis and PostgreSQL in Docker, then run each spec:
-
-```bash
-sudo apt-get install -y docker.io
-sudo docker run -d --name fw-idem-redis -p 6379:6379 redis:7
-sudo docker run -d --name fw-idem-postgres -p 5432:5432 \
-  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=fw_idem_ruby postgres:16
-until sudo docker exec fw-idem-postgres pg_isready -U postgres; do sleep 1; done
-export FW_IDEM_REDIS_URL=redis://127.0.0.1:6379
-export FW_IDEM_POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:5432/fw_idem_ruby
-bundle exec rspec
-```
-
-Install Node 24 and pnpm, then run the conformance apps from the root of the repository:
-
-```bash
-curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
-sudo apt-get install -y nodejs
-sudo corepack enable
 cd ../..
-pnpm install --frozen-lockfile
-pnpm --filter @ember-formwright/idempotency --filter @ember-formwright/idempotency-conformance build
-pnpm conformance --server rails
-pnpm conformance --server rack
-pnpm conformance --server rails-redis
-pnpm conformance --server rails-sql
+pnpm conformance $(node scripts/support-matrix.mjs servers ruby)
 ```
 
-Each app must pass 38 of 38 cases. To measure NFR-1 (the time that the middleware adds), add
-`--bench`. The limit is 2 ms for the memory store and 5 ms for Redis and SQL:
+With no `BUNDLE_GEMFILE`, Bundler uses the `Gemfile` of this folder. With no
+`FW_IDEM_REDIS_URL` and no `FW_IDEM_POSTGRES_URL`, the specs of `RedisStore` and of PostgreSQL
+do not run. The runner then skips `rails-redis` and `rails-sql` too.
+
+## 5. Change a lane
+
+When `protocol/support.json` gives new Ruby versions, do these steps:
+
+1. Change the Rails and the Rack of each changed lane in `gemfiles/<lane>.gemfile`. When a
+   framework gets a new major, the old `newest` versions go to `previous`.
+2. Update the lockfile of the lane with the Ruby of the lane. The lockfile keeps its platforms.
+   In Docker, at the root of the repository:
+
+   ```bash
+   LANE=newest RUBY=4.0
+   docker run --rm -v "$PWD:$PWD" -w "$PWD/ruby/formwright-idempotency" \
+     -e "BUNDLE_GEMFILE=$PWD/ruby/formwright-idempotency/gemfiles/$LANE.gemfile" "ruby:$RUBY" \
+     sh -c 'gem install bundler -v 4.0.18 && bundle lock --update'
+   ```
+
+3. Run the lane (section 4). `check_lane.rb` must agree with `protocol/support.json`.
+4. Commit the Gemfile and its lockfile.
+
+To update the gems of a lane with no new version in `protocol/support.json`, do step 2 only.
+
+## 6. NFR-1: the time that the middleware adds
+
+Add `--bench` to `pnpm conformance`. The limit is 2 ms for the memory store and 5 ms for Redis
+and SQL:
 
 ```bash
 pnpm conformance --bench --server rails
@@ -126,7 +161,7 @@ pnpm conformance --bench --bench-limit 5 --server rails-redis
 pnpm conformance --bench --bench-limit 5 --server rails-sql
 ```
 
-## 4. FW-2: a 10 MiB upload
+## 7. FW-2: a 10 MiB upload
 
 `bench/fw2.rb` sends a 10 MiB multipart/form-data POST to the Rails and the Rack apps, with a key
 and with no key. Run it in `ruby/formwright-idempotency`:

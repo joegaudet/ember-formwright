@@ -1,15 +1,12 @@
 # frozen_string_literal: true
 
+# The Gemfile for work on your computer. CI uses the Gemfiles of the lanes in gemfiles/.
 source "https://rubygems.org"
 
 gemspec
 
+eval_gemfile "gemfiles/common.rb"
+
 group :development, :test do
-  gem "pg", "~> 1.6"
-  gem "puma", ">= 6.4"
-  gem "rack-test", "~> 2.2"
   gem "rails", "~> 8.1"
-  gem "redis", ">= 5.0"
-  gem "rspec", "~> 3.13"
-  gem "sqlite3", ">= 2.1"
 end

@@ -7,7 +7,12 @@ first response again, with the header `Idempotent-Replayed: true`. The gem follo
 and the Idempotency Protocol of Formwright. It gives the same answers as
 `@ember-formwright/idempotency`, and passes the same vectors and the same conformance suite.
 
-The gem needs Ruby 3.2 or later and Rack 2.2 or 3.
+The gem needs Ruby 3.2 or later and Rack 2.2 or 3. CI tests two lanes:
+
+| Lane     | Ruby | Rails | Rack |
+| -------- | ---- | ----- | ---- |
+| newest   | 4.0  | 8.1   | 3.2  |
+| previous | 3.4  | 7.2   | 2.2  |
 
 ```ruby
 # Gemfile
@@ -183,7 +188,18 @@ bundle exec rspec
 ```
 
 The specs of `RedisStore` and of PostgreSQL run only when `FW_IDEM_REDIS_URL` and
-`FW_IDEM_POSTGRES_URL` are set. `CI.md` gives the commands for CI, and for the conformance
-suite.
+`FW_IDEM_POSTGRES_URL` are set.
+
+Each CI lane has a Gemfile and a lockfile in `gemfiles/`. To run the specs on a lane, set
+`BUNDLE_GEMFILE` to the absolute path of its Gemfile, and use the Ruby of the lane:
+
+```bash
+export BUNDLE_GEMFILE="$PWD/gemfiles/previous.gemfile"
+bundle install
+bundle exec rspec
+```
+
+`CI.md` tells how a lane gets its gems, and how to change a lane. It also gives the commands of
+the conformance suite.
 
 The plan: [Idempotent submits](https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/).
