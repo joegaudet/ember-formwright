@@ -4,10 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
-#if !NET9_0_OR_GREATER
-using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
-#endif
 
 namespace Formwright.Idempotency.Tests;
 
@@ -217,20 +213,7 @@ public sealed class EntityFrameworkStoreTests : IDisposable
         Assert.IsType<ClaimResult.Claimed>(await store.ClaimAsync(IdempotencyProtocol.Sha256Hex("di"), IdempotencyProtocol.Sha256Hex("p"), TimeSpan.FromMinutes(1), Ct));
     }
 
-    private static bool HasPendingModelChanges(DbContext db)
-    {
-#if NET9_0_OR_GREATER
-        return db.Database.HasPendingModelChanges();
-#else
-        // The body of DatabaseFacade.HasPendingModelChanges of EF Core 9.
-        var snapshot = db.GetService<IMigrationsAssembly>().ModelSnapshot?.Model;
-        if (snapshot is IMutableModel mutable) snapshot = mutable.FinalizeModel();
-        if (snapshot is not null) snapshot = db.GetService<IModelRuntimeInitializer>().Initialize(snapshot);
-        return db.GetService<IMigrationsModelDiffer>().HasDifferences(
-            snapshot?.GetRelationalModel(),
-            db.GetService<IDesignTimeModel>().Model.GetRelationalModel());
-#endif
-    }
+    private static bool HasPendingModelChanges(DbContext db) => db.Database.HasPendingModelChanges();
 
     public sealed record ColumnInfo(string Name, string Type, int? Length, string Nullable);
 

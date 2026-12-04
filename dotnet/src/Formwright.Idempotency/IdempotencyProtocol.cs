@@ -352,10 +352,5 @@ public static class IdempotencyProtocol
         return found < 0 ? -1 : found + from;
     }
 
-    internal static string Hex(ReadOnlySpan<byte> bytes) =>
-#if NET9_0_OR_GREATER
-        Convert.ToHexStringLower(bytes);
-#else
-        Convert.ToHexString(bytes).ToLowerInvariant();
-#endif
+    internal static string Hex(ReadOnlySpan<byte> bytes) => Convert.ToHexStringLower(bytes);
 }

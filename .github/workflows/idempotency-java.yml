@@ -52,6 +52,9 @@ jobs:
     env:
       FW_IDEM_REDIS_URL: redis://127.0.0.1:6379
       FW_IDEM_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/fw_idem_java
+      # Gradle reads the Spring Boot version of the lane from this variable. The start command of
+      # each conformance app runs Gradle again, so the apps also get the version of the lane.
+      ORG_GRADLE_PROJECT_springBootVersion: ${{ matrix.springBoot }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v5
@@ -59,7 +62,8 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: gradle
-      - run: ./gradlew build --console=plain -PspringBootVersion=${{ matrix.springBoot }}
+      # setup-java puts the JDK of the lane in JAVA_HOME and on the PATH. Gradle and the apps use it.
+      - run: ./gradlew build --console=plain
         working-directory: java
       # The conformance runner is TypeScript, on Node 24.
       - uses: pnpm/action-setup@v6
@@ -70,3 +74,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @ember-formwright/idempotency --filter @ember-formwright/idempotency-conformance build
       - run: pnpm conformance ${{ needs.lanes.outputs.servers }}
+      # The apps ran on the Spring Boot version of the lane.
+      - run: jar tf java/conformance/dist/libs/formwright-idempotency-conformance.jar | grep -Fx "BOOT-INF/lib/spring-boot-${ORG_GRADLE_PROJECT_springBootVersion}.jar"

@@ -4,8 +4,9 @@ An EF Core store for `Formwright.Idempotency`. It keeps the
 records in the table `idempotency_records` of your SQL database. Use it when more than one
 process of your app serves requests.
 
-The package targets .NET 8 (`net8.0`, EF Core 8) and .NET 10 (`net10.0`, EF Core 10). The tests
-run it on PostgreSQL (Npgsql) and SQLite.
+The package targets .NET 11 (`net11.0`, EF Core 11) and .NET 10 (`net10.0`, EF Core 10). The tests
+run it on PostgreSQL (Npgsql) and SQLite. CI runs the tests and the conformance suite on each
+target framework.
 
 ## Install
 
