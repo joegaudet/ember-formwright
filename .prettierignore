@@ -5,7 +5,11 @@ pnpm-lock.yaml
 coverage/
 .claude/
 docs/site/demo/
-FORMWRIGHT_PLAN.md
+# The skillsaw pages (the plan) and the files that the skillsaw CLI writes. The CLI checks the bytes.
+docs/prd/
+docs/index.html
+docs/tree.json
+.skillsaw/
 examples/*/dist/
 docs/site/guide/
 docs/site/404.html

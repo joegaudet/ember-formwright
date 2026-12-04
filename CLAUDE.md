@@ -15,6 +15,23 @@ The guide (`docs-app/`) documents every public argument, control and hook, each 
 tested example. A change to the public API updates its guide page and example in the same PR.
 See "The guide" in CONTRIBUTING.md.
 
+## Plans and decisions
+
+The plan is a skillsaw PRD page: `docs/prd/2026-10-14-formwright-plan/index.html`. The HTML is
+the source. `docs/index.html` is the knowledge base of the skillsaw pages, on the site at
+https://joegaudet.com/ember-formwright/docs/index.html. Do not write a new plan or ADR in
+Markdown.
+
+- A new plan: `npx @skillsaw/cli prd new <slug> --title "<Title>" --owner "<Owner>"`. A new
+  decision: `npx @skillsaw/cli adr new <slug> --title "<Decision>" --owner "<Deciders>" --prd docs/prd/<dir>`.
+- After you edit a page: `npx @skillsaw/cli prd build <file>` (or `adr build`), then
+  `npx @skillsaw/cli tree build`. Do not edit `docs/prd/index.html`, `docs/index.html` or
+  `docs/*/_assets/`: the CLI writes them.
+- `docs/tree.json` places the pages in the knowledge base. Its `up` link goes to the Ember
+  Workbench knowledge base.
+- The plan came from `FORMWRIGHT_PLAN.md` and keeps its text. A section that the Markdown file
+  did not have says "Not recorded in the original plan", so `prd check` reports those sections.
+
 ## Prose
 
 Write the site and the guide at about 80% strictness to ASD-STE100 Simplified Technical English:

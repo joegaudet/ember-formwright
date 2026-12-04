@@ -1,0 +1,11 @@
+{
+  "livery": {
+    "name": "Formwright",
+    "logo": "docs/site/logo.svg",
+    "accent": "#4f46e5",
+    "accentDark": "#a5b4fc"
+  },
+  "tracker": {
+    "pagesUrl": "https://joegaudet.com/ember-formwright"
+  }
+}
