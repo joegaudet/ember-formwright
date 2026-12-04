@@ -168,12 +168,16 @@ const plugin: FastifyPluginAsync<FastifyIdempotencyOptions> = async (fastify, op
 
 /**
  * The plugin, for `app.register(idempotency, options)`. It is not encapsulated, so its hooks
- * apply in the context that registers it.
+ * apply in the context that registers it. It works on Fastify 4 and 5.
  */
 export const idempotency: FastifyPluginAsync<FastifyIdempotencyOptions> = Object.assign(plugin, {
   [Symbol.for('skip-override')]: true,
   [Symbol.for('fastify.display-name')]: '@ember-formwright/idempotency-fastify',
-  [Symbol.for('plugin-meta')]: { name: '@ember-formwright/idempotency-fastify', fastify: '5.x' },
+  // Fastify refuses the plugin on a version out of this range. Keep it the same as the peer range.
+  [Symbol.for('plugin-meta')]: {
+    name: '@ember-formwright/idempotency-fastify',
+    fastify: '4.x || 5.x',
+  },
 })
 
 /** The hooks of a route option, as a list. */

@@ -68,12 +68,27 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
+      # pnpm-workspace.yaml runs each pnpm script on Node 24.11.1 (useNodeVersion). Remove the pin,
+      # so that the build, the tests and the conformance apps run on the Node of the lane.
+      - name: Use the Node of the lane in pnpm
+        run: sed -i '/^useNodeVersion:/d' pnpm-workspace.yaml
       - run: pnpm install --frozen-lockfile
-      # The previous lane installs the older major of each framework in the package that uses it.
+      # The lockfile has the newest major of each framework. The previous lane installs the older
+      # major in the package that tests it, with the types and the plugins of that major.
+      # @fastify/multipart 8 is the last major for Fastify 4. The Nest platforms of the lane bring
+      # their own Express and Fastify. scripts/typescript-lane.mjs lists the packages.
       - name: Install the frameworks of the lane
         if: matrix.lane != 'newest'
         run: |
           pnpm --filter @ember-formwright/idempotency add --save-dev "hono@^${{ matrix.hono }}"
+          pnpm --filter @ember-formwright/idempotency-express add --save-dev "express@^${{ matrix.express }}" "@types/express@^${{ matrix.express }}"
+          pnpm --filter @ember-formwright/idempotency-koa add --save-dev "koa@^${{ matrix.koa }}" "@types/koa@^${{ matrix.koa }}"
+          pnpm --filter @ember-formwright/idempotency-fastify add --save-dev "fastify@^${{ matrix.fastify }}" "@fastify/multipart@^8"
+          pnpm --filter @ember-formwright/idempotency-nest add --save-dev "@nestjs/common@^${{ matrix.nest }}" "@nestjs/core@^${{ matrix.nest }}" "@nestjs/platform-express@^${{ matrix.nest }}" "@nestjs/platform-fastify@^${{ matrix.nest }}"
       - run: pnpm --filter "./packages/idempotency*" build
       - run: pnpm --filter "./packages/idempotency*" test
       - run: pnpm conformance ${{ needs.lanes.outputs.servers }}
+      # The Node and each framework that ran are the versions of the lane. pnpm exec runs the
+      # check on the Node that pnpm gave to the tests and the apps.
+      - name: Check the versions of the lane against protocol/support.json
+        run: pnpm exec node scripts/typescript-lane.mjs ${{ matrix.lane }}

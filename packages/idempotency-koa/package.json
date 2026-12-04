@@ -44,7 +44,7 @@
     "typescript": "~6.0.3"
   },
   "peerDependencies": {
-    "koa": "^3.0.0"
+    "koa": "^2.16.0 || ^3.0.0"
   },
   "publishConfig": {
     "access": "public"

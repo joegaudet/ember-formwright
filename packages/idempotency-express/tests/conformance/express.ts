@@ -1,4 +1,4 @@
-// The conformance app on Express 5, for `pnpm conformance`:
+// The conformance app on Express 5 or 4, for `pnpm conformance`:
 //
 //   FW_IDEM_PROFILE=default node packages/idempotency-express/tests/conformance/express.ts 4303
 //
@@ -34,8 +34,13 @@ export function expressApp(profile: Profile): Express {
       onEvent: () => undefined,
     }),
   )
-  // An exception of the handler goes to the default error handler of Express: a 500.
-  app.use(async (req, res) => sendResponse(res, await handler(fetchRequest(req))))
+  // An exception of the handler goes to the default error handler of Express: a 500. Express 4
+  // does not catch the rejection of an async handler, so the handler gives it to next().
+  app.use((req, res, next) => {
+    handler(fetchRequest(req))
+      .then(response => sendResponse(res, response))
+      .catch(next)
+  })
   return app
 }
 
