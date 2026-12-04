@@ -1,0 +1,11 @@
+# The custom profile of the conformance app: each option changes.
+formwright:
+  idempotency:
+    methods: POST,PATCH,PUT
+    required: true
+    ttl: 2000ms
+    lock-timeout: 2000ms
+    save-server-errors: true
+    max-body-bytes: 2048B
+    max-response-bytes: 1024B
+    save-headers: X-Saved

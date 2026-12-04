@@ -1,0 +1,9 @@
+{
+  "$comment": "formwright-idempotency-spring-boot-starter on Spring Boot (Tomcat), with the Redis store (StringRedisTemplate). The app is in java/conformance. The start command builds the jar (Gradle skips the build when the jar is current), then runs it.",
+  "name": "spring-redis",
+  "url": "http://127.0.0.1:4441",
+  "cwd": "java",
+  "start": "./gradlew -q --console=plain :conformance:bootJar && exec java -jar conformance/dist/libs/formwright-idempotency-conformance.jar 4441 redis",
+  "requires": ["FW_IDEM_REDIS_URL"],
+  "timeout": 300
+}

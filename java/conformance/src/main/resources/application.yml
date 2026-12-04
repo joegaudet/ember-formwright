@@ -1,0 +1,17 @@
+# The default profile of the conformance app: each default, and a key is required on /required.
+formwright:
+  idempotency:
+    required: /required
+
+server:
+  address: 127.0.0.1
+
+spring:
+  main:
+    banner-mode: off
+  flyway:
+    locations: classpath:db/formwright/flyway/postgresql
+
+logging:
+  level:
+    root: warn

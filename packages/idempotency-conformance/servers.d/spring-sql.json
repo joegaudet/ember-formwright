@@ -1,0 +1,9 @@
+{
+  "$comment": "formwright-idempotency-spring-boot-starter on Spring Boot (Tomcat), with the JDBC store on Postgres and the Flyway file of the starter. The app is in java/conformance. The start command builds the jar (Gradle skips the build when the jar is current), then runs it.",
+  "name": "spring-sql",
+  "url": "http://127.0.0.1:4541",
+  "cwd": "java",
+  "start": "./gradlew -q --console=plain :conformance:bootJar && exec java -jar conformance/dist/libs/formwright-idempotency-conformance.jar 4541 sql",
+  "requires": ["FW_IDEM_POSTGRES_URL"],
+  "timeout": 300
+}
