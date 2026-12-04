@@ -32,9 +32,10 @@ COPY --from=tools \
   /usr/lib/x86_64-linux-gnu/
 ADD https://github.com/phpredis/phpredis.git#${PHPREDIS} /usr/src/phpredis
 # The store tests fork processes (pcntl). Laravel needs mbstring; with no regex functions, it
-# needs no oniguruma. Symfony FrameworkBundle asks for intl.
+# needs no oniguruma. Symfony FrameworkBundle asks for intl. pdo_mysql uses mysqlnd, which PHP
+# bundles, so it needs no library.
 RUN docker-php-ext-configure mbstring --disable-mbregex \
   && PGSQL_CFLAGS=-I/usr/include/postgresql PGSQL_LIBS=-lpq \
-    docker-php-ext-install -j"$(nproc)" intl mbstring pcntl pdo_pgsql /usr/src/phpredis \
+    docker-php-ext-install -j"$(nproc)" intl mbstring pcntl pdo_pgsql pdo_mysql /usr/src/phpredis \
   && git --version \
   && php -m

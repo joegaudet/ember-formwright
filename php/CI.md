@@ -48,7 +48,7 @@ The job uses the action `shivammathur/setup-php@v2`:
 - uses: shivammathur/setup-php@v2
   with:
     php-version: ${{ matrix.php }}
-    extensions: intl, pcntl, posix, pdo_sqlite, pdo_pgsql, redis
+    extensions: intl, pcntl, posix, pdo_sqlite, pdo_pgsql, pdo_mysql, redis
     tools: composer:v2, flex
     coverage: none
 ```
@@ -65,8 +65,8 @@ On your computer, use Docker (step 7). Ubuntu 24.04 has PHP 8.3 only.
 
 ## 2. Start the services
 
-The store tests need Redis. The Postgres tests and the SQL conformance apps need Postgres 16. MySQL
-is optional: with `FW_IDEM_MYSQL_URL`, the store tests also run on MySQL.
+The store tests need Redis. The Postgres tests and the SQL conformance apps need Postgres 16. With
+`FW_IDEM_MYSQL_URL`, the store tests of the core also run on MySQL 8.4. CI sets it.
 
 ```bash
 docker run -d --name fw-idem-redis -p 6379:6379 redis:7
@@ -82,7 +82,7 @@ export FW_IDEM_POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:5432/fw_idem_
 export FW_IDEM_MYSQL_URL=mysql://root:root@127.0.0.1:3306/fw_idem
 ```
 
-The job has the services `redis` and `postgres` with the same images and ports.
+The job has the services `redis`, `postgres` and `mysql` with the same images and ports.
 
 ## 3. Install the dependencies on the versions of the lane
 
@@ -156,8 +156,8 @@ It needs Docker, Composer 2 and Node 24 on the host, and the services of step 2.
   with the extensions of step 1 and git. The `php` images have no git, no libpq, no ICU and no
   phpredis. The Dockerfile copies git, libpq and ICU from `buildpack-deps:trixie`, so the build
   needs no Debian mirror. It compiles `intl`, `mbstring` (with no regex functions, so it needs no
-  oniguruma), `pcntl` and `pdo_pgsql` from the PHP source of the image. It builds phpredis from its
-  git repository, so it needs no PECL: the tag 6.3.0 for PHP 8.5, and the commit
+  oniguruma), `pcntl`, `pdo_pgsql` and `pdo_mysql` from the PHP source of the image. It builds
+  phpredis from its git repository, so it needs no PECL: the tag 6.3.0 for PHP 8.5, and the commit
   `5ad6e89163fe67b9a9f17a5c9211b0e32b312c4d` of the develop branch for PHP 8.6.
 - `ruby:4.0` is built on `buildpack-deps:trixie`, so it has the same files. If Docker Hub refuses
   `buildpack-deps:trixie` (for example with 429 Too Many Requests), set `TOOLS=ruby:4.0`.
