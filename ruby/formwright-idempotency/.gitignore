@@ -1,0 +1,6 @@
+/tmp/
+/log/
+*.sqlite3*
+/.bundle/
+/pkg/
+*.gem
