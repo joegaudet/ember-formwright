@@ -3,6 +3,6 @@
   "name": "nethttp",
   "url": "http://127.0.0.1:4361",
   "cwd": "go/idempotency",
-  "start": "go run ./internal/conformance/nethttp -port 4361 -store memory",
+  "start": "go build -o dist/conformance/nethttp ./internal/conformance/nethttp && exec dist/conformance/nethttp -port 4361 -store memory",
   "timeout": 300
 }

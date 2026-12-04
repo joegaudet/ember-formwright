@@ -101,8 +101,9 @@ The Redis tests use a random key prefix for each test. They do not run `FLUSHDB`
 
 ## 5. Run the conformance suite
 
-The conformance runner needs Node 24 and pnpm. It starts each app with `go run`, from
-`go/idempotency`, so each app uses the Go of the lane. Build the module first, so that the first
+The conformance runner needs Node 24 and pnpm. From `go/idempotency`, it builds each app with
+`go build -o dist/conformance/<app>`, then starts the binary with `exec`. So each app uses the Go
+of the lane, and the runner stops the app itself. Build the module first, so that the first
 start does not compile.
 
 ```bash
@@ -126,8 +127,9 @@ The `servers` of the `go` block of `protocol/support.json` give the apps:
 Each app must pass 38 of 38 cases. The runner skips `nethttp-redis` and `nethttp-sql` when their
 variable is not set. Add `--bench` to print the time that the middleware adds.
 
-The runner stops an app with `SIGTERM`. Then `go run` does not delete its build folder
-(`/tmp/go-build*`). On your computer, delete these folders after a run.
+The start commands do not use `go run`. The runner stops an app with `SIGTERM`, and then
+`go run` does not delete its build folder in `/tmp`. The binaries in `dist/conformance/` stay,
+and git ignores them.
 
 ## 6. The FW-2 measurement (not a gate)
 

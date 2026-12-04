@@ -3,6 +3,6 @@
   "name": "echo4",
   "url": "http://127.0.0.1:4364",
   "cwd": "go/idempotency",
-  "start": "go run ./internal/conformance/echo4 -port 4364 -store memory",
+  "start": "go build -o dist/conformance/echo4 ./internal/conformance/echo4 && exec dist/conformance/echo4 -port 4364 -store memory",
   "timeout": 300
 }

@@ -3,7 +3,7 @@
   "name": "nethttp-redis",
   "url": "http://127.0.0.1:4461",
   "cwd": "go/idempotency",
-  "start": "go run ./internal/conformance/nethttp -port 4461 -store redis",
+  "start": "go build -o dist/conformance/nethttp-redis ./internal/conformance/nethttp && exec dist/conformance/nethttp-redis -port 4461 -store redis",
   "requires": ["FW_IDEM_REDIS_URL"],
   "timeout": 300
 }

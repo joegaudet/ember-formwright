@@ -3,7 +3,7 @@
   "name": "nethttp-sql",
   "url": "http://127.0.0.1:4561",
   "cwd": "go/idempotency",
-  "start": "go run ./internal/conformance/nethttp -port 4561 -store sql",
+  "start": "go build -o dist/conformance/nethttp-sql ./internal/conformance/nethttp && exec dist/conformance/nethttp-sql -port 4561 -store sql",
   "requires": ["FW_IDEM_POSTGRES_URL"],
   "timeout": 300
 }

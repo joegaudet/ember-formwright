@@ -3,6 +3,6 @@
   "name": "gin",
   "url": "http://127.0.0.1:4362",
   "cwd": "go/idempotency",
-  "start": "go run ./internal/conformance/gin -port 4362 -store memory",
+  "start": "go build -o dist/conformance/gin ./internal/conformance/gin && exec dist/conformance/gin -port 4362 -store memory",
   "timeout": 300
 }
