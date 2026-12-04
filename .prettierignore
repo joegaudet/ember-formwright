@@ -22,3 +22,6 @@ scripts/workbench-footer/
 docs/site/workbench-footer.css
 docs-app/app/styles/workbench-footer.css
 docs-app/app/components/workbench-footer.gts
+# The virtual environments and caches of the Python packages (uv, pytest, mypy, ruff).
+python/*/.venv*/
+python/*/.*_cache/
