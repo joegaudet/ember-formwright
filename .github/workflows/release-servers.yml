@@ -1,0 +1,195 @@
+name: release (server packages)
+
+# A tag releases the server package of one language (WI-14 of the plan). The tag must be on main
+# and match the version in the files of the package (scripts/server-release.mjs):
+#
+#   git tag -a ruby/v0.1.0 -m ruby/v0.1.0 && git push origin ruby/v0.1.0
+#
+# The npm packages keep their v* tags and release.yml. Each registry trusts this workflow file:
+#
+#   RubyGems   trusted publisher: this repository, release-servers.yml, environment rubygems
+#   PyPI       trusted publisher: this repository, release-servers.yml, environment pypi
+#   NuGet      trusted publishing policy: this repository, release-servers.yml; the variable
+#              NUGET_USER names the nuget.org account
+#   Maven      Central Portal has no trusted publishing: the secrets MAVEN_CENTRAL_USERNAME,
+#              MAVEN_CENTRAL_PASSWORD, SIGNING_KEY and SIGNING_PASSWORD, environment maven
+#   Packagist  reads a package from the root of a repository: this workflow pushes each PHP
+#              package to its own repository (the variables PHP_CORE_REPO, PHP_LARAVEL_REPO
+#              and PHP_SYMFONY_REPO, and the secret PHP_SPLIT_TOKEN), and Packagist reads the tag
+#   Go         the tag is the release; this workflow asks the Go module proxy for it
+on:
+  push:
+    tags:
+      - 'ruby/v*'
+      - 'python/v*'
+      - 'php/v*'
+      - 'java/v*'
+      - 'dotnet/v*'
+      - 'go/idempotency/v*'
+
+concurrency:
+  group: release-${{ github.ref }}
+  # Never cancel a publish half-way through.
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      language: ${{ steps.tag.outputs.language }}
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # A tag can point anywhere: only reviewed code on main is published.
+      - id: tag
+        name: Check that the tag is on main and matches the package
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main ||
+            { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+          node scripts/server-release.mjs check "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+
+  ruby:
+    needs: check
+    if: needs.check.outputs.language == 'ruby'
+    runs-on: ubuntu-latest
+    environment: rubygems
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: ruby/formwright-idempotency
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: '4.0'
+      - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+      - run: gem build formwright-idempotency.gemspec
+      - run: gem push "formwright-idempotency-${{ needs.check.outputs.version }}.gem"
+
+  python:
+    needs: check
+    if: needs.check.outputs.language == 'python'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv build
+        working-directory: python/formwright-idempotency
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: python/formwright-idempotency/dist
+
+  php:
+    needs: check
+    if: needs.check.outputs.language == 'php'
+    runs-on: ubuntu-latest
+    environment: packagist
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Push each package and its tag to its own repository
+        env:
+          TOKEN: ${{ secrets.PHP_SPLIT_TOKEN }}
+          VERSION: ${{ needs.check.outputs.version }}
+          CORE: ${{ vars.PHP_CORE_REPO }}
+          LARAVEL: ${{ vars.PHP_LARAVEL_REPO }}
+          SYMFONY: ${{ vars.PHP_SYMFONY_REPO }}
+        run: |
+          set -euo pipefail
+          for entry in "formwright-idempotency:$CORE" "formwright-idempotency-laravel:$LARAVEL" \
+            "formwright-idempotency-symfony:$SYMFONY"; do
+            folder="${entry%%:*}"
+            repo="${entry#*:}"
+            [ -n "$repo" ] || { echo "::error::No repository is set for php/$folder"; exit 1; }
+            sha="$(git subtree split --prefix "php/$folder")"
+            remote="https://x-access-token:${TOKEN}@github.com/${repo}.git"
+            git push "$remote" "$sha:refs/heads/main"
+            git push "$remote" "$sha:refs/tags/v$VERSION"
+          done
+
+  java:
+    needs: check
+    if: needs.check.outputs.language == 'java'
+    runs-on: ubuntu-latest
+    environment: maven
+    defaults:
+      run:
+        working-directory: java
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: ./gradlew publishAndReleaseToMavenCentral --console=plain --no-configuration-cache
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
+
+  dotnet:
+    needs: check
+    if: needs.check.outputs.language == 'dotnet'
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - run: dotnet pack dotnet/Formwright.Idempotency.sln --configuration Release --output dotnet/packages
+      - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - run: >-
+          dotnet nuget push "dotnet/packages/*.nupkg" --skip-duplicate
+          --api-key "${{ steps.login.outputs.NUGET_API_KEY }}"
+          --source https://api.nuget.org/v3/index.json
+
+  go:
+    needs: check
+    if: needs.check.outputs.language == 'go'
+    runs-on: ubuntu-latest
+    steps:
+      # The proxy fetches the tag at the first request, so `go get` finds the version at once.
+      - name: Ask the Go module proxy for the new version
+        run: >-
+          curl -fsS
+          "https://proxy.golang.org/github.com/joegaudet/ember-formwright/go/idempotency/@v/v${{ needs.check.outputs.version }}.info"
+
+  github:
+    needs: [check, ruby, python, php, java, dotnet, go]
+    # One publish job ran and the others skipped.
+    if: >-
+      always() && needs.check.result == 'success' &&
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --generate-notes $([[ "$GITHUB_REF_NAME" == *-* ]] && echo --prerelease)

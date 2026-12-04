@@ -63,7 +63,14 @@
     },
     "php": {
       "toolchain": "php",
-      "servers": [],
+      "servers": [
+        "laravel",
+        "symfony",
+        "laravel-redis",
+        "symfony-redis",
+        "laravel-sql",
+        "symfony-sql"
+      ],
       "lanes": {
         "newest": {
           "php": "8.6",

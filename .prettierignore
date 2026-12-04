@@ -25,3 +25,9 @@ docs-app/app/components/workbench-footer.gts
 # The virtual environments and caches of the Python packages (uv, pytest, mypy, ruff).
 python/*/.venv*/
 python/*/.*_cache/
+# The Composer dependencies, the PHPUnit cache and the files of the conformance apps of the PHP
+# packages (php/.gitignore).
+php/*/vendor/
+php/*/composer.lock
+php/*/conformance/var/
+php/*/.phpunit.cache/

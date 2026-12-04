@@ -22,14 +22,14 @@
       "url": "../formwright-idempotency",
       "options": {
         "versions": {
-          "formwright/idempotency": "1.0.0"
+          "formwright/idempotency": "0.1.0"
         }
       }
     }
   ],
   "require": {
     "php": "^8.2",
-    "formwright/idempotency": "^1.0",
+    "formwright/idempotency": "^0.1",
     "symfony/config": "^7.4 || ^8.0",
     "symfony/dependency-injection": "^7.4 || ^8.0",
     "symfony/event-dispatcher": "^7.4 || ^8.0",

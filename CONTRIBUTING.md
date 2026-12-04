@@ -36,13 +36,14 @@ conformance apps of its language on each lane of `protocol/support.json`: the ne
 previous major of each framework and language. When you change a package of a language, run its
 gate. The `CI.md` of the package gives the setup, the services and each command.
 
-| Language | Package                         | Gate                                                                                 |
-| -------- | ------------------------------- | ------------------------------------------------------------------------------------ |
-| Ruby     | `ruby/formwright-idempotency`   | `bundle exec rspec`                                                                  |
-| Python   | `python/formwright-idempotency` | `uv run ruff check`, `uv run ruff format --check`, `uv run mypy`, `uv run pytest`    |
-| Java     | `java`                          | `./gradlew build`                                                                    |
-| C#       | `dotnet`                        | `dotnet build dotnet/Formwright.Idempotency.sln`, then `dotnet test` on the solution |
-| Go       | `go/idempotency`                | `gofmt -l .`, `go vet ./...`, `go mod tidy -diff`, `go test -race ./...`             |
+| Language | Package                                                 | Gate                                                                                 |
+| -------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Ruby     | `ruby/formwright-idempotency`                           | `bundle exec rspec`                                                                  |
+| Python   | `python/formwright-idempotency`                         | `uv run ruff check`, `uv run ruff format --check`, `uv run mypy`, `uv run pytest`    |
+| PHP      | `php/formwright-idempotency`, `-laravel` and `-symfony` | `composer install`, then `vendor/bin/pest`, in each package                          |
+| Java     | `java`                                                  | `./gradlew build`                                                                    |
+| C#       | `dotnet`                                                | `dotnet build dotnet/Formwright.Idempotency.sln`, then `dotnet test` on the solution |
+| Go       | `go/idempotency`                                        | `gofmt -l .`, `go vet ./...`, `go mod tidy -diff`, `go test -race ./...`             |
 
 Then run the conformance apps of the language from the root:
 `pnpm conformance $(node scripts/support-matrix.mjs servers <language>)`. An app that needs
@@ -104,6 +105,32 @@ and the release script opens the version PR as the person releasing. To set the 
 3. Generate a private key, then in this repository (Settings → Secrets and variables → Actions)
    add the variable `RELEASE_APP_CLIENT_ID` (the App's client ID) and the secret
    `RELEASE_APP_PRIVATE_KEY` (the whole `.pem` file).
+
+### The server packages of other languages
+
+Each language releases on its own tag, through `release-servers.yml`. The npm packages keep the
+`v*` tags. Change the version in the files of the package first. PHP and Go have no version
+file: the tag is the version.
+
+| Language | Tag                     | Version file                                                        | Registry      |
+| -------- | ----------------------- | ------------------------------------------------------------------- | ------------- |
+| Ruby     | `ruby/v0.1.0`           | `ruby/formwright-idempotency/lib/formwright/idempotency/version.rb` | RubyGems      |
+| Python   | `python/v0.1.0`         | `python/formwright-idempotency/pyproject.toml`                      | PyPI          |
+| PHP      | `php/v0.1.0`            | none                                                                | Packagist     |
+| Java     | `java/v0.1.0`           | `java/build.gradle.kts`                                             | Maven Central |
+| C#       | `dotnet/v0.1.0`         | `dotnet/Directory.Build.props`                                      | NuGet         |
+| Go       | `go/idempotency/v0.1.0` | none                                                                | Go proxy      |
+
+```bash
+git switch main && git pull
+git tag -a ruby/v0.1.0 -m ruby/v0.1.0
+git push origin ruby/v0.1.0
+```
+
+The workflow checks that the tag is on `main` and matches the version file. Then it publishes the
+package of that language. The header of `release-servers.yml` gives the setting of each registry:
+the trusted publisher, the secrets and the variables. Packagist reads a package from the root of
+a repository, so the workflow pushes each PHP package to its own repository first.
 
 ## The guide
 
