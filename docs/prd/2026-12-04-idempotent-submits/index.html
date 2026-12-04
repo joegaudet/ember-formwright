@@ -346,7 +346,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   <h1>Idempotent Submits</h1>
   <p class="lead">Each save of a Formwright form sends an <code>Idempotency-Key</code> header. A middleware for each of 17 server frameworks in 7 languages runs each submit only once. A retry after a timeout or a lost response gets the first result and does not make a second record.</p>
   <dl class="meta">
-    <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
+    <div><dt>Status</dt><dd data-meta="status" data-status="building"><span class="tag">Building</span></dd></div>
     <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
     <div><dt>Created</dt><dd data-meta="created"><time>2026-12-04</time></dd></div>
     <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-04</time></dd></div>
@@ -1361,9 +1361,6 @@ release(storeKey, token) -&gt; void</code></pre></div>
   <ul>
     <li>Which framework and language versions go in <code>support.json</code>? Joe Gaudet answers before WI-7.</li>
     <li>Which names and namespaces does each registry get? This includes the gem, the PyPI package, the Packagist vendor, the Maven group, the NuGet prefix and the Go module path. Joe Gaudet answers before WI-7.</li>
-    <li>What does a replay send when the first response was over <code>maxResponseBytes</code>? The proposal: save the status and the headers, and replay with an empty body. Joe Gaudet answers before WI-1.</li>
-    <li>Do the problem types link to the guide page (<code>…/guide/going-further/idempotency.md#key-reused</code>)? Joe Gaudet answers before WI-1.</li>
-    <li>DEC-4 and DEC-5 choose a module boundary and a protocol. Do they need ADR pages before WI-1? Joe Gaudet answers before the status In review.</li>
     <li>Does a user report of a duplicate save exist that this PRD can cite? The number of duplicate saves today is Unknown. Joe Gaudet answers before the status In review.</li>
     <li>Does Scribe move from <code>X-Command-Client-Id</code> to this middleware? Joe Gaudet answers after WI-5.</li>
   </ul>
@@ -1394,6 +1391,10 @@ release(storeKey, token) -&gt; void</code></pre></div>
       <tr><td>Which screens change?</td><td>None. One new message in <code>f.Errors</code>.</td><td>Code</td></tr>
       <tr><td>Which teams do the work, and in which unit?</td><td>One team, Formwright, in points.</td><td>Assumption</td></tr>
       <tr><td>Do you want a design review of the open options?</td><td>Not asked: the owner chose the options of DEC-1, DEC-2, DEC-4 and DEC-7 in the interview.</td><td>Assumption</td></tr>
+      <tr><td>Do you approve the PRD?</td><td>Yes: "Looks good, execute the plan".</td><td>User</td></tr>
+      <tr><td>What does a replay send when the first response was over <code>maxResponseBytes</code>?</td><td>The saved status and headers, with an empty body. The owner approved the PRD with this proposal.</td><td>User</td></tr>
+      <tr><td>Do the problem types link to the guide page?</td><td>Yes: <code>https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md#&lt;name&gt;</code>. The owner approved the PRD with this proposal.</td><td>User</td></tr>
+      <tr><td>Do DEC-4 and DEC-5 need ADR pages before WI-1?</td><td>No. The owner approved the PRD with the decision cards as the record.</td><td>User</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -1402,7 +1403,8 @@ release(storeKey, token) -&gt; void</code></pre></div>
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft from the interview.</td></tr></tbody>
+    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Approved by the owner. Three open questions answered. WI-1 started on <code>claude/wonderful-curie-00x53j</code>. Status Building.</td></tr>
+    <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft from the interview.</td></tr></tbody>
   </table></div>
 </section>
 
