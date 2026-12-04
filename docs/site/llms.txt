@@ -1,9 +1,10 @@
 # Formwright
 
-> Declarative, accessible forms for Ember. One `<Form>`, one `<f.Field>`: labels, ids, errors,
-> `aria-invalid`, dirty state, reset and nested saves are handled. Any validator (zod, valibot,
-> any Standard Schema), any data layer (WarpDrive, ember-data, ember-changeset, plain objects),
-> and harnesses for testing forms the way users use them. Ember 6.12 LTS and 7.x.
+> Declarative, accessible forms for Ember. Write one `<Form>` and one `<f.Field>` for each field.
+> Formwright adds the label, the id, the error, `aria-invalid`, the dirty state, reset and nested
+> saves. Use any Standard Schema validator, such as zod or valibot. Use any data layer: WarpDrive,
+> ember-data, ember-changeset or plain objects. Harnesses test forms the way users use them.
+> Ember 6.12 LTS and 7.x.
 
 ```gts
 import { Form } from '@ember-formwright/ember'

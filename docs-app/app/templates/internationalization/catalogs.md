@@ -1,8 +1,8 @@
 # Catalogs
 
 A catalog holds your translations of Formwright's strings, in your i18n library's format. Build
-one from the messages each package exports, then [register a translator](translation.md) that
-reads it.
+one from the messages that each package exports. Then [register a translator](translation.md)
+that reads it.
 
 ## The messages
 
@@ -47,6 +47,6 @@ locales (`z.config(z.locales.fr())`), and valibot has `@valibot/i18n` with
 `v.setGlobalConfig({ lang: 'fr' })`. A plain validator function returns whatever strings you
 give it.
 
-The add-ons' own dependencies have strings of their own: pass ember-power-select's
+The add-ons' own dependencies have strings of their own. Pass ember-power-select's
 `@searchMessage`, `@noMatchesMessage` and `@loadingMessage` to its `field.Control`. Enum labels
 from `enumOptions` come from real-enums, which takes its own translator.

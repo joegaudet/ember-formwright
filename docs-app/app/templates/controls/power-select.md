@@ -1,6 +1,6 @@
 # Power select
 
-`@ember-formwright/power-select` adds searchable, async and multiple selects, built on
+`@ember-formwright/power-select` adds searchable, async and multiple selects. They use
 [ember-power-select](https://ember-power-select.com) 9.
 
 ```bash
@@ -20,8 +20,8 @@ registerPowerSelectControls() // @control="power-select" and @control="power-sel
 The package types these names for Glint: which paths each fits, and which args it takes. If
 you register under other names, [declare them](./custom-controls.md#use-it-pass-it-or-register-it).
 
-Dropdowns render into a wormhole. Put one in your application template, as power-select's own
-docs describe:
+Dropdowns render into a wormhole. Put a wormhole in your application template, as power-select's
+own docs describe:
 
 ```gts
 import BasicDropdownWormhole from 'ember-basic-dropdown/components/basic-dropdown-wormhole'
@@ -36,15 +36,15 @@ import BasicDropdownWormhole from 'ember-basic-dropdown/components/basic-dropdow
 
 `@options`, `@optionKey`, `@optionLabel` and `@storeKey` work as they do for `select` (see
 [choosing from options](./built-in-controls.md#choosing-from-options)).
-`power-select-multiple` stores an array, like `checkbox-group`. Any other power-select arg
-given to `field.Control` is passed on: `@searchEnabled`, `@allowClear`, `@renderInPlace`,
-`@matcher`, `@searchField`, `@closeOnSelect`, `@onOpen`, ... The block renders each option, and
+`power-select-multiple` stores an array, like `checkbox-group`. `field.Control` passes on any
+other power-select arg, for example `@searchEnabled`, `@allowClear`, `@renderInPlace`,
+`@matcher`, `@searchField`, `@closeOnSelect` or `@onOpen`. The block renders each option, and
 the selected one in the trigger. Without a block, an option shows its label, and search matches
 on that label.
 
 <Example @name="controls-power-select" @title="power-select and power-select-multiple" />
 
-The field wires power-select up for you:
+The field connects power-select for you:
 
 | Field                                 | power-select                                                        |
 | ------------------------------------- | ------------------------------------------------------------------- |
@@ -59,15 +59,16 @@ The field wires power-select up for you:
 
 ## Options from a search
 
-Without `@options`, give the control `@search`: it gets the typed text and returns (a promise
-of) the options. Inline mode shows the value without its options, so give the field a
-`@format`. Without one, an object value shows its label (`@optionLabel`, `label` or `name`).
+Without `@options`, give the control `@search`. This function gets the typed text and returns
+the options (or a promise of them). Inline mode shows the value without its options, so give the
+field a `@format`. Without one, an object value shows its label (`@optionLabel`, `label` or
+`name`).
 
 <Example @name="controls-power-select-async" @title="Async search in a callout" />
 
-With `@storeKey` and `@search`, the stored key has no options to be looked up in. Pass the
-option it stands for as `@selectedOption` (an array for a multiple select). The control
-remembers options chosen after that.
+With `@storeKey` and `@search`, the control has no options in which to find the stored key.
+Pass the option that the key stands for as `@selectedOption` (an array for a multiple select).
+The control remembers the options that the user chooses after that.
 
 ```gts
 <f.Field @for="ownerId" @control="power-select" @storeKey={{true}} as |field|>
@@ -77,10 +78,10 @@ remembers options chosen after that.
 
 ## Keyboard
 
-While the dropdown is open, Enter chooses the highlighted option and Escape closes the
-dropdown. Neither reaches the field. So with `@requireConfirm` or `@inline`, choosing with
-Enter doesn't commit, and the first Escape closes the dropdown rather than cancelling the edit.
-Once it is closed, Enter commits and Escape cancels, as in any field.
+While the dropdown is open, Enter chooses the highlighted option. Escape closes the dropdown.
+Neither key reaches the field. So with `@requireConfirm` or `@inline`, a choice with Enter does
+not commit. The first Escape closes the dropdown and does not cancel the edit. When the dropdown
+is closed, Enter commits and Escape cancels, as in any field.
 
 ## Testing
 
@@ -95,9 +96,9 @@ it.
 **Known limits**
 
 - The trigger is a `div` with `role="combobox"`, so the field's `<label for>` gives it no name
-  by itself. The control passes `@label` as `@ariaLabel` instead, and clicking the label
-  doesn't open the dropdown.
-- Power-select doesn't submit with a native `<form>`: there is no `<input name>`. The control
-  sets `data-fw-name` with the field's path.
+  by itself. The control passes `@label` as `@ariaLabel` instead. A click on the label does not
+  open the dropdown.
+- Power-select does not submit with a native `<form>`, because there is no `<input name>`. The
+  control sets `data-fw-name` to the field's path.
 
 </div>

@@ -1,7 +1,7 @@
 # File upload
 
 `@ember-formwright/file-upload` adds `file` and `files`: a drop zone around a native file
-input, and the list of chosen files. It is built on
+input, and the list of chosen files. It uses
 [ember-file-upload](https://ember-file-upload.pages.dev) 10.
 
 ```bash
@@ -21,28 +21,29 @@ you register under other names, [declare them](./custom-controls.md#use-it-pass-
 
 ## Choosing files
 
-`file` stores one `File` (or `null`), and `files` an array of them. Choose with the button or
-drop files on the zone; each chosen file is listed with its size and a remove button. The list
-is drawn from the field's value, so reset and rollback put back what was there.
+`file` stores one `File` (or `null`). `files` stores an array of them. Choose files with the
+button, or drop them on the zone. The list shows each chosen file with its size and a remove
+button. The list comes from the field's value, so reset and rollback put back what was there.
 
-`@accept`, given to `field.Control`, is passed to the input as `accept`, and the drop zone
-applies the same filter: `.pdf`, `image/*`, `text/csv`, ... A dropped file it turns away is
-named under the zone. `@prompt` changes the zone's call to action; the other strings go
-through your translator, or take arguments (see [Translation](../internationalization/translation.md)).
+`field.Control` passes `@accept` to the input as `accept`. The drop zone applies the same
+filter, for example `.pdf`, `image/*` or `text/csv`. If the zone rejects a dropped file, the
+file's name shows under the zone. `@prompt` changes the zone's call to action. The other strings
+go through your translator, or take arguments (see
+[Translation](../internationalization/translation.md)).
 
 <Example @name="controls-file-upload" @title="file and files" />
 
-The field wires the input up like any other: its id (so `<label for>` names it and focus lands
-on it), `name`, `required`, `aria-invalid` and `aria-describedby`. `@disabled` and `@readonly`
-both disable it, and hide the remove buttons.
+The field connects the input like any other control. The input gets its id, so `<label for>`
+names it and focus goes to it. It also gets `name`, `required`, `aria-invalid` and
+`aria-describedby`. `@disabled` and `@readonly` both disable it and hide the remove buttons.
 
 ## Uploading as files are chosen
 
-Give the control `@upload`: it receives each file as ember-file-upload's `UploadFile`, and
-returns a promise of what the field stores, such as an id or a URL. Until it settles, the file
-is listed with a progress bar (`file.progress`, which `file.upload(url)` keeps up to date). If
-it fails, the file is marked failed with the error's message, stores nothing, and can be
-retried or removed.
+Give the control `@upload`. This function receives each file as ember-file-upload's
+`UploadFile`. It returns a promise of the value that the field stores, such as an id or a URL.
+Until the promise settles, the list shows the file with a progress bar (`file.progress`, which
+`file.upload(url)` updates). If the upload fails, the list marks the file as failed and shows
+the error's message. The field stores nothing for it, and the user can retry or remove it.
 
 ```ts
 const upload: UploadFn = async file => {
@@ -58,10 +59,10 @@ does. Give the field a `@format` for anything else.
 
 <div class="callout">
 
-**Submitting while files upload.** The form doesn't wait for uploads: a file is in the value
-only once its upload has finished. While any upload runs, the control carries `data-uploading`
-and `aria-busy="true"`. Validate that what you need is there, or disable your submit button
-while it uploads.
+**Submitting while files upload.** The form does not wait for uploads. A file is in the value
+only after its upload finishes. While any upload runs, the control has `data-uploading` and
+`aria-busy="true"`. Validate that the value has what you need. Or disable your submit button
+while an upload runs.
 
 </div>
 
@@ -70,7 +71,7 @@ while it uploads.
 `FileUploadHarness`, from `@ember-formwright/file-upload/test-support`, adds `select(...files)`,
 `drop(...files)`, `remove(name)`, `retry(name)`, `waitForUploads()`, and `files`, `uploading`,
 `failed` and `rejected` to [`FieldHarness`](../going-further/testing.md#field-harnesses).
-`select` and `drop` don't wait for `@upload`; call `waitForUploads()` for that.
+`select` and `drop` do not wait for `@upload`. To wait, call `waitForUploads()`.
 
 ```ts
 await form.resume.select(new File(['%PDF'], 'cv.pdf', { type: 'application/pdf' }))
@@ -83,9 +84,11 @@ await form.attachments.read('files').should.eql(['cv.pdf', 'photo.png'])
 
 **Known limits**
 
-- The file input is reset after each choice, so the same file can be chosen twice; it doesn't
-  take part in a native `<form>` submit. The control sets `data-fw-name` with the field's path.
-- Uploads are not cancelled when the field goes away; their results are dropped.
-- Only files dragged from the desktop are taken, not images dragged from another page.
+- The control resets the file input after each choice, so the user can choose the same file
+  twice. The input does not take part in a native `<form>` submit. The control sets
+  `data-fw-name` to the field's path.
+- The control does not cancel uploads when the field goes away. It discards their results.
+- The drop zone accepts only files that the user drags from the desktop. It does not accept
+  images dragged from another page.
 
 </div>

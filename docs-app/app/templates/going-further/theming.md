@@ -4,11 +4,11 @@ Formwright renders plain, semantic markup with stable class names and state attr
 choose how much of the look you want:
 
 - **The theme:** `import '@ember-formwright/ember/theme.css'`, then adjust it with custom properties.
-- **Your own CSS:** skip the theme and style the `.fw-*` classes and `data-*` states.
+- **Your own CSS:** skip the theme. Style the `.fw-*` classes and `data-*` states.
 
 ## Custom properties
 
-Every example in this guide has a **Theme** picker. Each preset is only a handful of these
+Every example in this guide has a **Theme** picker. Each preset is only a few of these
 properties, scoped to a class:
 
 | Property                           | Default (light)              |                                 |
@@ -37,7 +37,7 @@ The theme follows the operating system. To force a scheme for part of a page, as
 
 ## When CSS is enough
 
-Each field is one `div.fw-field`, holding its label, hint, control area and errors in that order.
+Each field is one `div.fw-field`. It holds its label, hint, control area and errors in that order.
 A purely visual change is CSS on that element. Use a [layout](../building-forms/layouts.md)
 only to change the structure: the order, or wrappers.
 
@@ -74,20 +74,20 @@ for Ember) renders Formwright fields with its own components through `@ember-joi
 
 `@ember-formwright/power-select/theme.css` gives power-select's trigger the same custom
 properties: border, radius, focus ring, and the invalid and disabled states. Import it after
-power-select's own CSS; it doesn't restyle the dropdown.
+power-select's own CSS. It does not restyle the dropdown.
 
-The other add-on controls do the same for theirs, each from its package's `theme.css`:
-`@ember-formwright/power-calendar` (the trigger and the calendar, so power-calendar's own CSS
-isn't needed; size it with `--fw-calendar-cell`), `@ember-formwright/file-upload` (the drop zone
-and file list) and `@ember-formwright/tiptap` (the toolbar and editor). Import each after the
-core theme.
+The other add-on controls do the same for their parts, each from its package's `theme.css`.
+`@ember-formwright/power-calendar` styles the trigger and the calendar, so you do not need
+power-calendar's own CSS. Size the calendar with `--fw-calendar-cell`.
+`@ember-formwright/file-upload` styles the drop zone and file list. `@ember-formwright/tiptap`
+styles the toolbar and editor. Import each after the core theme.
 
 <div class="callout">
 
 **Coming from ember-foxy-forms**
 
 The BEM option (`useBemClass`), CSS grid areas (`useGridTemplate`) and configurable class
-lists are gone. Use the classes above, and for grids, lay out fields with your own CSS: each
+lists are gone. Use the classes above. For grids, lay out fields with your own CSS, because each
 field is one element.
 
 </div>

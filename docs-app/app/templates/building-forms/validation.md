@@ -1,8 +1,8 @@
 # Validation
 
-Give a form a `@validator`. Formwright runs it on submit, puts each message on its field,
-moves focus to the first invalid one, and announces the errors. After a failed submit it
-validates again on every change, so errors disappear as soon as they are fixed.
+Give a form a `@validator`. Formwright runs it on submit. It puts each message on its field,
+moves focus to the first invalid field and announces the errors. After a failed submit, it
+validates again on every change. So an error disappears as soon as the user fixes it.
 
 ## Any Standard Schema
 
@@ -24,17 +24,17 @@ const schema = v.object({
 ## A function
 
 A validator can also be a function, sync or async, that returns messages by path. Use the
-empty path `''` for errors that belong to the whole form; `<f.Errors />` shows them. Give
-it the return type `ErrorMap<Model>` and its keys are checked against the model's paths, so a
-misspelled key is a type error.
+empty path `''` for errors that belong to the whole form. `<f.Errors />` shows them. Give the
+function the return type `ErrorMap<Model>`. Then TypeScript checks each key against the model's
+paths, and a misspelled key is a type error.
 
 <Example @name="validation-function" @title="Async checks and form-level errors" />
 
 ## Errors from elsewhere
 
-An adapter can report errors too, such as the ones a server returned with a failed save. They
-show on their fields next to the validator's. Any error whose path matches no field shows in
-`<f.Errors />`, so a blocked submit is never silent.
+An adapter can report errors too, for example the errors that a server returned with a failed
+save. These errors show on their fields, next to the validator's errors. An error whose path
+matches no field shows in `<f.Errors />`. So a blocked submit always shows an error.
 
 | Error path        | Shows on                                          |
 | ----------------- | ------------------------------------------------- |

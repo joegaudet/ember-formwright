@@ -6,7 +6,7 @@
     <title>Formwright</title>
     <meta
       name="description"
-      content="Declarative, accessible forms for Ember. One Form, one Field, any validator (zod, valibot, any Standard Schema), any data layer (WarpDrive, ember-data, ember-changeset, plain objects), and test harnesses that read like your users."
+      content="Declarative, accessible forms for Ember. One Form, one Field, any validator (zod, valibot, any Standard Schema), any data layer (WarpDrive, ember-data, ember-changeset, plain objects), and harnesses that test forms the way users use them."
     />
     <link rel="canonical" href="https://joegaudet.com/ember-formwright/" />
     <!-- Link previews (Slack, X, LinkedIn, iMessage). The card's source is docs/social-card.html. -->
@@ -15,13 +15,13 @@
     <meta property="og:title" content="Formwright: forms for Ember that wire themselves" />
     <meta
       property="og:description"
-      content="Declarative, accessible forms for Ember. Any validator, any data layer, and test harnesses that read like your users."
+      content="Declarative, accessible forms for Ember. Any validator, any data layer, and harnesses that test forms the way users use them."
     />
     <meta property="og:url" content="https://joegaudet.com/ember-formwright/" />
     <meta property="og:image" content="https://joegaudet.com/ember-formwright/social-card.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Formwright: forms for Ember that wire themselves." />
+    <meta property="og:image:alt" content="Formwright: accessible forms for Ember." />
     <meta name="twitter:card" content="summary_large_image" />
     <link
       rel="stylesheet"
@@ -93,7 +93,7 @@
             Write one <code>&lt;Form&gt;</code> and one <code>&lt;f.Field&gt;</code> for each field.
             Formwright adds the label, the id, the error, <code>aria-invalid</code>, the dirty
             state, reset and nested saves. Use any Standard Schema validator, such as zod or
-            valibot, and any data layer: WarpDrive, ember-data, ember-changeset or plain objects.
+            valibot. Use any data layer: WarpDrive, ember-data, ember-changeset or plain objects.
           </p>
           <div class="hero-actions">
             <a href="#demo" role="button">Try the demo</a>
@@ -124,7 +124,7 @@
 
         <div class="demo-window" aria-label="Live demo">
           <div class="chrome" aria-hidden="true">
-            <i></i><i></i><i></i><span>live demo · it's the real addon</span>
+            <i></i><i></i><i></i><span>live demo · the real addon</span>
           </div>
           <iframe src="demo/" title="Formwright live demo" loading="lazy"></iframe>
         </div>
@@ -143,10 +143,10 @@
           >
         </h2>
         <p>
-          An accessible field needs a label tied to its input, a hint and an error region the input
-          is described by, <code>aria-invalid</code> at the right moment, a value bound one way and
-          written back on change, and dirty state that knows what "unchanged" was. Formwright does
-          all of it from a model path.
+          An accessible field needs a label tied to its input. It needs a hint and an error region
+          that describe the input. It needs <code>aria-invalid</code> at the right moment. It needs
+          a value that binds one way and writes back on change. It also needs dirty state that knows
+          what "unchanged" was. Formwright does all of it from a model path.
         </p>
         <div class="grid">
           <article>
@@ -187,8 +187,8 @@
             </svg>
             <h3>Any validator</h3>
             <p>
-              Pass a zod, valibot or ArkType schema, anything that speaks Standard Schema, or a
-              plain function. Issue paths land on the right field.
+              Pass a zod, valibot or ArkType schema, any schema that implements Standard Schema, or
+              a plain function. Each issue shows on the field at its path.
             </p>
           </article>
           <article>
@@ -199,8 +199,8 @@
             </svg>
             <h3>Any data layer</h3>
             <p>
-              Plain objects and <code>@tracked</code> classes work out of the box, with reset built
-              in. Adapters teach it WarpDrive and ember-data (save, rollback, server errors) and
+              Plain objects and <code>@tracked</code> classes work with no configuration, and reset
+              is built in. Adapters add WarpDrive and ember-data (save, rollback, server errors) and
               ember-changeset (edits buffered until a valid submit).
             </p>
           </article>
@@ -212,7 +212,7 @@
             <h3>Accessible by default</h3>
             <p>
               Labels, legends for groups, <code>aria-describedby</code>, live error regions, and
-              focus on the first invalid field. Every test runs axe, and every built-in string,
+              focus on the first invalid field. Every test runs axe. Every built-in string,
               accessible names included, goes through your app's translator.
             </p>
             <p>
@@ -228,7 +228,7 @@
             <h3>Inline editing</h3>
             <p>
               Click a value to edit it in place, or in a native <code>popover</code> anchored with
-              CSS. Confirm with ✓, cancel with Esc. No positioning library.
+              CSS. Confirm with ✓. Cancel with Esc. You do not need a positioning library.
             </p>
           </article>
         </div>
@@ -277,8 +277,8 @@ import '@ember-formwright/ember/theme.css' // optional
           from <a href="#controls">add-on packages</a>, one library each.
         </p>
         <p>
-          Layouts change a field's structure without touching its wiring. Set
-          <code>@layout</code> on a form or a field, or write your own from pre-wired parts:
+          Layouts change a field's structure, not its connections. Set <code>@layout</code> on a
+          form or a field. Or write your own layout from parts that are already connected:
         </p>
         <pre><code class="language-handlebars">&lt;Form @model={{@member}} @layout="horizontal" as |f|&gt;
   &lt;f.Field @for="name" @label="Name" /&gt;
@@ -305,11 +305,11 @@ import '@ember-formwright/ember/theme.css' // optional
           >
         </h2>
         <p>
-          With Glint, a form is typed by its <code>@model</code>. Every <code>@for</code> must be a
-          real path, nested forms check against their own model, and each field's value and
-          <code>@format</code> take the type at its path. Its <code>@control</code> must store what
-          the path holds, and it takes only that control's args. A typo is a build error, not a
-          blank field in production.
+          With Glint, a form takes its types from its <code>@model</code>. Every
+          <code>@for</code> must be a real path. Nested forms check against their own model. Each
+          field's value and <code>@format</code> take the type at its path. Its
+          <code>@control</code> must store what the path holds, and the field takes only that
+          control's args. A typo is a build error, not a blank field in production.
         </p>
         <div class="grid">
           <pre><code class="language-typescript">import { tracked } from '@glimmer/tracking'
@@ -354,9 +354,9 @@ order-form.gts(21,17): error TS2322: Type '"email"' is not
   assignable to type '"city"'.</code></pre>
         </div>
         <p>
-          Errors and hooks follow the same model: <code>ErrorMap&lt;Order&gt;</code> only takes
+          Errors and hooks follow the same model. <code>ErrorMap&lt;Order&gt;</code> takes only
           Order's paths, and <code>@onChange(path, value)</code> types <code>value</code> by
-          <code>path</code>. Models typed loosely (<code>any</code>, or a
+          <code>path</code>. Loosely typed models (<code>any</code>, or a
           <code>Record&lt;string, unknown&gt;</code>) accept any path, as before.
         </p>
       </section>
@@ -372,8 +372,8 @@ order-form.gts(21,17): error TS2322: Type '"email"' is not
           >
         </h2>
         <p>
-          Validation runs on submit. After a failed submit it re-runs on every change, so errors
-          clear as they are fixed. Nested forms validate with their root.
+          Validation runs on submit. After a failed submit, it runs again on every change, so each
+          error clears when the user fixes it. Nested forms validate with their root.
         </p>
         <div class="grid">
           <pre><code class="language-typescript">import { z } from 'zod'
@@ -408,10 +408,10 @@ const validator = (user: User) =&gt; ({
         </h2>
         <p>
           Every form is <code>clean</code>, <code>dirty</code>, <code>invalid</code> or
-          <code>submitting</code>. Read it as <code>f.state.status</code>, style it with
-          <code>[data-status]</code>, assert it with the harness. Plain objects, WarpDrive records
-          and ember-changeset changesets all run the same machine; only where pending changes live
-          differs.
+          <code>submitting</code>. You can read the status as <code>f.state.status</code>, style it
+          with <code>[data-status]</code> and assert it with the harness. Plain objects, WarpDrive
+          records and ember-changeset changesets all run the same machine. Only the place where
+          pending changes live is different.
           <a href="guide/going-further/changesets.md#one-state-machine-three-data-layers"
             >Watch it run, step by step.</a
           >
@@ -431,14 +431,14 @@ const validator = (user: User) =&gt; ({
           </li>
         </ul>
         <p>
-          Underneath runs a <a href="https://joegaudet.com/switchyard/">Switchyard</a> statechart: a
-          submit walks <code>idle</code> → <code>validating</code> → <code>saving</code> on events
-          (<code>submit</code>, <code>invalid</code>, <code>save</code>, <code>saved</code>,
-          <code>failed</code>, <code>reset</code>), while a parallel region remembers a failed
-          validation. Each field runs its own machine (<code>edit</code>, <code>change</code>,
-          <code>commit</code>, <code>cancel</code>) for values awaiting ✓. The status is a
-          <a href="https://joegaudet.com/real-enums/">real-enums</a> enum, so you ask it a question
-          instead of comparing strings:
+          A <a href="https://joegaudet.com/switchyard/">Switchyard</a> statechart runs underneath. A
+          submit moves through <code>idle</code> → <code>validating</code> → <code>saving</code> on
+          events (<code>submit</code>, <code>invalid</code>, <code>save</code>, <code>saved</code>,
+          <code>failed</code>, <code>reset</code>). A parallel region records a failed validation.
+          Each field runs its own machine (<code>edit</code>, <code>change</code>,
+          <code>commit</code>, <code>cancel</code>) for values that wait for ✓. The status is a
+          <a href="https://joegaudet.com/real-enums/">real-enums</a> enum. So you ask it a question,
+          and you do not compare strings:
         </p>
         <pre><code class="language-handlebars">{{#if f.state.status.isSubmitting}}Saving…{{/if}}
 {{#if f.state.status.isInvalid}}Fix the errors above.{{/if}}
@@ -462,15 +462,15 @@ const validator = (user: User) =&gt; ({
                 <th scope="row">Edit a field</th>
                 <td><code>dirty</code></td>
                 <td>The model changes; the form keeps each field's baseline.</td>
-                <td>The record's attribute changes and it is dirty.</td>
+                <td>The record's attribute changes, and the record is dirty.</td>
                 <td>The changeset holds the edit; the model is untouched.</td>
               </tr>
               <tr>
                 <th scope="row">Submit, invalid</th>
                 <td><code>invalid</code></td>
                 <td colspan="3">
-                  Nothing saves. Errors show on their fields, focus moves to the first, and the form
-                  re-validates on every change.
+                  Nothing saves. Errors show on their fields, and focus moves to the first invalid
+                  field. The form re-validates on every change.
                 </td>
               </tr>
               <tr>
@@ -485,12 +485,12 @@ const validator = (user: User) =&gt; ({
                 <td><code>dirty</code></td>
                 <td>The model keeps the edit; the baseline does not move.</td>
                 <td>Server errors show on their fields.</td>
-                <td>The model is put back; the edit stays in the changeset.</td>
+                <td>The model goes back to its old values; the edit stays in the changeset.</td>
               </tr>
               <tr>
                 <th scope="row">Reset</th>
                 <td><code>clean</code></td>
-                <td>The baseline is written back.</td>
+                <td>The form writes the baseline back.</td>
                 <td><code>record.rollbackAttributes()</code>.</td>
                 <td><code>changeset.rollback()</code>.</td>
               </tr>
@@ -510,12 +510,12 @@ const validator = (user: User) =&gt; ({
           >
         </h2>
         <p>
-          Hand the form an ember-changeset changeset and the model only changes on a valid submit.
-          Changeset validations show on their fields, reset drops the pending edits, and a failed
-          save leaves the model as it was.
-          <a href="guide/going-further/changesets.md">Set it up in three steps</a>, then
+          Give the form an ember-changeset changeset, and the model changes only on a valid submit.
+          Changeset validations show on their fields. Reset drops the pending edits. A failed save
+          leaves the model as it was.
+          <a href="guide/going-further/changesets.md">Set it up in three steps</a>. Then
           <a href="guide/going-further/changesets.md#one-state-machine-three-data-layers"
-            >watch commit and rollback play out</a
+            >see commit and rollback run</a
           >, inline and in a form, with WarpDrive or ember-changeset.
         </p>
         <div class="grid">
@@ -545,11 +545,11 @@ export const UserValidations = {
         </h2>
         <p>
           Describe a form once as a harness class. Decorators declare its fields, each with the
-          harness for its control, and its nested forms. Every harness is created once and looks up
-          the DOM live, so it survives re-renders. Custom controls get their own harness by
-          subclassing <code>FieldHarness</code>, as <code>PowerSelectHarness</code> does. The
-          harnesses are <a href="https://joegaudet.com/harnessed/">Harnessed</a> component
-          harnesses, so they take <code>should</code> assertions.
+          harness for its control, and its nested forms. Each harness lasts for the whole test. It
+          looks up the DOM live, so it still works after a re-render. For a custom control, subclass
+          <code>FieldHarness</code>, as <code>PowerSelectHarness</code> does. The harnesses are
+          <a href="https://joegaudet.com/harnessed/">Harnessed</a> component harnesses, so they take
+          <code>should</code> assertions.
         </p>
         <div class="grid">
           <pre><code class="language-typescript">import {
@@ -628,9 +628,9 @@ export class SignupForm extends FormHarness {
           </table>
         </div>
         <p>
-          Testing more than forms, or the same page under Playwright and Cypress too?
-          <a href="https://joegaudet.com/harnessed/">harnessed</a> runs one harness class in jsdom,
-          a real browser and Ember alike.
+          To test more than forms, or the same page under Playwright and Cypress, use
+          <a href="https://joegaudet.com/harnessed/">harnessed</a>. It runs one harness class in
+          jsdom, a real browser and Ember.
         </p>
       </section>
 
@@ -645,27 +645,28 @@ export class SignupForm extends FormHarness {
           >
         </h2>
         <p>
-          Each add-on wraps one well-kept library, registers a control name, and ships a harness for
-          tests and a stylesheet that follows the Formwright theme. Install the ones you use.
-          Labels, errors, <code>aria-invalid</code>, reset, inline editing and callouts work as they
-          do for every other field. Shown here from the guide's live examples, next to the model
-          they edit.
+          Each add-on wraps one well-kept library and registers a control name. It also ships a
+          harness for tests and a stylesheet that follows the Formwright theme. Install the ones
+          that you use. Labels, errors, <code>aria-invalid</code>, reset, inline editing and
+          callouts work as they do for every other field. The screenshots below come from the
+          guide's live examples, next to the model that they edit.
         </p>
         <p>
-          Want the whole form styled? <a href="https://joegaudet.com/ember-joinery/">Joinery</a>,
-          shadcn/ui for Ember, puts Formwright's fields in its own inputs, selects and date pickers
+          <a href="https://joegaudet.com/ember-joinery/">Joinery</a>, shadcn/ui for Ember, can style
+          the whole form. It puts Formwright's fields in its own inputs, selects and date pickers
           through <code>@ember-joinery/formwright</code>.
         </p>
         <p>
-          Spreading a form over steps? <a href="https://joegaudet.com/switchyard/">switchyard</a>'s
-          guide builds a signup wizard on Formwright: each step is a state, guards decide when Next
-          is allowed, and Edit returns to the step you left.
+          To spread a form over steps, see the guide of
+          <a href="https://joegaudet.com/switchyard/">switchyard</a>. It builds a signup wizard on
+          Formwright. Each step is a state. Guards decide when the user can press Next. Edit returns
+          to the step that you left.
         </p>
         <div class="addon-gallery">
           <figure>
             <img
               src="img/addon-date-picker.png"
-              alt="A check-in date picker and a stay date range, the range's calendar open on November 2026 with the 12th to the 16th highlighted, beside the model holding ISO dates."
+              alt="A check-in date picker and a stay date range. The range's calendar is open on November 2026, with the 12th to the 16th highlighted. Next to them, the model holds ISO dates."
               width="750"
               height="513"
               loading="lazy"
@@ -680,7 +681,7 @@ export class SignupForm extends FormHarness {
           <figure>
             <img
               src="img/addon-phone.png"
-              alt="Three phone fields, a US number, a UK mobile and a French office number, each formatted as typed, beside the model holding E.164 numbers."
+              alt="Three phone fields: a US number, a UK mobile and a French office number. Each number shows formatted as typed. Next to them, the model holds E.164 numbers."
               width="750"
               height="426"
               loading="lazy"
@@ -693,7 +694,7 @@ export class SignupForm extends FormHarness {
           <figure>
             <img
               src="img/addon-file-upload.png"
-              alt="A résumé drop zone holding one PDF, and a work samples drop zone holding a PNG and a PDF, each file listed with its size and a remove button."
+              alt="A résumé drop zone with one PDF, and a work samples drop zone with a PNG and a PDF. Each file shows its size and a remove button."
               width="750"
               height="514"
               loading="lazy"
@@ -706,7 +707,7 @@ export class SignupForm extends FormHarness {
           <figure>
             <img
               src="img/addon-rich-text.png"
-              alt="A rich-text editor with a toolbar of bold, italic, strike, headings, lists, quote, undo and redo, holding a heading, a paragraph and a bulleted list, beside the model holding its HTML."
+              alt="A rich-text editor with a toolbar of bold, italic, strike, headings, lists, quote, undo and redo. The editor holds a heading, a paragraph and a bulleted list. Next to it, the model holds its HTML."
               width="750"
               height="483"
               loading="lazy"
@@ -755,8 +756,8 @@ registerTiptapControl() // @control="rich-text"</code></pre>
           >
         </h2>
         <p>
-          The core edits any object. Each adapter is a few dozen lines, so it is easy to read, and
-          easy to write your own.
+          The core edits any object. Each adapter is a few dozen lines, so you can read it and write
+          your own.
         </p>
         <div class="overflow-auto">
           <table class="striped">
@@ -770,25 +771,25 @@ registerTiptapControl() // @control="rich-text"</code></pre>
               <tr>
                 <th scope="row"><code>@ember-formwright/warp-drive</code></th>
                 <td>
-                  WarpDrive and ember-data records: <code>save()</code> on submit,
-                  <code>rollbackAttributes()</code> on reset, server errors on their fields, new
-                  nested records saved with their parent.
+                  WarpDrive and ember-data records: <code>save()</code> on submit and
+                  <code>rollbackAttributes()</code> on reset. Server errors show on their fields.
+                  New nested records save with their parent.
                 </td>
               </tr>
               <tr>
                 <th scope="row"><code>@ember-formwright/changeset</code></th>
                 <td>
                   ember-changeset: edits stay in the changeset until a valid submit applies and
-                  saves them, changeset validations show on their fields, and reset is
-                  <code>changeset.rollback()</code>, so the model never sees a half-made edit.
+                  saves them. Changeset validations show on their fields. Reset is
+                  <code>changeset.rollback()</code>, so the model never gets a half-made edit.
                 </td>
               </tr>
               <tr>
                 <th scope="row"><code>@ember-formwright/millwork</code></th>
                 <td>
                   <a href="https://joegaudet.com/millwork/">Millwork</a> shapes: nested paths such
-                  as <code>items.0.sku</code>, dirty state from <code>isDirty</code>, and
-                  <code>rollback()</code> on reset, one nested shape at a time.
+                  as <code>items.0.sku</code> and dirty state from <code>isDirty</code>. Reset calls
+                  <code>rollback()</code>, one nested shape at a time.
                 </td>
               </tr>
               <tr>
@@ -802,8 +803,8 @@ registerTiptapControl() // @control="rich-text"</code></pre>
               <tr>
                 <th scope="row"><code>@ember-formwright/maskito</code></th>
                 <td>
-                  A <code>masked</code> control powered by Maskito: cards, dates, anything with a
-                  shape. And <code>phone</code>, from <code>@ember-formwright/maskito/phone</code>:
+                  A <code>masked</code> control that uses Maskito: cards, dates, anything with a
+                  shape. Also <code>phone</code>, from <code>@ember-formwright/maskito/phone</code>:
                   masked per country, stored as E.164.
                 </td>
               </tr>
@@ -824,8 +825,8 @@ registerTiptapControl() // @control="rich-text"</code></pre>
               <tr>
                 <th scope="row"><code>@ember-formwright/file-upload</code></th>
                 <td>
-                  <code>file</code> and <code>files</code> on ember-file-upload: a drop zone, the
-                  chosen files listed, and optional uploads with progress.
+                  <code>file</code> and <code>files</code> on ember-file-upload: a drop zone, a list
+                  of the chosen files, and optional uploads with progress.
                 </td>
               </tr>
               <tr>
@@ -839,8 +840,8 @@ registerTiptapControl() // @control="rich-text"</code></pre>
                 <td>
                   <code>horizontal</code>, <code>compact</code> and
                   <code>checkbox-after</code> field layouts, and an <code>Actions</code> bar for the
-                  form's buttons. Or write your own: a layout arranges pre-wired parts, so it can't
-                  break accessibility or the test selectors.
+                  form's buttons. Or write your own. A layout arranges parts that are already
+                  connected, so it cannot break accessibility or the test selectors.
                 </td>
               </tr>
               <tr>
@@ -872,13 +873,13 @@ setDefaultAdapter(warpDriveAdapter)</code></pre>
           The live demo<a class="section-link" href="#demo" aria-label="Link to “Try it”">#</a>
         </h2>
         <p>
-          This is the real addon, built from the repository's test app. Submit it empty, fix the
-          errors one by one, open the inline editor, and watch the model change on the right.
+          This is the real addon, built from the repository's test app. Submit it empty. Fix the
+          errors one by one. Open the inline editor. Watch the model change on the right.
         </p>
         <p>
           Each component and control also has a story in <a href="stories/">the stories page</a>,
-          made with <a href="https://joegaudet.com/jig/">Jig</a>: change its arguments, see its
-          callbacks, and check its accessibility, one at a time.
+          made with <a href="https://joegaudet.com/jig/">Jig</a>. In a story, you can change its
+          arguments, see its callbacks and check its accessibility, one at a time.
         </p>
         <div class="demo-window full">
           <div class="chrome" aria-hidden="true">
@@ -899,9 +900,9 @@ setDefaultAdapter(warpDriveAdapter)</code></pre>
           >
         </h2>
         <p>
-          Same idea, rebuilt for modern Ember: a v2 addon in TypeScript with
-          <code>.gts</code> components, named arguments only, and no runtime dependencies beyond
-          <code>ember-modifier</code>. The
+          Formwright keeps the idea of ember-foxy-forms and rebuilds it for modern Ember. It is a v2
+          addon in TypeScript with <code>.gts</code> components and named arguments only. It has no
+          runtime dependencies beyond <code>ember-modifier</code>. The
           <a href="https://github.com/joegaudet/ember-formwright/blob/main/MIGRATION.md"
             >migration guide</a
           >

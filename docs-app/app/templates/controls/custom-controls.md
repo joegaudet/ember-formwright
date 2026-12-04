@@ -1,10 +1,11 @@
 # Custom controls
 
-A control is any component that renders `@value` and calls `@onChange(newValue)`: in Ember's
-terms, any [invokable](https://guides.emberjs.com/release/typescript/core-concepts/invokables/)
-whose args fit. Formwright
-gives it the rest: an id for the label, disabled/readonly/required, `aria-invalid`, the
-options, and its place in the form's dirty state, validation and reset.
+A control is any component that renders `@value` and calls `@onChange(newValue)`. In Ember's
+terms, it is any
+[invokable](https://guides.emberjs.com/release/typescript/core-concepts/invokables/) whose args
+fit. Formwright gives it the rest: an id for the label, disabled/readonly/required,
+`aria-invalid` and the options. The control also takes part in the form's dirty state,
+validation and reset.
 
 ## The contract
 
@@ -21,10 +22,10 @@ import type { ControlSignature } from '@ember-formwright/ember'
 class Stepper extends Component<ControlSignature<number, { step?: number }>> {}
 ```
 
-`Value` is what the control stores. A field only accepts a control whose `Value` its path can
-hold: `Stepper` fits a `number` path, but not a `string` one. The field takes the control's own
-args where it passes them on (`@options`, `@min`, `@max`, `@step`, `@maxLength`, `@currency`,
-…). Any other arg goes through the yielded `Control`:
+`Value` is what the control stores. A field accepts only a control whose `Value` its path can
+hold. For example, `Stepper` fits a `number` path, but not a `string` one. The field takes the
+control's own args where it passes them on (`@options`, `@min`, `@max`, `@step`, `@maxLength`,
+`@currency`, …). Any other arg goes through the yielded `Control`:
 
 ```gts
 <f.Field @for="phone" @control="masked" as |field|>
@@ -32,8 +33,8 @@ args where it passes them on (`@options`, `@min`, `@max`, `@step`, `@maxLength`,
 </f.Field>
 ```
 
-The signature is all a field checks, so a control can be a class, a template-only component,
-or a component with some args already bound:
+A field checks only the signature. So a control can be a class, a template-only component, or a
+component with some args already bound:
 
 ```gts
 import type { TOC } from '@ember/component/template-only'
@@ -45,9 +46,9 @@ const Shout = <template>…</template> as TOC<ControlSignature<string>>
 <f.Field @for="seats" @control={{component Stepper step=5}} />
 ```
 
-The yielded `Control` is an invokable too, already wired to the field. Hand it to a component
-of your own with the `BoundControl` type; `BoundControl<ControlSignature<number>>` narrows it
-to one control's args:
+The yielded `Control` is an invokable too, and it is already connected to the field. Pass it to
+your own component with the `BoundControl` type. `BoundControl<ControlSignature<number>>` narrows
+it to one control's args:
 
 ```gts
 import type { BoundControl } from '@ember-formwright/ember'
@@ -61,9 +62,9 @@ const Framed = <template><div class="frame"><@control /></div></template> as TOC
 
 ## Use it: pass it, or register it
 
-Pass the component to `@control`, or register it once under a name and use the name
-everywhere. Register it with `{ group: true }` when it renders several inputs (like radios):
-its field then renders a `<fieldset>` whose `<legend>` is the label.
+Pass the component to `@control`. Or register it once under a name, then use the name
+everywhere. If it renders several inputs (like radios), register it with `{ group: true }`. Its
+field then renders a `<fieldset>` whose `<legend>` is the label.
 
 <Example @name="custom-rating" @title="A star rating" />
 
@@ -80,14 +81,14 @@ declare module '@ember-formwright/ember' {
 }
 ```
 
-The **Test** tab shows the other half: a `RatingHarness` that subclasses `FieldHarness`, so
+The **Test** tab shows the test side: a `RatingHarness` that subclasses `FieldHarness`, so
 tests can call `feedback.quality.rate(5)`.
 
-`registerControl` checks a declared name's component against its signature. A name declared
-here replaces the built-in of that name.
+`registerControl` checks a declared name's component against its signature. A name that you
+declare here replaces the built-in control of that name.
 
-A control that stores whatever its path holds, as a select stores its options, is declared in
-`FormwrightChoiceControls<T>` instead, where `T` is the value at the field's path:
+Some controls store whatever their path holds, as a select stores its options. Declare such a
+control in `FormwrightChoiceControls<T>` instead. `T` is the value at the field's path:
 
 ```ts
 import type { ControlSignature, ItemOf, OptionArgs } from '@ember-formwright/ember'
@@ -102,26 +103,26 @@ declare module '@ember-formwright/ember' {
 }
 ```
 
-The add-on packages declare their default names (`phone`, `file`, `date-picker`, …). Register
-one under another name and declare that name yourself.
+The add-on packages declare their default names (`phone`, `file`, `date-picker`, …). If you
+register one under another name, declare that name yourself.
 
 ## One field, a whole object
 
-A control can edit an object. This one binds `{ min, max }` at a single path, which is how
-ember-foxy-forms' composite fields (an array `@for` with `@withMapping`) translate.
+A control can edit an object. This one binds `{ min, max }` at a single path. ember-foxy-forms'
+composite fields (an array `@for` with `@withMapping`) translate to this.
 
 <Example @name="custom-price-range" @title="A price range" />
 
 ## More ideas
 
-The original ember-foxy-forms docs walked through an image picker, a map, a rich-text editor
-and a JSON editor. Each is the same recipe:
+The original ember-foxy-forms docs showed an image picker, a map, a rich-text editor and a JSON
+editor. Each one uses the same recipe:
 
-1. Wrap the widget in a component with `ControlSignature<YourValue, YourArgs>`, and declare
-   the name you register it under.
+1. Wrap the widget in a component with `ControlSignature<YourValue, YourArgs>`. Declare the
+   name that you register it under.
 2. Put `@id` on its focusable element, or on the first one for a group.
-3. Call `@onChange` whenever the widget's value changes. If the widget fires many events per
-   edit, debounce here, or let `@requireConfirm` hold the value until the user applies it.
+3. Call `@onChange` whenever the widget's value changes. If the widget fires many events for
+   each edit, debounce here. Or let `@requireConfirm` hold the value until the user applies it.
 4. Give it a harness: a `FieldHarness` subclass with getters and actions that match how a
    user operates it.
 
@@ -129,8 +130,8 @@ and a JSON editor. Each is the same recipe:
 
 **Coming from ember-foxy-forms**
 
-Controls were found by name in `app/components/form-controls/` (`<name>`, `<name>-control` or
-`ff-<name>`). Formwright doesn't resolve components by name: call `registerControl`, or pass
-the component.
+ember-foxy-forms found controls by name in `app/components/form-controls/` (`<name>`,
+`<name>-control` or `ff-<name>`). Formwright does not resolve components by name. Call
+`registerControl`, or pass the component.
 
 </div>

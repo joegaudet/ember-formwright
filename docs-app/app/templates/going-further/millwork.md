@@ -1,9 +1,9 @@
 # Millwork
 
-With [Millwork](https://joegaudet.com/millwork/), a form edits a shape: a nested structure that
-records each change by path and rolls back by path. `@ember-formwright/millwork` gives the
-adapter. The form reads and writes nested paths, shows the dirty state of the shape, and resets
-it with `rollback()`.
+With [Millwork](https://joegaudet.com/millwork/), a form edits a shape. A shape is a nested
+structure that records each change by path and rolls back by path. `@ember-formwright/millwork`
+gives the adapter. The form reads and writes nested paths, shows the dirty state of the shape,
+and resets it with `rollback()`.
 
 <Example @name="data-millwork" @title="Editing a nested shape" @noModel={{true}} />
 
@@ -55,7 +55,7 @@ stay. The outer **Reset** calls `order.rollback()` and puts back all of the orde
 
 <div class="callout">
 
-A shape compares with the value it was made from. A submit does not change that value, so a
+A shape compares with the value that it came from. A submit does not change that value, so a
 reset after a save goes back to the first value. To start again from the saved value, make a
 new shape, for example with `Order.fromRaw(saved)`.
 
