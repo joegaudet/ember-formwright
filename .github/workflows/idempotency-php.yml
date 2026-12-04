@@ -1,0 +1,71 @@
+name: idempotency (php)
+
+# The PHP middleware on each lane of protocol/support.json (NFR-5 of the plan): its unit
+# tests, then its conformance apps (packages/idempotency-conformance/servers.d).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: idempotency-php-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lanes:
+    name: lanes
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.support.outputs.matrix }}
+      servers: ${{ steps.support.outputs.servers }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: support
+        run: |
+          echo "matrix=$(node scripts/support-matrix.mjs lanes php)" >> "$GITHUB_OUTPUT"
+          echo "servers=$(node scripts/support-matrix.mjs servers php)" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: php (${{ matrix.lane }}, PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }})
+    needs: lanes
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.lanes.outputs.matrix) }}
+    services:
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fw_idem_php
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      FW_IDEM_REDIS_URL: redis://127.0.0.1:6379
+      FW_IDEM_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/fw_idem_php
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: redis, pdo_pgsql
+          tools: composer:v2
+      # The PHP agent adds the install, test and lane steps of php/CI.md here.
+      # The conformance runner is TypeScript, on Node 24.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @ember-formwright/idempotency --filter @ember-formwright/idempotency-conformance build
+      - run: pnpm conformance ${{ needs.lanes.outputs.servers }}

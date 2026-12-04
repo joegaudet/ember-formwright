@@ -22,11 +22,33 @@ pnpm lint
 pnpm typecheck
 node --test scripts/*.test.mjs
 pnpm test:packages                      # the plain TypeScript packages (node:test)
-pnpm conformance                        # each idempotency middleware, over HTTP
+pnpm conformance $(node scripts/support-matrix.mjs servers typescript)  # the Node middlewares, over HTTP
 pnpm test                               # test-app, Ember 7.3
 pnpm --filter docs-app test             # every guide example and page
 pnpm --filter ember-classic test        # the classic ember-cli example
 ```
+
+### The idempotency middlewares of other languages
+
+Each language has its own toolchain and its own CI workflow,
+`.github/workflows/idempotency-<language>.yml`. A workflow runs the unit tests and the
+conformance apps of its language on each lane of `protocol/support.json`: the newest and the
+previous major of each framework and language. When you change a package of a language, run its
+gate. The `CI.md` of the package gives the setup, the services and each command.
+
+| Language | Package                         | Gate                                                                                 |
+| -------- | ------------------------------- | ------------------------------------------------------------------------------------ |
+| Ruby     | `ruby/formwright-idempotency`   | `bundle exec rspec`                                                                  |
+| Python   | `python/formwright-idempotency` | `uv run ruff check`, `uv run ruff format --check`, `uv run mypy`, `uv run pytest`    |
+| Java     | `java`                          | `./gradlew build`                                                                    |
+| C#       | `dotnet`                        | `dotnet build dotnet/Formwright.Idempotency.sln`, then `dotnet test` on the solution |
+| Go       | `go/idempotency`                | `gofmt -l .`, `go vet ./...`, `go mod tidy -diff`, `go test -race ./...`             |
+
+Then run the conformance apps of the language from the root:
+`pnpm conformance $(node scripts/support-matrix.mjs servers <language>)`. An app that needs
+Redis, PostgreSQL or MySQL runs only when `FW_IDEM_REDIS_URL`, `FW_IDEM_POSTGRES_URL` or
+`FW_IDEM_MYSQL_URL` is set. To add a framework version, change `protocol/support.json`: the
+workflow reads its lanes.
 
 CI also runs the suite against the previous LTS (6.12) by overriding `ember-source` for the
 whole workspace. To do that locally, add `ember-source: ~6.12.0` under `overrides:` in

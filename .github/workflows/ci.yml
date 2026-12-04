@@ -32,8 +32,7 @@ jobs:
       # The plain TypeScript packages (the idempotency engine and middlewares): node:test, with the
       # shared vectors in protocol/vectors.
       - run: pnpm test:packages
-      # Each idempotency middleware against the conformance suite, over HTTP (servers.d).
-      - run: pnpm conformance
+      # The conformance apps run in the job of their language (idempotency-<language>.yml).
 
   test:
     name: test (ember ${{ matrix.ember }})

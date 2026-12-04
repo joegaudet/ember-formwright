@@ -1,0 +1,79 @@
+name: idempotency (typescript)
+
+# The TypeScript middleware on each lane of protocol/support.json (NFR-5 of the plan): its unit
+# tests, then its conformance apps (packages/idempotency-conformance/servers.d).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: idempotency-typescript-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lanes:
+    name: lanes
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.support.outputs.matrix }}
+      servers: ${{ steps.support.outputs.servers }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: support
+        run: |
+          echo "matrix=$(node scripts/support-matrix.mjs lanes typescript)" >> "$GITHUB_OUTPUT"
+          echo "servers=$(node scripts/support-matrix.mjs servers typescript)" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: typescript (${{ matrix.lane }}, Node ${{ matrix.node }})
+    needs: lanes
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.lanes.outputs.matrix) }}
+    services:
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fw_idem
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: fw_idem
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -proot" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      FW_IDEM_REDIS_URL: redis://127.0.0.1:6379
+      FW_IDEM_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/fw_idem
+      FW_IDEM_MYSQL_URL: mysql://root:root@127.0.0.1:3306/fw_idem
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The previous lane installs the older major of each framework in the package that uses it.
+      - name: Install the frameworks of the lane
+        if: matrix.lane != 'newest'
+        run: |
+          pnpm --filter @ember-formwright/idempotency add --save-dev "hono@^${{ matrix.hono }}"
+      - run: pnpm --filter "./packages/idempotency*" build
+      - run: pnpm --filter "./packages/idempotency*" test
+      - run: pnpm conformance ${{ needs.lanes.outputs.servers }}
