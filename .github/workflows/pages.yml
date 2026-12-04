@@ -2,8 +2,8 @@ name: pages
 
 # Publishes docs/site to GitHub Pages: the marketing page, plus the demo (built from test-app
 # into docs/site/demo), the guide (built from docs-app into docs/site/guide) and the API
-# reference (built by TypeDoc into api/), and the skillsaw knowledge base of the plan (docs/prd
-# and docs/index.html, into docs/). The demo and guide are built from main. The reference
+# reference (built by TypeDoc into api/), and the skillsaw knowledge base of the plan (one bundle
+# in docs/, from `skillsaw publish tree`). The demo and guide are built from main. The reference
 # is built from the latest release's sources, so it never shows unreleased API: release.yml
 # dispatches this after publishing, and a push to main keeps it at that release.
 on:
@@ -13,6 +13,8 @@ on:
       - 'docs/site/**'
       - 'docs/prd/**'
       - 'docs/index.html'
+      - 'docs/tree.json'
+      - '.skillsaw/config.json'
       - 'test-app/app/**'
       - 'test-app/index.html'
       - 'test-app/public/**'
@@ -78,9 +80,10 @@ jobs:
       - run: |
           cp -R docs/site _site
           cp -R docs/api _site/api
-          # The skillsaw knowledge base (the plan) at joegaudet.com/ember-formwright/docs/.
-          mkdir -p _site/docs
-          cp -R docs/prd docs/index.html _site/docs/
+          # The skillsaw knowledge base (the plan) as one bundle at
+          # joegaudet.com/ember-formwright/docs/: the viewer, each page at its old address and the
+          # Markdown map for agents.
+          npx -y @skillsaw/cli@0.5 publish tree --assets files --out _site/docs
       - uses: actions/upload-pages-artifact@v5
       - id: deployment
         uses: actions/deploy-pages@v5
