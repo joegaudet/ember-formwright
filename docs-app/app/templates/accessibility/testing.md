@@ -1,8 +1,7 @@
 # Accessibility testing
 
-Run [axe](https://github.com/dequelabs/axe-core) at the end of every form test, after the form
-has reached the state you want to check. Every example in this guide does, so its **Test** tab
-shows the pattern.
+Run [axe](https://github.com/dequelabs/axe-core) at the end of every form test, when the form is
+in the state to check. Every example in this guide does, so its **Test** tab shows the pattern.
 
 ```bash
 npm install --save-dev ember-a11y-testing
@@ -21,14 +20,15 @@ test('a failed signup', async function () {
 })
 ```
 
-Audit the states a user sees, not only the first render: with errors showing, with a callout
-open, while a file uploads.
+Audit each state that a user sees, not only the first render. For example, audit the form with
+errors showing, with a callout open and while a file uploads.
 
 ## Harnesses and ARIA
 
 The [harnesses](../going-further/testing.md) find fields through `data-test-fw-*` selectors, not
-through ARIA, so a passing harness test does not prove a field is accessible. Assert the ARIA you
-rely on with the field readers. `field.control` is the element a field's label points at:
+through ARIA. So a harness test that passes does not prove that a field is accessible. Use the
+field readers to assert the ARIA that you rely on. `field.control` is the element that a field's
+label points at:
 
 ```ts
 await signup.submit()

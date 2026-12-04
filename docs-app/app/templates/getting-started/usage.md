@@ -22,24 +22,26 @@ A form owns a model, saves it on submit, and can reset it to the values it last 
 
 ## Submitting
 
-Submitting validates the form (see [Validation](../building-forms/validation.md)), then saves:
+A submit validates the form (see [Validation](../building-forms/validation.md)). Then the form
+saves:
 
 - With `@onSubmit`, Formwright calls it with the model and awaits what it returns.
 - Without it, the adapter saves: `model.save()` if the model has one.
 
-Pressing Enter in a text field submits (when the form has a `<f.Submit>`), and so does clicking `<f.Submit>`. While the save is pending,
-`f.state.isSubmitting` is true, the submit button is `aria-busy`, and a second submit joins
-the one in flight instead of saving twice.
+Enter in a text field submits the form (when the form has a `<f.Submit>`). A click on
+`<f.Submit>` also submits it. While the save is pending, `f.state.isSubmitting` is true and the
+submit button is `aria-busy`. A second submit joins the save in progress, so the form does not
+save twice.
 
 ## Resetting
 
 `<f.Reset>` (or `f.state.reset()`) puts every field back to the value it had when the form
-rendered or last saved. With an adapter that can roll back, the adapter does it instead:
+rendered or last saved. If the adapter can roll back, the adapter does the reset instead.
 WarpDrive calls `rollbackAttributes()`, and a changeset drops its pending changes. See
 [Rolling back](../going-further/data-layers.md#rolling-back) for how they differ.
 
-A form also resets unsaved changes when it is torn down, so leaving a page never leaves a
-half-edited model behind. Pass `@resetOnDestroy={{false}}` to keep them.
+A form also resets unsaved changes on teardown. So when the user leaves a page, no half-edited
+model stays behind. Pass `@resetOnDestroy={{false}}` to keep the changes.
 
 ## What a form yields
 
@@ -48,6 +50,6 @@ half-edited model behind. Pass `@resetOnDestroy={{false}}` to keep them.
 | `f.Field`             | A field bound to this form.                                                                                                                                                        |
 | `f.Form`              | A nested form. See [Nested forms](../building-forms/nested-forms.md).                                                                                                              |
 | `f.Submit`, `f.Reset` | Buttons. Pass your own text as the block.                                                                                                                                          |
-| `f.Button`            | A plain button that shows a busy state while the promise returned by `@onClick` is pending.                                                                                        |
-| `f.Errors`            | Form-level errors, plus any error no field shows.                                                                                                                                  |
+| `f.Button`            | A plain button that shows a busy state while the promise from `@onClick` is pending.                                                                                               |
+| `f.Errors`            | Form-level errors, plus any error that no field shows.                                                                                                                             |
 | `f.state`             | `status` (ask it `status.isDirty`), `isDirty`, `isSubmitting`, `isValid`, `errors`, `model`, `submit()`, `reset()`, `validate()`. See [States](../building-forms/forms.md#states). |

@@ -1,36 +1,35 @@
 # Nested forms
 
 A form can contain forms for related models: a product and its warehouse, an order and its
-address. Use `f.Form`. It renders a `<fieldset>` (forms can't nest in HTML), with `@legend` as
+address. Use `f.Form`. It renders a `<fieldset>` (forms cannot nest in HTML), with `@legend` as
 its legend.
 
 <Example @name="nested-forms" @title="A product and its warehouse" />
 
-A nested form infers its own model from `@model`, so its fields, values and errors are
-[typed](./fields.md) against that model: above, `w.Field @for="city"` is checked against
-`Warehouse`, `w.Field @for="sku"` would be a type error, and the warehouse's validator
-returns an `ErrorMap<Warehouse>`.
+A nested form infers its own model from `@model`. So the [types](./fields.md) of its fields,
+values and errors come from that model. In the example above, Glint checks
+`w.Field @for="city"` against `Warehouse`. A `w.Field @for="sku"` gives a type error. The
+warehouse's validator returns an `ErrorMap<Warehouse>`.
 
 ## How they behave
 
-- **One submit.** Submitting the root validates every nested form. If any is invalid, nothing
-  saves.
-- **Parents save first.** The root saves its model, then each nested form that needs saving,
-  level by level. A child can rely on its parent already having an id.
-- **Only what changed.** A nested form saves when one of its fields changed or, with
-  `@ember-formwright/warp-drive`, when its record is new or deleted.
+- **One submit.** When you submit the root form, Formwright validates every nested form. If one
+  is invalid, nothing saves.
+- **Parents save first.** The root saves its model. Then each nested form that needs a save
+  saves, level by level. When a child saves, its parent already has an id.
+- **Only what changed.** A nested form saves when one of its fields changed. With
+  `@ember-formwright/warp-drive`, it also saves when its record is new or deleted.
 - **Shared settings.** `@disabled`, `@readonly`, `@inline`, `@requireConfirm` and `@adapter`
-  pass down, and a nested form can override them.
-- **Own hooks.** A nested form's `@didSubmit` and `@failedSubmit` hear about its own save.
-- **Own tests.** In a harness, declare it with `@form(ChildHarness)`. See
+  pass down. A nested form can override them.
+- **Own hooks.** A nested form's `@didSubmit` and `@failedSubmit` run for its own save.
+- **Own tests.** In a harness, declare the nested form with `@form(ChildHarness)`. See
   [Testing](../going-further/testing.md).
 
 <div class="callout">
 
 **Coming from ember-foxy-forms**
 
-Instead of `<FormFor @parentForm={{f.self}}>`, use `<f.Form>`. `@childDidSubmit` and
-`@childFailedSubmit` on the parent are replaced by `@didSubmit` and `@failedSubmit` on the
-child.
+Instead of `<FormFor @parentForm={{f.self}}>`, use `<f.Form>`. `@didSubmit` and `@failedSubmit`
+on the child replace `@childDidSubmit` and `@childFailedSubmit` on the parent.
 
 </div>

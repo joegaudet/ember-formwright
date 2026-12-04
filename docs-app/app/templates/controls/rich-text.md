@@ -1,8 +1,8 @@
 # Rich text
 
-`@ember-formwright/tiptap` adds a rich-text editor, built on [Tiptap](https://tiptap.dev) 3
-and its StarterKit: headings, bold, italic, strikethrough, lists, quotes, undo and redo, with
-a toolbar and Tiptap's markdown shortcuts.
+`@ember-formwright/tiptap` adds a rich-text editor. It uses [Tiptap](https://tiptap.dev) 3 and
+its StarterKit: headings, bold, italic, strikethrough, lists, quotes, undo and redo. It has a
+toolbar and Tiptap's markdown shortcuts.
 
 ```bash
 npm install @ember-formwright/tiptap @tiptap/core @tiptap/pm @tiptap/starter-kit
@@ -21,15 +21,16 @@ you register under other names, [declare them](./custom-controls.md#use-it-pass-
 
 ## Writing and formatting
 
-The field stores HTML. Select some text and press a toolbar button, or type a shortcut:
-`Ctrl`/`⌘`+`B` for bold, `## ` at the start of a line for a heading, `- ` for a list. Each
-button shows whether its formatting is active at the cursor (`aria-pressed`).
+The field stores HTML. Select some text. Then press a toolbar button. You can also type a
+shortcut, for example `Ctrl`/`⌘`+`B` for bold. Type `## ` at the start of a line for a heading,
+or `- ` for a list. Each button shows whether its formatting is active at the cursor
+(`aria-pressed`).
 
 <Example @name="controls-rich-text" @title="A rich-text body, stored as HTML" />
 
-An empty editor stores `''`, so a required check works as it does for a textarea. A value set
-from outside (a reset, a rollback, a record reloading) replaces the document without counting
-as a change.
+An empty editor stores `''`, so a required check works as it does for a textarea. A value from
+outside (a reset, a rollback, a record reload) replaces the document. It does not count as a
+change.
 
 ## Choosing the toolbar, storing JSON
 
@@ -40,17 +41,17 @@ Arguments for the editor go on `field.Control`:
 | `@output`                      | `"html"` (default) stores an HTML string; `"json"` stores Tiptap's JSON document, and `null` when empty.                                                  |
 | `@toolbar`                     | The buttons to show: `bold`, `italic`, `strike`, `heading-2`, `heading-3`, `bullet-list`, `ordered-list`, `blockquote`, `undo`, `redo`. `false` hides it. |
 | `@extensions`                  | More Tiptap extensions, added after StarterKit.                                                                                                           |
-| `@starterKit`                  | StarterKit's options, e.g. `{ heading: { levels: [2, 3] } }`.                                                                                             |
+| `@starterKit`                  | StarterKit's options, for example `{ heading: { levels: [2, 3] } }`.                                                                                      |
 | `@toolLabels`, `@toolbarLabel` | Button names, by tool (`{ bold: 'Strong' }`), and the toolbar's. Default: the translator's. See [Translation](../internationalization/translation.md).    |
 
-`@extensions` and `@starterKit` are read once, when the editor is created.
+The control reads `@extensions` and `@starterKit` once, when it creates the editor.
 
 <Example @name="controls-rich-text-json" @title="A comment box: three buttons, stored as JSON" />
 
 ## Inline forms
 
-An inline form shows a field's value as text, and HTML isn't text. Give the field
-`toPlainText` as its `@format`; it reads HTML and JSON alike:
+An inline form shows a field's value as text, and HTML is not text. Give the field
+`toPlainText` as its `@format`. It reads both HTML and JSON:
 
 ```gts
 import { toPlainText } from '@ember-formwright/tiptap'
@@ -60,27 +61,27 @@ import { toPlainText } from '@ember-formwright/tiptap'
 </Form>
 ```
 
-In confirm and inline modes, Enter starts a new paragraph rather than committing the edit;
-commit with ✓, and Escape cancels as usual.
+In confirm and inline modes, Enter starts a new paragraph and does not commit the edit. Commit
+with ✓. Escape cancels as usual.
 
 ## Testing
 
-`RichTextHarness`, from `@ember-formwright/tiptap/test-support`, adds `html`, `text`,
+`RichTextHarness`, from `@ember-formwright/tiptap/test-support`, extends
+[`FieldHarness`](../going-further/testing.md#field-harnesses). It adds `html`, `text`,
 `setContent(html)`, `typeText(text)`, `selectAll()`, `press(button)`, `isActive(button)`,
-`tools`, `isEditable` and `editor` (the Tiptap editor) to
-[`FieldHarness`](../going-further/testing.md#field-harnesses). Text goes in through Tiptap's
-commands, since ProseMirror doesn't react to synthetic key events; formatting goes through the
-toolbar, as a user's would. Each example's **Test** tab uses it.
+`tools`, `isEditable` and `editor` (the Tiptap editor). The harness enters text through Tiptap's
+commands, because ProseMirror does not react to synthetic key events. It applies formatting
+through the toolbar, as a user does. Each example's **Test** tab uses it.
 
 <div class="callout">
 
 **Known limits**
 
-- The editor is a `div` with `role="textbox"`, which `<label for>` doesn't name. The control
-  passes the field's `@label` as `aria-label`, and a click on the label focuses the editor.
-- It doesn't submit with a native `<form>`: there is no `<input name>`. The control sets
-  `data-fw-name` with the field's path.
-- The stored HTML is whatever Tiptap's schema allows, but it is still user input: sanitize it
+- The editor is a `div` with `role="textbox"`, which `<label for>` does not name. The control
+  passes the field's `@label` as `aria-label`. A click on the label focuses the editor.
+- The editor does not submit with a native `<form>`, because there is no `<input name>`. The
+  control sets `data-fw-name` to the field's path.
+- The stored HTML is whatever Tiptap's schema allows, but it is still user input. Sanitize it
   on the server before you render it anywhere else.
 
 </div>

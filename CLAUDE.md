@@ -14,3 +14,14 @@ in the same PR. The live demo is `test-app/app`.
 The guide (`docs-app/`) documents every public argument, control and hook, each with a live,
 tested example. A change to the public API updates its guide page and example in the same PR.
 See "The guide" in CONTRIBUTING.md.
+
+## Prose
+
+Write the site and the guide at about 80% strictness to ASD-STE100 Simplified Technical English:
+
+- Use the active voice. Use the imperative for instructions.
+- Use simple, common words: "use", not "utilize"; "show", not "display".
+- Keep each sentence under 20 words. Put one action in each sentence.
+- Remove fluff, filler adjectives, jokes and ambiguity. Write "do not", not "don't".
+
+Code, commands, identifiers, quoted text and the UI copy of examples stay as they are.

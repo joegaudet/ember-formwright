@@ -1,6 +1,6 @@
 # API reference
 
-Generated from the packages' TypeScript declarations.
+This reference comes from the packages' TypeScript declarations.
 
 ## Form
 
@@ -62,4 +62,4 @@ See [Translation](../internationalization/translation.md).
 
 ## Test support
 
-The harness classes are documented on the [Testing](../going-further/testing.md) page.
+The [Testing](../going-further/testing.md) page documents the harness classes.

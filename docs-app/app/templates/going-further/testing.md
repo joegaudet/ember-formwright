@@ -1,7 +1,7 @@
 # Testing
 
-`@ember-formwright/test-support` drives forms the way a user does, through selectors every
-Formwright form renders. Describe each form once as a harness class, then use it in any test.
+`@ember-formwright/test-support` drives forms the way a user does, through selectors that every
+Formwright form renders. Describe each form once as a harness class. Then use it in any test.
 Every example in this guide has a **Test** tab with the test that covers it. For axe audits and
 ARIA assertions, see [Accessibility testing](../accessibility/testing.md).
 
@@ -16,9 +16,9 @@ The harnesses are [Harnessed](https://joegaudet.com/harnessed/) component harnes
 import '@harnessed-ts/should/register'
 ```
 
-At this time, `@harnessed-ts/should` does not report to QUnit: an assertion throws when it
-fails, and QUnit does not count it. So that a test with only `should` assertions does not fail as
-a test with no assertions, add this temporary hook in `start()`:
+At this time, `@harnessed-ts/should` does not report to QUnit. An assertion throws when it
+fails, and QUnit does not count it. So a test with only `should` assertions can fail as a test
+with no assertions. To prevent this, add this temporary hook in `start()`:
 
 ```ts
 QUnit.hooks.afterEach(function (assert) {
@@ -81,11 +81,11 @@ Await every `should` assertion. Three forms cover a form test:
 
 The terms are those of [`@harnessed-ts/should`](https://joegaudet.com/harnessed/guide/):
 `equal`, `eql`, `include`, `match`, `null()`, `true()`, `false()`, with `not`.
-Do not assert on an action such as `submit`: an assertion can call its method again.
+An assertion can call its method again. So do not assert on an action such as `submit`.
 
-Each child harness is created once, the first time you read it, and kept: `signup.email` is the
-same object for the life of `signup`. Only the DOM lookup behind it runs on every read, so a
-harness survives re-renders.
+A harness creates each child harness once, the first time you read it, and keeps it.
+`signup.email` is the same object for the life of `signup`. Only the DOM lookup behind it runs
+on every read, so a harness still works after a re-render.
 
 With Ember's legacy decorators, write `declare` (TypeScript) or a bare field (JavaScript). With
 standard decorators, write `accessor`.
@@ -103,9 +103,9 @@ standard decorators, write `accessor`.
 | `CheckboxHarness`      | `checkbox`                               | `check()`, `uncheck()`, `toggle()`, `value`                                                                                                                                                                                                                            |
 | `CheckboxGroupHarness` | `checkbox-group`                         | `select(keys)`, `toggle(key)`, `value`                                                                                                                                                                                                                                 |
 
-A harness pointed at the wrong control fails with a message that says so.
+If you point a harness at the wrong control, it fails with a message that says so.
 
-The add-on controls ship their own harnesses, each extending `FieldHarness`:
+The add-on controls ship their own harnesses. Each one extends `FieldHarness`:
 
 | Harness              | From                                            | For                                                                            |
 | -------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -119,7 +119,7 @@ A `FormHarness` has `submit()`, `reset()`, `errors` (form-level), `status`, `isD
 `isSubmitting`, `read(name)`, and `field(path, Class)` / `form(name, Class)` for one-off lookups.
 
 A form or field harness extends `ComponentHarness` from `@harnessed-ts/core`. It finds its
-element through the selectors below, so it addresses one form or one field: `nth(0)` is the
+element through the selectors below, so it addresses one form or one field. `nth(0)` is the
 harness itself, and other indexes throw. Harnessed element decorators such as `@ByRole` do not
 work inside a form harness.
 
@@ -132,7 +132,7 @@ harness.
 
 ## Selectors
 
-The harnesses use these; you can too.
+The harnesses use these selectors. You can use them too.
 
 | Selector                                                                  | On                                                                  |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -144,14 +144,14 @@ The harnesses use these; you can too.
 | `data-test-fw-option="<key>"`                                             | An option of a select, radio or checkbox group                      |
 | `data-test-fw-submit`, `-reset`, `-button`                                | Buttons                                                             |
 
-For harnesses beyond forms, or one harness class that runs under Playwright, Cypress and jsdom as
-well as Ember, see [harnessed](https://joegaudet.com/harnessed/).
+For harnesses beyond forms, see [harnessed](https://joegaudet.com/harnessed/). It runs one
+harness class under Playwright, Cypress and jsdom as well as Ember.
 
 <div class="callout">
 
 **Coming from ember-foxy-forms**
 
-`data-test-form-for`, `data-test-field-for` and the `--field-for__…` testing classes are
-replaced by the selectors above.
+The selectors above replace `data-test-form-for`, `data-test-field-for` and the
+`--field-for__…` testing classes.
 
 </div>

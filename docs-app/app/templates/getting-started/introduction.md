@@ -1,14 +1,14 @@
 # Introduction
 
 Formwright is a form library for Ember. You describe a form as one `<Form>` and one
-`<f.Field>` per value. It wires up everything else: labels tied to their inputs, hints and
-error messages that screen readers announce, `aria-invalid` at the right moment, dirty state,
-reset, and saving nested records in the right order.
+`<f.Field>` per value. Formwright does everything else. It ties labels to their inputs and sets
+`aria-invalid` at the right moment. Screen readers announce its hints and error messages. It
+also handles dirty state and reset, and saves nested records in the right order.
 
 <Example @name="getting-started" @title="A first form" />
 
-Every example in this guide is live. Type into it and watch **The model, live** change. The
-**Template** tab shows the example's exact source, and **Test** shows the test that covers it.
+Every example in this guide is live. Type into it. Then watch **The model, live** change. The
+**Template** tab shows the example's exact source. **Test** shows the test that covers it.
 
 ## Install
 
@@ -18,7 +18,7 @@ npm install --save-dev @ember-formwright/test-support
 ```
 
 Formwright works with Ember 6.12 LTS and 7, in Vite (Embroider) apps and classic ember-cli
-apps. It is a v2 addon: import what you use into `.gjs`/`.gts` files.
+apps. It is a v2 addon. Import what you use into `.gjs`/`.gts` files.
 
 ```ts
 import { Form } from '@ember-formwright/ember'
@@ -29,13 +29,14 @@ import '@ember-formwright/ember/theme.css'
 
 ## How it works
 
-Using Formwright takes three steps, the same three as ember-foxy-forms:
+To use Formwright, follow three steps. They are the same three steps as in ember-foxy-forms:
 
-1. **Give the form a model.** It can be a plain object, a class with `@tracked` fields, or a
-   WarpDrive / ember-data record, or an ember-changeset changeset.
+1. **Give the form a model.** It can be a plain object or a class with `@tracked` fields. It can
+   also be a WarpDrive / ember-data record, or an ember-changeset changeset.
 2. **Tell each field which value it edits**, with `@for="email"` or a nested path such as
    `@for="address.city"`.
-3. **Pick a control** with `@control`: `email`, `select`, `checkbox`, … or your own component.
+3. **Pick a control** with `@control`, for example `email`, `select` or `checkbox`, or your own
+   component.
 
 The form reads values from the model, writes changes back, validates, and saves.
 
@@ -43,8 +44,8 @@ The form reads values from the model, writes changes back, validates, and saves.
 
 **Coming from ember-foxy-forms?**
 
-Formwright is its successor. The ideas carry over, but it uses named arguments only
-(`@for="name"`, not positional params), `.gts` imports instead of globally resolved
+Formwright is its successor. The ideas stay the same. But Formwright uses named arguments only
+(`@for="name"`, not positional params). It uses `.gts` imports instead of globally resolved
 components, and any Standard Schema validator. The
 [migration guide](https://github.com/joegaudet/ember-formwright/blob/main/MIGRATION.md) maps every
 old component and argument to its replacement.

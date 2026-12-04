@@ -1,7 +1,7 @@
 # Fields
 
-A field binds one model path to one control and renders everything around it: the label,
-an optional hint, the control, and its errors. Each part is wired for assistive technology.
+A field binds one model path to one control. The field renders each part: the label, an optional
+hint, the control and its errors. Formwright connects each part for assistive technology.
 
 <Example @name="field-anatomy" @title="Label, hint, placeholder, required, format" />
 
@@ -11,8 +11,8 @@ an optional hint, the control, and its errors. Each part is wired for assistive 
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `@for`                                                | The model path: `"email"`, `"address.city"`, `"items[0].name"`.                                                                    |
 | `@label`                                              | The field's `<label>`, or `<legend>` for group controls (radio, checkbox group).                                                   |
-| `@hint`                                               | Help text under the label. The control is `aria-describedby` it.                                                                   |
-| `@placeholder`                                        | Passed to the control; in inline mode, shown when there's no value.                                                                |
+| `@hint`                                               | Help text under the label. The control's `aria-describedby` points at it.                                                          |
+| `@placeholder`                                        | The control gets it. In inline mode, the field shows it when there is no value.                                                    |
 | `@required`                                           | Marks the control `required` and shows `*`. Validation is still the validator's job.                                               |
 | `@control`                                            | A control name (`"email"`) or a component that fits the path. Default `"input"`. See [Controls](../controls/built-in-controls.md). |
 | `@options`, `@optionKey`, `@optionLabel`, `@storeKey` | Options for select, radio and checkbox group.                                                                                      |
@@ -25,10 +25,10 @@ an optional hint, the control, and its errors. Each part is wired for assistive 
 
 ## Typed paths and values
 
-In a `.gts` template checked by Glint, a field is typed by the form's `@model`. `@for` must
-be one of the model's paths, so a typo, a nested key that doesn't exist or a method name
-fails `ember-tsc`. The path then types what the field hands back: its block's `value` and the
-value `@format` receives.
+In a `.gts` template that Glint checks, the form's `@model` types each field. `@for` must be one
+of the model's paths. So a typo, a nested key that does not exist or a method name fails
+`ember-tsc`. The path then types the values that the field gives: its block's `value` and the
+value that `@format` receives.
 
 ```
 <Form @model={{this.account}} as |f|>
@@ -43,21 +43,22 @@ value `@format` receives.
 </Form>
 ```
 
-The same types reach the rest of the form. `f.state.model` is the model, and
-`f.state.errors` and `@didNotSubmit` get an `ErrorMap<Model>`, keyed by the model's paths.
-`@onChange(path, value, model)` types `value` by `path`. Two types are exported for your own
+The same types reach the rest of the form. `f.state.model` is the model. `f.state.errors` and
+`@didNotSubmit` get an `ErrorMap<Model>`, keyed by the model's paths.
+`@onChange(path, value, model)` types `value` by `path`. Formwright exports two types for your
 code: `Path<Model>`, the union of paths, and `PathValue<Model, Path>`, the type at a path.
 
-Paths go five levels deep, and stop at `Date`, `Map`, `Set` and other built-ins. A model typed
-loosely (`any`, `object`, or with an index signature such as `Record<string, unknown>`)
-accepts any string and gives `unknown` values, as do loose-mode `.hbs` templates. A nested
-form over one of those `unknown` values, like a changeset's `cs.address`, is loose too.
+Paths go five levels deep. They stop at `Date`, `Map`, `Set` and other built-ins. A loosely
+typed model accepts any string as a path and gives `unknown` values. Such a model has the type
+`any` or `object`, or a type with an index signature such as `Record<string, unknown>`.
+Loose-mode `.hbs` templates do the same. A nested form over one of those `unknown` values, like a
+changeset's `cs.address`, is loose too.
 
 ## Typed controls
 
-The control must fit the path too: the path has to hold anything the control stores, and the
-control has to show anything the path holds. A field then takes only the args its control
-does, typed for that path.
+The control must fit the path too. The path must hold any value that the control stores. The
+control must show any value that the path holds. A field then takes only the arguments that its
+control takes, typed for that path.
 
 ```
 <Form @model={{this.account}} as |f|>
@@ -69,10 +70,11 @@ does, typed for that path.
 </Form>
 ```
 
-A field without `@control` is a text input, so a path that isn't a string needs one. Mind
-`null`: `number` and `currency` store `null` when emptied, and `select` when its blank
-option is picked, so their paths must allow it (`seats: number | null`). With `@storeKey`, the
-options can be anything: the field stores their keys. Loose paths take any control.
+A field without `@control` is a text input. So a path that is not a string needs one. `number`
+and `currency` store `null` when their input is empty. `select` does the same when the user
+picks its blank option. So their paths must allow `null` (`seats: number | null`). With
+`@storeKey`, the options can be anything: the field stores their keys. Loose paths take any
+control.
 
 ## What a field renders
 
@@ -97,14 +99,14 @@ options can be anything: the field stores their keys. Loose paths take any contr
 </div>
 ```
 
-The `data-*` states (`data-dirty`, `data-invalid`, `data-disabled`, `data-required`) are there
-for styling, and the `data-test-fw-*` attributes for tests.
+The `data-*` states (`data-dirty`, `data-invalid`, `data-disabled`, `data-required`) are for
+styling. The `data-test-fw-*` attributes are for tests.
 
 ## Your own layout: the block form
 
-Give a field a block and it yields a `Control` that is already wired to the field's id, value
-and errors. Pass it control-specific arguments, or wrap it in your own markup. The label, hint
-and errors still render around it.
+Give a field a block, and the field yields a `Control`. That control already uses the field's
+id, value and errors. Pass it control-specific arguments, or wrap it in your own markup. The
+label, hint and errors still render around it.
 
 <Example @name="field-layout" @title="Wrapping the control" />
 
@@ -119,9 +121,9 @@ The block replaces only the control. To move the label, hint or errors, use a
 **Coming from ember-foxy-forms**
 
 `@using` is now `@control`, `@infoText` is `@hint`, and `@formatValue` is `@format`.
-`@displayValueComponent` is replaced by `@format` or the block form. `@valueTooltip` and
-`@editText` are gone: put that text in your own markup, or in `@hint`. Composite fields (an
-array `@for` with `@withMapping`) are now a control bound to an object; see
+`@format` or the block form replaces `@displayValueComponent`. `@valueTooltip` and `@editText`
+are gone. Put that text in your own markup, or in `@hint`. Composite fields (an array `@for`
+with `@withMapping`) are now a control bound to an object. See
 [Custom controls](../controls/custom-controls.md).
 
 </div>
