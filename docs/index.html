@@ -184,7 +184,7 @@ img{max-width:100%;height:auto}
 <header>
   <div class="overline">Knowledge base</div>
   <h1>Formwright knowledge base</h1>
-  <p class="lead">1 page in 1 group.</p>
+  <p class="lead">2 pages in 1 group.</p>
   <dl class="meta">
   <div><dt>Status</dt><dd data-meta="status" data-status="current"><span class="tag">Current</span></dd></div>
   <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
@@ -196,17 +196,22 @@ img{max-width:100%;height:auto}
   <h2>The tree</h2>
   <div class="kb-controls" hidden>
     <label>Search <input type="search" name="q" autocomplete="off"></label>
-    <label>Status <select name="status"><option value="">All</option><option value="shipped">shipped</option></select></label>
+    <label>Status <select name="status"><option value="">All</option><option value="draft">draft</option><option value="shipped">shipped</option></select></label>
     <label>Kind <select name="kind"><option value="">All</option><option value="prd">PRD</option></select></label>
     <button type="button" data-open="1">Expand all</button>
     <button type="button" data-open="">Collapse all</button>
   </div>
 <section class="kb-group" id="group-plan" aria-labelledby="group-plan-h">
-<h3 id="group-plan-h">Plan</h3>
-<p class="kb-gsum">The plan that rebuilt ember-foxy-forms as Formwright.</p>
+<h3 id="group-plan-h">Plans</h3>
+<p class="kb-gsum">The plan that rebuilt ember-foxy-forms as Formwright, and the plan of idempotent submits.</p>
 <details class="kb-node" open data-kind="prd" data-status="shipped" data-text="formwright — modernization plan for ember-foxy-forms status: implemented 2026-10-14 (phases 0–7; phase 8 is ready but not published).">
 <summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-formwright/docs/prd/2026-10-14-formwright-plan/index.html">Formwright — modernization plan for ember-foxy-forms</a> <span class="tag">Shipped</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
 <div class="kb-body"><p class="kb-lead">Status: implemented 2026-10-14 (phases 0–7; phase 8 is ready but not published).</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="prd" data-status="draft" data-text="idempotent submits each save of a formwright form sends an idempotency-key header.">
+<summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/index.html">Idempotent Submits</a> <span class="tag">Draft</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">Each save of a Formwright form sends an Idempotency-Key header.</p>
 </div>
 </details>
 </section>
@@ -219,6 +224,7 @@ img{max-width:100%;height:auto}
     <tbody>
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-10-14-formwright-plan/index.html">Formwright — modernization plan for ember-foxy-forms</a></td><td>Joe Gaudet (agent)</td><td>Converted from FORMWRIGHT_PLAN.md to this page. The text is the text of the Markdown file.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-10-14-formwright-plan/index.html">Formwright — modernization plan for ember-foxy-forms</a></td><td>Joe Gaudet (agent)</td><td>Status Shipped: @ember-formwright/ember 4.0.0 is on npm. The Markdown file says &quot;Status: implemented 2026-10-14 (phases 0–7; phase 8 is ready but not published)&quot;.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/index.html">Idempotent Submits</a></td><td>Joe Gaudet (agent)</td><td>First draft from the interview.</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -227,7 +233,7 @@ img{max-width:100%;height:auto}
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody>
-<tr><td>2026-12-04</td><td>Joe Gaudet</td><td>Built from 1 page.</td></tr>
+<tr><td>2026-12-04</td><td>Joe Gaudet</td><td>Built from 2 pages.</td></tr>
     </tbody>
   </table></div>
 </section>

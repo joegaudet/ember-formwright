@@ -1,0 +1,2314 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Idempotent Submits</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="prd:version" content="1">
+<!-- skillsaw:style --><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPgogIDx0aXRsZSBpZD0idCI+Rm9ybXdyaWdodDwvdGl0bGU+CiAgPHN0eWxlPgogICAgLmEgeyBzdG9wLWNvbG9yOiAjNjM2NmYxOyB9CiAgICAuYiB7IHN0b3AtY29sb3I6ICMzNzMwYTM7IH0KICAgIC5kIHsgY29sb3I6ICMxZTFiNGI7IH0KICAgIEBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsKICAgICAgLmEgeyBzdG9wLWNvbG9yOiAjODE4Y2Y4OyB9CiAgICAgIC5iIHsgc3RvcC1jb2xvcjogIzQzMzhjYTsgfQogICAgICAuZCB7IGNvbG9yOiAjMjUyMjZiOyB9CiAgICB9CiAgPC9zdHlsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBjbGFzcz0iYSIgb2Zmc2V0PSIwIi8+CiAgICAgIDxzdG9wIGNsYXNzPSJiIiBvZmZzZXQ9IjEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImgiIGN4PSIxNiIgY3k9IjQiIHI9IjU0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjI2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMC4zNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZiIgeDE9IjAiIHkxPSIxMiIgeDI9IjAiIHkyPSI1MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTBlN2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJvIiB4MT0iMCIgeTE9IjEyIiB4Mj0iMCIgeTI9IjUyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZlY2RkMyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmYjcxODUiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNTAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjEuOCIgc3RkRGV2aWF0aW9uPSIxLjUiIGZsb29kLWNvbG9yPSIjMDAwIiBmbG9vZC1vcGFjaXR5PSIwLjMiLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI2gpIi8+CiAgPHJlY3QgeD0iMC43NSIgeT0iMC43NSIgd2lkdGg9IjYyLjUiIGhlaWdodD0iNjIuNSIgcng9IjEzLjI1IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcikiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEuNSAtMS43NSkiPgogICAgPHJlY3QgeD0iMTMiIHk9IjEzLjUiIHdpZHRoPSIyMCIgaGVpZ2h0PSI2LjUiIHJ4PSIzLjI1IiBmaWxsPSJ1cmwoI2YpIiBvcGFjaXR5PSIwLjUiLz4KICAgIDxnIGZpbHRlcj0idXJsKCNzKSI+CiAgICAgIDxnIGNsYXNzPSJkIiBvcGFjaXR5PSIwLjg4Ij48ZyBpZD0iZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuMjEgMC4yNSkiPgogICAgICA8cmVjdCB4PSIxMyIgeT0iMjYiIHdpZHRoPSIzOCIgaGVpZ2h0PSIyMi41IiByeD0iNS41IiBmaWxsPSJub25lIiBmaWxsLW9wYWNpdHk9IjAuMTYiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjMuNSIvPjwvZz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC40MyAwLjUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuNjQgMC43NSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC44NiAxKSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjA3IDEuMjUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuMjkgMS41KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjUgMS43NSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS43MSAyKSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjkzIDIuMjUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuMTQgMi41KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjM2IDIuNzUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuNTcgMykiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi43OSAzLjI1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzIDMuNSkiLz48ZyBpZD0iZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuMjEgMC4yNSkiPgogICAgICA8cGF0aCBkPSJNMjEuNSAzNy41IDI3IDQzbDEwLjUtMTEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjQuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjQzIDAuNSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC42NCAwLjc1KSIvPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjg2IDEpIi8+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuMDcgMS4yNSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4yOSAxLjUpIi8+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuNSAxLjc1KSIvPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjcxIDIpIi8+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuOTMgMi4yNSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi4xNCAyLjUpIi8+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuMzYgMi43NSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi41NyAzKSIvPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjc5IDMuMjUpIi8+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMgMy41KSIvPjwvZz4KICAgICAgPHJlY3QgeD0iMTMiIHk9IjI2IiB3aWR0aD0iMzgiIGhlaWdodD0iMjIuNSIgcng9IjUuNSIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjE2IiBzdHJva2U9InVybCgjZikiIHN0cm9rZS13aWR0aD0iMy41Ii8+CiAgICAgIDxwYXRoIGQ9Ik0yMS41IDM3LjUgMjcgNDNsMTAuNS0xMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI28pIiBzdHJva2Utd2lkdGg9IjQuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICA8L2c+CiAgICA8cGF0aCBjbGFzcz0iZCIgZD0iTTE3LjUgMjkuN2gyOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS1vcGFjaXR5PSIwLjI2IiBzdHJva2Utd2lkdGg9IjAuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPC9nPgo8L3N2Zz4="><style>
+:root{--accent:#4f46e5;--font-sans:-apple-system, "Segoe UI", system-ui, sans-serif;--font-serif:"Iowan Old Style", Georgia, serif;--font-mono:ui-monospace, "SF Mono", Menlo, monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#a5b4fc}}
+:root[data-theme="dark"]{--accent:#a5b4fc}
+/* skillsaw base styles. `skillsaw <kind> build` inlines this file into each artifact, after the
+   livery variables (--accent and the three font stacks). Each tint comes from --accent, so one
+   colour themes the page. Layout: a paper canvas, one document sheet, a sticky contents rail. */
+:root{
+  --paper:#f4f3f0;--surface:#ffffff;--surface-2:#faf9f7;--line:#eceae6;--line-strong:#dcdad5;
+  --muted:#5b5b5b;--text:#2e2e2e;--ink:#181818;
+  --accent-soft:color-mix(in oklab,var(--accent) 12%,var(--surface));
+  --accent-line:color-mix(in oklab,var(--accent) 38%,var(--surface));
+  --accent-strong:color-mix(in oklab,var(--accent) 86%,var(--ink));
+  --accent-ink:color-mix(in oklab,var(--accent) 62%,var(--ink));
+  --ok-bg:#e6f4ec;--ok:#157347;--warn-bg:#fbf1dd;--warn:#a05a12;--bad-bg:#fbeae8;--bad:#b42318;--info-bg:#e6eefb;--info:#1f5bb8;
+  --shadow-subtle:0 1px 0 rgba(24,24,24,.04),0 1px 2px rgba(24,24,24,.06);
+  --shadow-pop:0 1px 0 rgba(24,24,24,.06),0 12px 32px rgba(24,24,24,.12);
+  --focus-ring:0 0 0 2px var(--surface),0 0 0 4px var(--accent);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
+  --radius-sm:4px;--radius-md:8px;--radius-pill:9999px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+
+.shell{max-width:1180px;margin:0 auto;padding-block:var(--space-10);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-8);align-items:start}
+.shell.single{grid-template-columns:minmax(0,1fr)}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--space-6));display:flex;flex-direction:column;gap:var(--space-1);max-height:calc(100vh - var(--space-12));overflow-y:auto}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);padding-block:var(--space-4)}.toc{display:none}}
+.toc .overline{margin-bottom:var(--space-2)}
+.toc a{font-size:14px;color:var(--text);text-decoration:none;padding:6px var(--space-3);border-radius:var(--radius-sm)}
+.toc a:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.toc a.sub{padding-left:var(--space-6);font-size:13px}
+.toc a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.toc a:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-subtle);padding:var(--space-12) var(--space-12) var(--space-10);min-width:0}
+@media (max-width:640px){.sheet{padding:var(--space-6) var(--space-4)}}
+.sheet section>*{max-width:740px}
+.sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel{max-width:none}
+
+/* brand bar: the livery logo and the light / dark toggle */
+.brand{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-8);padding-bottom:var(--space-4);border-bottom:1px solid var(--line)}
+.brand-logo{display:inline-flex;align-items:center;gap:var(--space-3);color:var(--ink);min-width:0}
+.brand-mark{display:inline-flex}
+.brand-mark svg,.brand-mark img{height:28px;width:auto;display:block}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-toggle{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+
+.overline{font:500 12px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+h2{font-size:24px;line-height:1.3;font-weight:600;color:var(--ink);margin:var(--space-12) 0 var(--space-3);padding-top:var(--space-8);border-top:1px solid var(--line);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h3{font-size:19px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-8) 0 var(--space-2);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h4{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-6) 0 var(--space-2)}
+p,li{margin:0 0 var(--space-4)}
+li{margin-bottom:var(--space-2)}
+strong{color:var(--ink);font-weight:600}
+a{color:var(--accent-strong)}
+a:hover{color:var(--accent-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
+code{font:400 .86em/1.4 var(--font-mono);background:var(--line);color:var(--ink);padding:1px 5px;border-radius:var(--radius-sm);overflow-wrap:anywhere}
+pre{font:400 13px/1.5 var(--font-mono);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);overflow-x:auto}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.lead{font-size:18px;color:var(--text)}
+.foot{margin-top:var(--space-12);padding-top:var(--space-4);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* header metadata */
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-3) var(--space-6);margin:var(--space-6) 0 0;padding:var(--space-4) 0 0;border-top:1px solid var(--line)}
+.meta div{min-width:0}
+.meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.meta dd a{display:inline-block;margin-right:var(--space-2)}
+
+/* status tags: put data-status on the tag's parent */
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:1px 10px;border-radius:24px;white-space:nowrap;font-weight:600;background:var(--line);color:var(--text)}
+[data-status="in-review"] .tag,[data-status="proposed"] .tag,[data-status="open"] .tag{background:var(--info-bg);color:var(--info)}
+[data-status="approved"] .tag{background:var(--accent-soft);color:var(--accent-ink)}
+[data-status="building"] .tag,[data-status="warn"] .tag,[data-status="closed"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-status="shipped"] .tag,[data-status="accepted"] .tag,[data-status="applied"] .tag,[data-status="pass"] .tag,[data-status="up"] .tag{background:var(--ok-bg);color:var(--ok)}
+[data-status="superseded"] .tag,[data-status="fail"] .tag,[data-status="down"] .tag{background:var(--bad-bg);color:var(--bad)}
+
+/* callouts and state markers */
+.state{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:2px;margin-right:var(--space-2)}
+.state.current{background:var(--line);color:var(--muted)}
+.state.proposed{background:var(--accent-soft);color:var(--accent-strong)}
+.callout{border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:var(--surface-2)}
+.callout.warn{border-left-color:var(--warn)}
+.callout.bad{border-left-color:var(--bad)}
+.callout.ok{border-left-color:var(--ok)}
+.callout>:last-child{margin-bottom:0}
+
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:var(--space-4) 0 var(--space-6)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--surface-2);color:var(--muted);font-weight:600;text-align:left;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line-strong);white-space:nowrap}
+td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);vertical-align:top;color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The interview record on a phone: each row is a small card, with the question, then the answer,
+   then the source. Three columns do not fit in 390 px. */
+@media (max-width:640px){
+  table.interview,table.interview tbody,table.interview tr,table.interview td{display:block}
+  table.interview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table.interview tr{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line)}
+  table.interview tr:last-child{border-bottom:0}
+  table.interview td{padding:0;border:0;overflow-wrap:anywhere}
+  table.interview td:first-child{font-weight:600;color:var(--ink);margin-bottom:var(--space-1)}
+  table.interview td:nth-child(3){margin-top:var(--space-2);font-size:13px;color:var(--muted)}
+  table.interview td:nth-child(3)::before{content:"Source: ";font-weight:600}
+}
+
+/* cards and grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-3);margin:var(--space-4) 0 var(--space-6)}
+.card{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);background:var(--surface);min-width:0;scroll-margin-top:var(--space-6)}
+.card>:last-child{margin-bottom:0}
+.card h3,.card h4{margin-top:0}
+.card:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px;white-space:nowrap}
+
+/* tabs: .tabs > button[data-tab="x"], then .tab-panel[data-tab="x"] */
+.tabs{display:flex;flex-wrap:wrap;gap:var(--space-1);border-bottom:1px solid var(--line-strong);margin:var(--space-6) 0 var(--space-4)}
+.tabs button{font:500 14px/1 var(--font-sans);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;margin-bottom:-1px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--accent-ink);border-bottom-color:var(--accent);font-weight:600}
+
+/* form controls for filters */
+.filter,select.filter{font:400 14px/1.4 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:8px 12px;max-width:100%}
+
+figure{margin:var(--space-6) 0}
+figcaption{font-size:13px;color:var(--muted);margin-top:var(--space-2)}
+img{max-width:100%;height:auto}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media print{.toc,.theme-toggle,.tabs{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
+
+/* PRD and ADR styles. `skillsaw prd build` and `skillsaw adr build` inline this file after base.css.
+   It has only the parts that base.css does not have. Colour comes from the base variables, so the
+   livery of the host repo themes each part. */
+
+/* state marker of a section heading: <h2 data-state="current">. The text is not in the DOM, so the
+   contents rail shows the heading only. */
+h2[data-state]::before{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:4px;margin-right:var(--space-2)}
+h2[data-state="current"]::before{content:"As-is";background:var(--line);color:var(--muted)}
+h2[data-state="proposed"]::before{content:"To-be";background:var(--accent-soft);color:var(--accent-strong)}
+[data-status="rejected"] .tag,[data-status="deprecated"] .tag{background:var(--line);color:var(--text)}
+
+/* cards: requirements, work items, future work, decisions */
+.req,.work,.future,.decision{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);margin:0 0 var(--space-3);scroll-margin-top:var(--space-6)}
+.req h3,.work h3,.future h3,.decision h3,.prior h3{margin:0 0 var(--space-2);font-size:16px}
+.req:target,.work:target,.future:target,.decision:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.req-id,.future-id,.decision-id,.work-id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px}
+.work-id{background:var(--line);color:var(--ink)}
+.ac{list-style:none;padding:0;margin:var(--space-2) 0 0;display:grid;gap:var(--space-2)}
+/* Gherkin: one step on each line, with the keywords in one column */
+.ac li{margin:0;padding:var(--space-2) var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm);font-size:14px;line-height:1.7}
+.ac b{display:inline-block;width:4.2em;font:600 11px/1.5 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-strong)}
+.work>p,.future>p{margin-bottom:var(--space-3)}
+.work-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--space-2) var(--space-4);margin:0;padding-top:var(--space-3);border-top:1px solid var(--line)}
+.work-meta div{min-width:0}
+.work-meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.work-meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.work-new{color:var(--muted)}
+.future .decides{padding:var(--space-2) var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm)}
+
+/* diagrams */
+figure.uml{margin:var(--space-6) 0 var(--space-8);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-2);overflow:hidden}
+figure.uml>figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);margin:0;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);background:var(--surface)}
+.uml-title{font-size:15px;font-weight:600;color:var(--ink)}
+.uml-bar{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.uml-group{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--radius-md);overflow:hidden}
+.uml-bar button{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:0;padding:7px 10px;cursor:pointer;min-width:32px}
+.uml-group button+button{border-left:1px solid var(--line-strong)}
+.uml-bar button:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.uml-bar button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+.uml-step-label{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;max-width:28ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uml-body{display:grid;grid-template-columns:minmax(0,1fr)}
+.uml-view{position:relative;overflow:hidden;min-height:160px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.uml-view.dragging{cursor:grabbing}
+.uml-view svg{display:block;transform-origin:0 0;max-width:none!important}
+.uml-hint{margin-left:auto;font-style:normal;color:var(--muted)}
+.uml-error{padding:var(--space-4);color:var(--bad);background:var(--bad-bg);font:13px/1.5 var(--font-mono);white-space:pre-wrap}
+.uml-legend{display:flex;flex-wrap:wrap;gap:var(--space-3);padding:var(--space-2) var(--space-4);border-top:1px solid var(--line);font-size:12px;color:var(--text);background:var(--surface)}
+.uml-legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:2px solid currentColor}
+.uml-legend .added{color:var(--ok)}
+.uml-legend .changed{color:var(--warn)}
+.uml-legend .removed{color:var(--bad)}
+.uml-legend .linked{color:var(--accent-strong)}
+.uml-legend .missing{color:var(--bad);font-weight:600}
+.uml-legend .linked::before,.uml-legend .missing::before{border-radius:50%}
+
+/* each element opens its explanation; an element with no explanation has a red glow, so that the author sees it */
+.uml-hit{cursor:pointer}
+.uml-hit:hover,.uml-hit.uml-hover,.uml-hit:focus,.uml-hit.uml-sel{outline:none;filter:drop-shadow(0 0 5px var(--accent))}
+.uml-hit.uml-missing{filter:drop-shadow(0 0 2px var(--bad))}
+.uml-panel.is-missing h4 span,.uml-panel.is-missing p{color:var(--bad)}
+.uml-tip{position:fixed;z-index:30;max-width:280px;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;line-height:1.4;padding:6px 8px;border-radius:var(--radius-sm);box-shadow:var(--shadow-pop)}
+.uml-tip b{display:block;font-size:13px}
+.uml-panel{border-top:1px solid var(--line);background:var(--surface);padding:var(--space-4);font-size:14px}
+.uml-panel h4{margin:0 0 var(--space-2);font-size:15px;color:var(--ink);display:flex;justify-content:space-between;gap:var(--space-3)}
+.uml-panel h4 button{font:inherit;font-size:13px;background:none;border:0;color:var(--muted);cursor:pointer}
+.uml-panel p{margin:0 0 var(--space-2)}
+.uml-panel .why{border-left:3px solid var(--accent);padding-left:var(--space-3)}
+.uml-panel .chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-2) 0 0;padding:0;list-style:none}
+.uml-panel .chips li{margin:0}
+
+/* sequence steps */
+.uml-dim{opacity:.2;transition:opacity .15s}
+.uml-dim.uml-hover{opacity:.9}
+.uml-now{stroke:var(--accent)!important;stroke-width:2.5px!important}
+text.uml-now,.uml-now text{fill:var(--accent)!important;stroke:none!important;font-weight:600}
+
+/* full screen: a class, not the Fullscreen API, so that phones and embedded viewers work the same */
+figure.uml.is-full{position:fixed;inset:0;z-index:20;margin:0;border-radius:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+figure.uml.is-full .uml-body{flex:1;min-height:0}
+figure.uml.is-full .uml-body:has(.uml-panel:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,320px)}
+figure.uml.is-full .uml-view{max-height:none;height:100%;touch-action:none}
+figure.uml.is-full .uml-panel{border-top:0;border-left:1px solid var(--line);overflow-y:auto}
+@media (max-width:640px){
+  figure.uml.is-full .uml-body:has(.uml-panel:not([hidden])){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,40%)}
+  figure.uml.is-full .uml-panel{border-left:0;border-top:1px solid var(--line)}
+}
+/* ER entities and classes that prd.js marks from the current and proposed sources */
+.uml-view g.uml-diff-added :is(rect,path,polygon){stroke:var(--ok)!important;stroke-width:2.5px!important}
+.uml-view g.uml-diff-changed :is(rect,path,polygon){stroke:var(--warn)!important;stroke-width:2.5px!important}
+.uml-view g.uml-diff-removed :is(rect,path,polygon){stroke:var(--bad)!important;stroke-width:2.5px!important;stroke-dasharray:5 4}
+/* the work items are a gantt chart with no real dates, so the axis labels are hidden */
+figure.work-graph .tick text{display:none}
+
+/* compliance regimes: the Applies tag follows data-applies of the row */
+[data-applies="yes"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-applies="no"] .tag{background:var(--line);color:var(--text)}
+[data-applies="tbd"] .tag{background:var(--bad-bg);color:var(--bad)}
+table.regimes td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+
+/* user interface: before and after screens, each an image or a mock-up page in a frame */
+figure.screen{margin:var(--space-6) 0 var(--space-8);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-2);overflow:hidden}
+figure.screen>.screen-title{display:block;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:600;color:var(--ink)}
+.screen-states{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);padding:var(--space-4)}
+.screen-state{min-width:0;display:grid;gap:var(--space-2);align-content:start}
+.screen-state::before{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.screen-state[data-state="current"]::before{content:"Before"}
+.screen-state[data-state="proposed"]::before{content:"After";color:var(--accent-strong)}
+.screen-state[data-state="proposed"]:only-child::before{content:"Proposed"}
+.screen-state img,.prior img{display:block;max-width:100%;height:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md)}
+.screen-state iframe,.prior iframe{display:block;width:100%;aspect-ratio:16 / 10;border:1px solid var(--line-strong);border-radius:var(--radius-md);background:#fff}
+.screen-state iframe[data-shape="phone"],.prior iframe[data-shape="phone"]{width:min(100%,390px);aspect-ratio:9 / 19;justify-self:center}
+.screen ol.pins{margin:0;padding:var(--space-3) var(--space-4) var(--space-3) var(--space-10);border-top:1px solid var(--line);background:var(--surface);font-size:14px}
+.screen ol.pins li{margin:0 0 var(--space-1)}
+.screen ol.pins li::marker{font-weight:700;color:var(--accent-strong)}
+
+/* link to the walkthrough */
+a.walkthrough{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3);margin:var(--space-4) 0;padding:var(--space-3) var(--space-4);border:1px solid var(--accent-line);border-radius:var(--radius-md);background:var(--accent-soft);color:var(--accent-ink);font-weight:600;text-decoration:none}
+a.walkthrough::after{content:"Open \2197";margin-left:auto;font-size:13px;color:var(--accent-strong)}
+a.walkthrough span{font-weight:400;font-size:14px;color:var(--text)}
+a.walkthrough[href=""]{pointer-events:none;border-style:dashed;background:transparent}
+a.walkthrough[href=""]::after{content:"Not made yet";color:var(--muted)}
+
+/* prior art */
+.priors{display:grid;gap:var(--space-3);margin:var(--space-4) 0}
+.prior{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);min-width:0}
+.prior p{margin:0 0 var(--space-2);font-size:14px}
+.prior p:last-child{margin-bottom:0}
+.prior-where{font-size:13px;color:var(--muted)}
+.prior-shot{margin:0 0 var(--space-3)}
+.prior .source{font-size:13px}
+.prior[data-kind]::before{display:inline-block;margin-bottom:var(--space-2);font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-pill);background:var(--line);color:var(--text)}
+.prior[data-kind="competitor"]::before{content:"Competitor"}
+.prior[data-kind="standard"]::before{content:"UX standard"}
+
+/* alternatives: one card for each decision, with the chosen option marked */
+.decision[data-kind]::before{content:attr(data-kind);float:right;font:500 11px/1.5 var(--font-sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:1px 8px}
+table.options td:first-child{font-weight:500}
+table.options tr.chosen td{background:var(--accent-soft);color:var(--ink)}
+table.options tr.chosen td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+table.options tr.chosen td:first-child::after{content:"Chosen";margin-left:var(--space-2);font:600 11px/1.5 var(--font-sans);background:var(--accent);color:var(--surface);padding:1px 8px;border-radius:var(--radius-pill);vertical-align:1px}
+table.options tr.do-nothing td{color:var(--muted)}
+.decision .revisit,.decision .adr,.decision .review{margin:var(--space-2) 0 0;font-size:14px;color:var(--text)}
+
+/* data model and API: an endpoint opens to its semantics and its request and response */
+.data-model,.api,.frontend{margin:var(--space-6) 0 0}
+details.endpoint{border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:0 0 var(--space-2);scroll-margin-top:var(--space-6)}
+details.endpoint>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2) var(--space-3);padding:var(--space-3) var(--space-4);cursor:pointer;list-style:none}
+details.endpoint>summary::-webkit-details-marker{display:none}
+details.endpoint>summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+details.endpoint[open]>summary::before{transform:rotate(90deg)}
+details.endpoint>summary:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-md)}
+details.endpoint .method{font:600 12px/1.5 var(--font-mono);padding:1px 8px;border-radius:var(--radius-sm);background:var(--line);color:var(--text)}
+details.endpoint[data-change="added"] .method{background:var(--ok-bg);color:var(--ok)}
+details.endpoint[data-change="changed"] .method{background:var(--warn-bg);color:var(--warn)}
+details.endpoint[data-change="removed"] .method{background:var(--bad-bg);color:var(--bad)}
+details.endpoint[data-change="removed"] .route{text-decoration:line-through}
+details.endpoint[data-change="removed"] .signature{text-decoration:line-through}
+details.endpoint .signature,details.endpoint .route{font:500 13px/1.5 var(--font-mono);color:var(--ink);background:none;padding:0;overflow-wrap:anywhere}
+details.endpoint .purpose{color:var(--muted);font-size:14px}
+details.endpoint>summary::after{margin-left:auto;font:500 11px/1.5 var(--font-sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+details.endpoint[data-change="added"]>summary::after{content:"Added"}
+details.endpoint[data-change="changed"]>summary::after{content:"Changed"}
+details.endpoint[data-change="removed"]>summary::after{content:"Removed"}
+details.endpoint>:not(summary){padding:0 var(--space-4) var(--space-4)}
+details.endpoint .exchange{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--space-3)}
+details.endpoint pre{margin:var(--space-1) 0 0;padding:var(--space-3);border-radius:var(--radius-sm);font:12px/1.6 var(--font-mono);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details.endpoint ins{text-decoration:none;background:var(--ok-bg);color:var(--ok)}
+details.endpoint del{background:var(--bad-bg);color:var(--bad)}
+
+dl.glossary{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:var(--space-2) var(--space-6);margin:0}
+dl.glossary div{display:contents}
+dl.glossary dt{font-weight:600;color:var(--ink)}
+dl.glossary dd{margin:0;color:var(--text)}
+@media (max-width:600px){dl.glossary{grid-template-columns:1fr}dl.glossary dd{margin-bottom:var(--space-2)}}
+
+/* interview record */
+table.interview td:first-child{color:var(--ink)}
+@media (min-width:641px){table.interview td:first-child{width:45%}}
+ul.assumptions li::marker{color:var(--accent-strong)}
+@media print{figure.uml .uml-bar,.uml-hint{display:none}}
+.decision .review[data-state="in-review"]::before{content:"In review";display:inline-block;font:600 11px/1.5 var(--font-sans);text-transform:uppercase;letter-spacing:.06em;background:var(--info-bg);color:var(--info);border-radius:var(--radius-pill);padding:0 8px;margin-right:var(--space-2)}
+</style><!-- /skillsaw:style --><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://ember-workbench.dev/knowledge-base/">Ember Workbench</a></li><li><a href="https://joegaudet.com/ember-formwright/docs/index.html">Knowledge base</a></li><li><a href="https://joegaudet.com/ember-formwright/docs/index.html#group-plan">Plans</a></li><li><span aria-current="page">Idempotent Submits</span></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><!-- /skillsaw:crumbs -->
+
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Product requirements</div>
+  <h1>Idempotent Submits</h1>
+  <p class="lead">Each save of a Formwright form sends an <code>Idempotency-Key</code> header. A middleware for each of 17 server frameworks in 7 languages runs each submit only once. A retry after a timeout or a lost response gets the first result and does not make a second record.</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
+    <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
+    <div><dt>Created</dt><dd data-meta="created"><time>2026-12-04</time></dd></div>
+    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-04</time></dd></div>
+    <div><dt>One-pager</dt><dd data-meta="one-pager">None</dd></div>
+    <div><dt>Related</dt><dd data-meta="related"><a href="../2026-10-14-formwright-plan/index.html">Formwright plan</a></dd></div>
+  </dl>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>Today a Formwright form joins a second submit to a save in flight, but a submit after a failed save sends a new request. When the server saved the first request and only the response was lost, the user gets two records. This PRD adds an idempotency key to each save on the client and a middleware on the server. The middleware follows the IETF Idempotency-Key draft (revision 09). It ships for 17 frameworks in TypeScript, Ruby, Python, PHP, Java, C# and Go. Each language has a memory store, a Redis store and a SQL store. One protocol page, one set of test vectors and one HTTP conformance suite hold all the middlewares to the same rules. The PRD has 15 functional and 5 non-functional requirements in 14 work items (70 points). The largest risk is the cost of 7 toolchains in one repo: the gate, the support window and 6 new package registries.</p>
+</section>
+
+<section id="glossary">
+  <h2>Glossary</h2>
+  <dl class="glossary">
+    <div><dt>Idempotency key</dt><dd>The value of the <code>Idempotency-Key</code> request header: a random UUID that the form makes, sent as a Structured Field string (<code>"8e03978e-…"</code>).</dd></div>
+    <div><dt>Submission</dt><dd>One call of <code>f.state.submit()</code>, from the click to the state saved, invalid or failed.</dd></div>
+    <div><dt>Payload</dt><dd>The data that one save sends. Each committed change of a field makes a new payload.</dd></div>
+    <div><dt>Fingerprint</dt><dd>A SHA-256 hash of the method, the request target and the body, as the protocol vectors define it.</dd></div>
+    <div><dt>Scope</dt><dd>The principal, the method and the path that the middleware joins with the key, so that two users with one key get two records.</dd></div>
+    <div><dt>Record</dt><dd>The entry in the store for one scoped key: its fingerprint, its state, and the saved response.</dd></div>
+    <div><dt>Replay</dt><dd>An answer from a saved response, with the header <code>Idempotent-Replayed: true</code>. The middleware does not call the handler.</dd></div>
+    <div><dt>Middleware</dt><dd>The server part for one framework. The term includes a Rack middleware, a Django middleware, a Spring filter, a Laravel middleware, a Symfony event subscriber and a Go handler wrapper.</dd></div>
+    <div><dt>Store</dt><dd>The place that keeps the records: memory, Redis or a SQL database.</dd></div>
+    <div><dt>Conformance suite</dt><dd>The TypeScript test suite that sends HTTP requests to the conformance app of each middleware and compares each answer with the protocol.</dd></div>
+  </dl>
+</section>
+
+<section id="problem">
+  <h2>Problem and context</h2>
+  <p>A form save is a <code>POST</code> or a <code>PATCH</code>. These methods are not idempotent. When a request times out, the client does not know if the server did the work. The IETF draft gives this case as the reason for the header.</p>
+  <p>Formwright stops a double click: a second submit joins the save in flight (<code class="path">packages/ember/src/components/form.gts:380</code>). It does not stop a retry. A failed save sets the submission back to idle (<code class="path">packages/ember/src/components/form.gts:428</code>), and the next click sends a new request with no link to the first one. A checkout, a payment or an invitation is then done two times.</p>
+  <p>Formwright has no telemetry, so the number of duplicate saves in apps is Unknown. The servers of Formwright users are in many languages. A client-only fix is not possible, because only the server can tell a retry from a new request.</p>
+</section>
+
+<section id="goals">
+  <h2>Goals and non-goals</h2>
+  <h3 id="goals-in">Goals</h3>
+  <ul>
+    <li>A retry of a failed submit with the same data saves one time. The chaos test of the test app drops 1 response in 5 after the server saved it. 100 submits make 100 records.</li>
+    <li>Each of the 17 middlewares passes 100% of the conformance suite in CI, on the two newest major versions of its framework.</li>
+    <li>A team adds the server part with one package and one line of setup, and the client part with one request handler.</li>
+    <li>The middleware adds 2 ms or less at the 95th percentile with the memory store. With Redis or SQL on the same host, it adds 5 ms or less.</li>
+  </ul>
+  <h3 id="goals-out">Non-goals</h3>
+  <ul>
+    <li>Exactly-once side effects outside the database transaction of the handler, for example an email that goes out before a crash.</li>
+    <li>A key that stays after a page reload. It is the stretch goal <a href="#FW-3">FW-3</a>.</li>
+    <li>Two forms in two tabs for the same data. Each form has its own key, so the server sees two requests.</li>
+    <li><code>GET</code>, <code>PUT</code> and <code>DELETE</code> by default. They are idempotent by RFC 9110. A team can add them with the <code>methods</code> option.</li>
+    <li>Next.js Server Actions, GraphQL and WebSockets. The client cannot set a header on a Server Action.</li>
+    <li>A queue for offline saves. Dovetail does that work.</li>
+    <li>The CORS setup of a server. The guide shows the header that each framework must allow.</li>
+  </ul>
+</section>
+
+<section id="customers">
+  <h2>Customers</h2>
+  <ul class="customers">
+    <li>Ember teams that use Formwright with WarpDrive or with <code>@onSubmit</code>: their saves send the key, and a retry does not make a second record.</li>
+    <li>Server teams in Node, Ruby, Python, PHP, Java, .NET and Go: they get a middleware that follows the IETF draft. They can use it with any HTTP client, also with no Formwright.</li>
+    <li>The end users of these apps: one order, one payment or one invitation for each intent.</li>
+  </ul>
+</section>
+
+<section id="stakeholders">
+  <h2>Internal stakeholders</h2>
+  <p>Joe Gaudet: owner and maintainer of Formwright. He approves this PRD and each release. The Scribe maintainers (also Joe Gaudet): Scribe has its own retry header, <code>X-Command-Client-Id</code>, and can move to this middleware later.</p>
+</section>
+
+<section id="users">
+  <h2>Users and scenarios</h2>
+  <ul>
+    <li>A shopper submits the checkout form. The server saves order 41, but the response times out. The shopper clicks Submit again. The form sends the same key, and the server replays the 201 of order 41.</li>
+    <li>A user submits an order with a nested shipping-address form. The order saves and the address save fails. On the retry, the order request sends its key again and gets a replay. The address request runs and saves.</li>
+    <li>A Django team adds the middleware with the Redis store in <code>settings.py</code>, and marks the payment route as required. A client with no key gets a 400 problem with a link to the guide.</li>
+    <li>Error case: a serializer adds the current time to each request body. The retry has a different fingerprint and gets a 422. The form shows a message, makes a new key, and the next click saves as a new request.</li>
+  </ul>
+</section>
+
+<section id="current-state">
+  <h2 data-state="current">Current state</h2>
+  <p>A root form has one state machine with the regions <code>submission</code> and <code>validity</code> (<code class="path">packages/ember/src/machines.ts:99</code>). <code>submitTree</code> returns the promise in flight to a second caller (<code class="path">packages/ember/src/components/form.gts:380</code>). <code>runSubmit</code> validates, then saves the root model, then each nested level that needs a save (<code class="path">packages/ember/src/components/form.gts:398</code>). Only when all saves complete does <code>markSaved</code> make the values the new baseline (<code class="path">packages/ember/src/components/form.gts:426</code>). A failure sends <code>failed()</code>, and the machine goes back to idle (<code class="path">packages/ember/src/machines.ts:121</code>).</p>
+  <p>A save calls <code>@onSubmit(model)</code> or <code>adapter.save(model)</code> with the model only (<code class="path">packages/ember/src/components/form.gts:439</code>). The adapter interface has no second parameter (<code class="path">packages/ember/src/adapter.ts:13</code>). The WarpDrive adapter calls <code>record.save()</code> with no options (<code class="path">packages/warp-drive/src/index.ts:27</code>). No package of the repo sets a request header. No package has a server part.</p>
+  <figure class="uml" id="fig-current-submit" data-title="A retry after a lost response, today">
+    <script type="text/x-mermaid">
+      sequenceDiagram
+        participant U as User
+        participant F as Form
+        participant A as Adapter
+        participant S as Server
+        U->>F: click Submit
+        F->>A: save(model)
+        A->>S: POST /orders
+        S--xA: order 41 saved, response lost
+        A-->>F: network error
+        F-->>U: Submit is active again
+        U->>F: click Submit again
+        F->>A: save(model)
+        A->>S: POST /orders
+        S-->>A: 201 order 42
+    </script>
+    <script type="application/json" class="uml-details">
+      {"U": {"title": "User", "summary": "Submits the form.", "body": "Sees an error after the first click and clicks again, because nothing tells the user that the order exists."},
+       "F": {"title": "Form", "summary": "The root Formwright form.", "body": "Joins a second click while a save is in flight, but starts a new save after a failure.", "paths": ["packages/ember/src/components/form.gts:380", "packages/ember/src/components/form.gts:428"]},
+       "A": {"title": "Adapter", "summary": "WarpDrive or @onSubmit.", "body": "Sends the request. It gets only the model, so it has nothing to send that links a retry to the first request.", "paths": ["packages/ember/src/adapter.ts:13", "packages/warp-drive/src/index.ts:27"]},
+       "S": {"title": "Server", "summary": "The app back end.", "body": "Handles each POST as new work. It cannot tell a retry from a second order."},
+       "1": {"title": "First click", "summary": "Starts a submission.", "body": "The machine goes from idle to validating to saving."},
+       "2": {"title": "Save", "summary": "The model only.", "body": "The form calls the adapter or @onSubmit with the model.", "paths": ["packages/ember/src/components/form.gts:439"]},
+       "3": {"title": "First request", "summary": "POST with no key.", "body": "The body has the values of the form."},
+       "4": {"title": "Lost response", "summary": "The work is done, the answer is lost.", "body": "A proxy timeout, a dropped connection or a closed laptop. The server committed order 41."},
+       "5": {"title": "Error", "summary": "The adapter rejects.", "body": "The form sends failed() and the submission goes back to idle.", "paths": ["packages/ember/src/machines.ts:121"]},
+       "6": {"title": "Submit is active", "summary": "The user can try again.", "body": "The Submit button is not busy after the failure."},
+       "7": {"title": "Second click", "summary": "A new submission.", "body": "The form has no memory of the first request."},
+       "8": {"title": "Save again", "summary": "Same model, same call.", "body": "The adapter gets the same model and nothing else."},
+       "9": {"title": "Second request", "summary": "POST with no key.", "body": "The same body as the first request."},
+       "10": {"title": "Duplicate", "summary": "Order 42 is a copy.", "body": "The user now has two orders for one intent."}}
+    </script>
+  </figure>
+</section>
+
+<section id="proposed">
+  <h2 data-state="proposed">Proposed state</h2>
+  <p>The client and the server change together. The form keeps one key for each payload and gives it to each save. An adapter or <code>@onSubmit</code> sends it as the <code>Idempotency-Key</code> header. On the server, a middleware claims the scoped key in a store before the handler runs. It saves the response after the handler, and replays that response for a retry.</p>
+  <figure class="uml" id="fig-flow" data-title="Where the key goes" data-default="proposed">
+    <script type="text/x-mermaid" data-state="current">
+      flowchart LR
+        F[Form] --> A[ModelAdapter] --> H[App handler]
+    </script>
+    <script type="text/x-mermaid" data-state="proposed">
+      flowchart LR
+        F[Form]:::changed --> A[ModelAdapter]:::changed --> W[Header handler]:::added --> M[Middleware]:::added --> H[App handler]
+        M --> E[Engine]:::added --> S[(Store)]:::added
+        V[Protocol and vectors]:::added -.-> E
+        C[Conformance suite]:::added -.-> M
+    </script>
+    <script type="application/json" class="uml-details">
+      {"F": {"title": "Form", "summary": "Keeps one key for each payload.", "body": "Makes the key at the first save of a submission, keeps it while saves fail with no change, and drops it after a success, a reset or a committed change.", "reqs": ["FR-1", "FR-2"], "paths": ["packages/ember/src/components/form.gts:398"]},
+       "A": {"title": "ModelAdapter", "summary": "Gets a save context.", "body": "save(model, context) and @onSubmit(model, context) get { idempotencyKey }. Adapters that ignore the second argument work as before.", "reqs": ["FR-3"], "paths": ["packages/ember/src/adapter.ts:13"]},
+       "W": {"title": "Header handler", "summary": "Puts the key on the request.", "body": "The WarpDrive request handler of @ember-formwright/warp-drive, or the idempotencyHeaders() helper for fetch. Both are opt-in, because the header needs CORS approval on a cross-origin API.", "reqs": ["FR-4"]},
+       "M": {"title": "Middleware", "summary": "One for each framework.", "body": "Turns the native request of the framework into the engine request and back. 17 middlewares in 7 languages.", "reqs": ["FR-15"]},
+       "H": {"title": "App handler", "summary": "No change.", "body": "The controller or route of the app. It runs one time for each scoped key and fingerprint."},
+       "E": {"title": "Engine", "summary": "The rules of the protocol.", "body": "Parses the key, computes the scope and the fingerprint, claims the record, and writes the problem responses. One engine for each language.", "reqs": ["FR-6", "FR-7", "FR-8", "FR-9", "FR-10", "FR-11", "FR-12"]},
+       "S": {"title": "Store", "summary": "Memory, Redis or SQL.", "body": "Keeps the records. A claim is atomic in each store.", "reqs": ["FR-13", "FR-14"]},
+       "V": {"title": "Protocol and vectors", "summary": "The source of truth.", "body": "A skillsaw page for the protocol and JSON vectors for the key format and the fingerprint. Each engine loads the vectors in its unit tests.", "reqs": ["FR-15"]},
+       "C": {"title": "Conformance suite", "summary": "One suite for all middlewares.", "body": "Sends HTTP requests to the conformance app of each middleware and checks each answer.", "reqs": ["FR-15"]}}
+    </script>
+  </figure>
+  <figure class="uml" id="fig-proposed-submit" data-title="A retry after a lost response, with a key" data-new>
+    <script type="text/x-mermaid">
+      sequenceDiagram
+        participant U as User
+        participant F as Form
+        participant A as Adapter
+        participant M as Middleware
+        participant St as Store
+        participant H as Handler
+        U->>F: click Submit
+        F->>A: save(model, key k1)
+        A->>M: POST /orders, Idempotency-Key k1
+        M->>St: claim k1 with fingerprint
+        M->>H: run the handler
+        H-->>M: 201 order 41
+        M->>St: save the 201 for k1
+        M--xA: response lost
+        A-->>F: network error, key k1 stays
+        U->>F: click Submit again
+        F->>A: save(model, key k1)
+        A->>M: POST /orders, Idempotency-Key k1
+        M->>St: claim k1 with fingerprint
+        St-->>M: completed, same fingerprint
+        M-->>A: 201 order 41, Idempotent-Replayed true
+        A-->>F: saved, the form drops k1
+    </script>
+    <script type="application/json" class="uml-details">
+      {"U": {"title": "User", "summary": "Submits the form.", "body": "Clicks again after the error, as today."},
+       "F": {"title": "Form", "summary": "Keeps the key across the failure.", "body": "The payload did not change, so the second save gets the same key.", "reqs": ["FR-1"]},
+       "A": {"title": "Adapter", "summary": "Sends the header.", "body": "The WarpDrive handler or the fetch helper writes the header as a Structured Field string.", "reqs": ["FR-3", "FR-4"]},
+       "M": {"title": "Middleware", "summary": "Claims, saves, replays.", "body": "The middleware of the framework of the app, with the engine of its language.", "reqs": ["FR-6", "FR-7"]},
+       "St": {"title": "Store", "summary": "Atomic claim.", "body": "Returns claimed, in-flight, completed or mismatch.", "reqs": ["FR-14"]},
+       "H": {"title": "Handler", "summary": "Runs one time.", "body": "Creates order 41. The second request does not reach it."},
+       "1": {"title": "First click", "summary": "Starts a submission.", "body": "No key exists yet for this payload."},
+       "2": {"title": "Save with a key", "summary": "The form makes k1.", "body": "A random UUID from crypto.randomUUID(), with a crypto.getRandomValues() fallback outside a secure context.", "reqs": ["FR-1", "FR-3"]},
+       "3": {"title": "First request", "summary": "POST with the key.", "body": "Idempotency-Key: \"k1\"."},
+       "4": {"title": "Claim", "summary": "No record yet.", "body": "The store writes an in-flight record with the fingerprint and a lock of 60 seconds.", "reqs": ["FR-6", "FR-13"]},
+       "5": {"title": "Run", "summary": "The handler runs.", "body": "As today."},
+       "6": {"title": "First response", "summary": "201 Created.", "body": "Status 201, the Location header and the body of order 41."},
+       "7": {"title": "Save the response", "summary": "The record is completed.", "body": "The store keeps the status, the allowed headers and the body for 24 hours.", "reqs": ["FR-6", "NFR-2"]},
+       "8": {"title": "Lost response", "summary": "As today.", "body": "The server did the work. The client does not know it."},
+       "9": {"title": "Error", "summary": "The key stays.", "body": "The submission goes back to idle. The key stays, because no field changed.", "reqs": ["FR-1"]},
+       "10": {"title": "Second click", "summary": "A new submission.", "body": "The same payload as the first one."},
+       "11": {"title": "Save again", "summary": "Same key.", "body": "save(model, { idempotencyKey: k1 })."},
+       "12": {"title": "Retry", "summary": "POST with k1 again.", "body": "The same body, so the same fingerprint."},
+       "13": {"title": "Claim again", "summary": "The record exists.", "body": "The store does not write. It returns the record."},
+       "14": {"title": "Completed", "summary": "Same fingerprint.", "body": "A different fingerprint would give a 422 problem.", "reqs": ["FR-7", "FR-9"]},
+       "15": {"title": "Replay", "summary": "The saved 201.", "body": "Same status, saved headers and body, and Idempotent-Replayed: true. The handler does not run.", "reqs": ["FR-7"]},
+       "16": {"title": "Saved", "summary": "One order.", "body": "The form marks the values saved and drops k1, so the next change gets a new key.", "reqs": ["FR-1"]}}
+    </script>
+  </figure>
+  <p>The key of a form has two states. A nested form has its own key, because its save is its own request (<code class="path">packages/ember/src/components/form.gts:421</code>).</p>
+  <figure class="uml" id="fig-key-states" data-title="The key of one form" data-new>
+    <script type="text/x-mermaid">
+      stateDiagram-v2
+        [*] --> NoKey
+        NoKey --> Active: first save of a submission
+        Active --> Active: failed save, no change
+        Active --> NoKey: saved
+        Active --> NoKey: reset
+        Active --> NoKey: committed change
+        Active --> NoKey: 422 key reused
+    </script>
+    <script type="application/json" class="uml-details">
+      {"NoKey": {"title": "No key", "summary": "No save is pending.", "body": "The next save makes a new random key.", "reqs": ["FR-1"]},
+       "Active": {"title": "Active", "summary": "One key for one payload.", "body": "Each save of this form sends this key until the payload changes or the save succeeds. A retry after a partial failure of a form tree sends the same key for each form.", "reqs": ["FR-1", "FR-2", "FR-5"]}}
+    </script>
+  </figure>
+  <p>On the server, a record moves through four states. Each store makes the claim atomic: <code>SET NX PX</code> in Redis, a unique primary key with <code>INSERT … ON CONFLICT DO NOTHING</code> (Postgres) or <code>INSERT IGNORE</code> (MySQL) in SQL, and a lock in memory.</p>
+  <figure class="uml" id="fig-record-states" data-title="A record in the store" data-new>
+    <script type="text/x-mermaid">
+      stateDiagram-v2
+        [*] --> InFlight: claim
+        InFlight --> Completed: 2xx to 4xx response saved
+        InFlight --> Released: 5xx response or exception
+        InFlight --> Released: lock timeout
+        Completed --> Expired: after the ttl
+        Released --> [*]
+        Expired --> [*]
+    </script>
+    <script type="application/json" class="uml-details">
+      {"InFlight": {"title": "In flight", "summary": "The handler runs.", "body": "A request with the same scoped key and fingerprint gets 409 with Retry-After: 1. A different fingerprint gets 422.", "reqs": ["FR-8", "FR-9"]},
+       "Completed": {"title": "Completed", "summary": "The response is saved.", "body": "A retry with the same fingerprint gets a replay. 408, 425 and 429 responses are not saved: they release the record.", "reqs": ["FR-6", "FR-7"]},
+       "Released": {"title": "Released", "summary": "The record is deleted.", "body": "A 5xx response or an exception deletes the record, so a retry runs the handler again. With saveServerErrors: true, a 5xx response is saved as Stripe does. A lock older than lockTimeout (60 s) can be claimed again.", "reqs": ["FR-12", "FR-13"]},
+       "Expired": {"title": "Expired", "summary": "Deleted after the ttl.", "body": "Redis expires the key. The SQL store deletes rows past expires_at on each claim, in batches of 100. Default ttl: 24 hours.", "reqs": ["FR-13", "NFR-2"]}}
+    </script>
+  </figure>
+  <h3 id="proposed-rules">Server rules for each request</h3>
+  <ol>
+    <li>Skip a method that is not in <code>methods</code> (default <code>POST</code> and <code>PATCH</code>).</li>
+    <li>No header: if the route is required, answer 400 <code>missing-key</code>. Else run the handler with no protection.</li>
+    <li>Parse the header as a Structured Field string. Also accept a bare token, because Stripe-style clients send one. A key that is not 16 to 255 characters of <code>[A-Za-z0-9._:-]</code> gets 400 <code>invalid-key</code>.</li>
+    <li>Make the store key: hex SHA-256 of the scope, the method, the path and the key, with a line feed between each part.</li>
+    <li>Compute the fingerprint: hex SHA-256 of the method, the request target and the body. For <code>multipart/form-data</code>, hash the parts in order without the boundary, because a browser makes a new boundary for each send.</li>
+    <li>Claim the record, then act on the result: run the handler, replay, answer 409 <code>in-progress</code>, or answer 422 <code>key-reused</code>.</li>
+    <li>After the handler: save or release the record by the status (<a href="#fig-record-states">record states</a>).</li>
+  </ol>
+  <p>Each error is an RFC 9457 problem (<code>application/problem+json</code>). Its <code>type</code> is a link to the guide page, for example <code>https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md#key-reused</code>, and its <code>title</code> is the title of the draft example.</p>
+  <h3 id="proposed-packages">The 17 middlewares</h3>
+  <p>The middlewares live in this repo, in the layout of Scribe: npm packages in <code>packages/</code>, the other languages in <code>ruby/</code>, <code>python/</code>, <code>php/</code>, <code>java/</code>, <code>dotnet/</code> and <code>go/</code>. The list is each back-end framework with 4% or more of the Stack Overflow 2025 survey, plus Koa, Fastify, Hono and Go. The package names are proposals (<a href="#open-questions">open questions</a>).</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Language</th><th>Framework</th><th>Package</th><th>How it mounts</th><th>2025 survey</th></tr></thead>
+    <tbody>
+      <tr><td>TypeScript</td><td>Express</td><td><code>@ember-formwright/idempotency-express</code></td><td><code>app.use(idempotency({ store }))</code></td><td>19.9%</td></tr>
+      <tr><td>TypeScript</td><td>Fastify</td><td><code>@ember-formwright/idempotency-fastify</code></td><td>Plugin with <code>preHandler</code> and <code>onSend</code> hooks</td><td>Not in the summary</td></tr>
+      <tr><td>TypeScript</td><td>Koa</td><td><code>@ember-formwright/idempotency-koa</code></td><td><code>app.use(idempotency({ store }))</code></td><td>Not in the summary</td></tr>
+      <tr><td>TypeScript</td><td>NestJS</td><td><code>@ember-formwright/idempotency-nest</code></td><td><code>IdempotencyModule.forRoot()</code>, <code>@Idempotent()</code></td><td>6.7%</td></tr>
+      <tr><td>TypeScript</td><td>Hono, Bun, Deno, Workers</td><td><code>@ember-formwright/idempotency</code> (Fetch API)</td><td><code>app.use(idempotency({ store }))</code></td><td>Deno 4.0%</td></tr>
+      <tr><td>TypeScript</td><td>Next.js route handlers</td><td><code>@ember-formwright/idempotency-next</code></td><td><code>export const POST = withIdempotency(handler)</code></td><td>20.8%</td></tr>
+      <tr><td>Ruby</td><td>Rails, and each Rack app</td><td>gem <code>formwright-idempotency</code></td><td>Railtie, <code>idempotent only: :create</code></td><td>5.9%</td></tr>
+      <tr><td>Python</td><td>Django</td><td><code>formwright-idempotency[django]</code></td><td><code>MIDDLEWARE</code> entry, <code>@idempotent</code></td><td>12.6%</td></tr>
+      <tr><td>Python</td><td>FastAPI and Starlette</td><td><code>formwright-idempotency[asgi]</code></td><td><code>app.add_middleware(IdempotencyMiddleware)</code></td><td>14.8%</td></tr>
+      <tr><td>Python</td><td>Flask</td><td><code>formwright-idempotency[wsgi]</code></td><td>WSGI middleware, <code>@idempotent</code></td><td>14.4%</td></tr>
+      <tr><td>PHP</td><td>Laravel</td><td><code>formwright/idempotency-laravel</code></td><td>Route middleware <code>idempotent</code></td><td>8.9%</td></tr>
+      <tr><td>PHP</td><td>Symfony</td><td><code>formwright/idempotency-symfony</code></td><td>Bundle with a kernel event subscriber</td><td>4.0%</td></tr>
+      <tr><td>Java</td><td>Spring Boot</td><td><code>idempotency-spring-boot-starter</code></td><td>Auto-configured filter, <code>@Idempotent</code></td><td>14.7%</td></tr>
+      <tr><td>C#</td><td>ASP.NET Core</td><td><code>Formwright.Idempotency.AspNetCore</code></td><td><code>app.UseIdempotency()</code>, <code>.RequireIdempotency()</code></td><td>19.7%</td></tr>
+      <tr><td>Go</td><td>net/http, chi</td><td><code>…/go/idempotency</code></td><td><code>func(http.Handler) http.Handler</code></td><td>Not in the summary</td></tr>
+      <tr><td>Go</td><td>Gin</td><td><code>…/go/idempotency/gin</code></td><td><code>r.Use(ginidem.New(opts))</code></td><td>Not in the summary</td></tr>
+      <tr><td>Go</td><td>Echo</td><td><code>…/go/idempotency/echo</code></td><td><code>e.Use(echoidem.New(opts))</code></td><td>Not in the summary</td></tr>
+    </tbody>
+  </table></div>
+  <p>Each language has one engine and three stores. Each store uses the data layer of the framework where one exists. The SQL stores use ActiveRecord, the Django ORM, SQLAlchemy Core, the Laravel query builder, Doctrine DBAL, Spring JDBC, EF Core and <code>database/sql</code>. In PHP, the memory store is for tests only, because PHP-FPM shares no memory between requests.</p>
+</section>
+
+<section id="ui">
+  <h2>User interface and prior art</h2>
+  <p class="no-ui">No new screen. The only visible change is one new message in the existing <code>f.Errors</code> block (<a href="#FR-5">FR-5</a>), which announces it with <code>aria-live</code>.</p>
+  <h3 id="ui-prior">Prior art</h3>
+  <p>The IETF draft gives the header, the status codes and the problem bodies. Stripe is the best-known API that uses the header, and its rules give the defaults for the ttl and the saved responses.</p>
+  <div class="priors">
+    <article class="prior" data-kind="standard">
+      <h3>IETF draft: The Idempotency-Key HTTP Header Field</h3>
+      <p class="prior-where">draft-ietf-httpapi-idempotency-key-header-09, 21 November 2026, a working group document of HTTPAPI</p>
+      <div class="prior-shot"><img alt="A sketch of two exchanges: a POST with an Idempotency-Key header answered 201, and the same POST answered 409 Conflict while the first one runs." src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 200'%3E%3Crect width='640' height='200' fill='%23f4f3f0'/%3E%3Crect x='30' y='30' width='270' height='140' rx='8' fill='%23fff' stroke='%23dcdad5'/%3E%3Ctext x='45' y='60' font-family='monospace' font-size='13' fill='%23333'%3EPOST /orders%3C/text%3E%3Ctext x='45' y='85' font-family='monospace' font-size='12' fill='%23555'%3EIdempotency-Key: 'k1'%3C/text%3E%3Ctext x='45' y='130' font-family='monospace' font-size='13' fill='%23333'%3E201 Created%3C/text%3E%3Crect x='340' y='30' width='270' height='140' rx='8' fill='%23fff' stroke='%23dcdad5'/%3E%3Ctext x='355' y='60' font-family='monospace' font-size='13' fill='%23333'%3EPOST /orders%3C/text%3E%3Ctext x='355' y='85' font-family='monospace' font-size='12' fill='%23555'%3EIdempotency-Key: 'k1'%3C/text%3E%3Ctext x='355' y='130' font-family='monospace' font-size='13' fill='%23333'%3E409 Conflict%3C/text%3E%3C/svg%3E"></div>
+      <p>The header is a Structured Field string. A UUID is the recommended key. A missing key on a route that requires it gets 400. A key with a different payload gets 422. A retry while the first request runs gets 409. The fingerprint is optional, and the resource defines it.</p>
+      <p><b>Take:</b> The syntax, the three status codes, RFC 9457 problem bodies, and a scope key that joins the key with data of the client.</p>
+      <p><b>Avoid:</b> Only the <code>Link</code> header form of the errors. A problem body is easier to read in a form error handler.</p>
+      <p><a class="source" href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/">Source</a></p>
+    </article>
+    <article class="prior" data-kind="competitor">
+      <h3>Stripe API: idempotent requests</h3>
+      <p class="prior-where">Stripe API reference, API v1</p>
+      <div class="prior-shot"><img alt="A sketch of a retry: the same POST with the same key gets the same saved 201 response, and the record expires after 24 hours." src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 200'%3E%3Crect width='640' height='200' fill='%23f4f3f0'/%3E%3Crect x='30' y='40' width='180' height='120' rx='8' fill='%23fff' stroke='%23dcdad5'/%3E%3Ctext x='120' y='95' font-family='sans-serif' font-size='14' text-anchor='middle' fill='%23333'%3ERetry with key%3C/text%3E%3Crect x='230' y='40' width='180' height='120' rx='8' fill='%23fff' stroke='%23dcdad5'/%3E%3Ctext x='320' y='95' font-family='sans-serif' font-size='14' text-anchor='middle' fill='%23333'%3ESaved 201%3C/text%3E%3Crect x='430' y='40' width='180' height='120' rx='8' fill='%23fff' stroke='%23dcdad5'/%3E%3Ctext x='520' y='95' font-family='sans-serif' font-size='14' text-anchor='middle' fill='%23333'%3EExpires in 24 h%3C/text%3E%3C/svg%3E"></div>
+      <p>Each POST accepts a key of up to 255 characters. Stripe saves the status and the body of the first request after the endpoint starts, also a 500, and returns them for a retry. It compares the parameters and gives an error when they differ. Keys can be removed after 24 hours.</p>
+      <p><b>Take:</b> 255 characters as the maximum, 24 hours as the default ttl, and the parameter compare. Also take this rule: a validation failure or a concurrent request saves no result.</p>
+      <p><b>Avoid:</b> A saved 500 as the default. A user who retries a transient 500 then gets the same 500 for 24 hours. Here it is the option <code>saveServerErrors</code>.</p>
+      <p><a class="source" href="https://docs.stripe.com/api/idempotent_requests">Source</a></p>
+    </article>
+  </div>
+</section>
+
+<section id="requirements">
+  <h2>Requirements</h2>
+  <p>A functional requirement is <code>FR-n</code>. A non-functional requirement is <code>NFR-n</code>. FR-1 to FR-5 are the client. FR-6 to FR-15 are the server, and each middleware must meet them.</p>
+  <article class="req" id="FR-1">
+    <h3><span class="req-id">FR-1</span>The form keeps one key for each payload</h3>
+    <p>The form makes a key at the first save of a submission. It keeps the key while saves fail and no field changes. It drops the key after a successful submission, a reset, a committed change, or a 422 <code>key-reused</code>.</p>
+    <ul class="ac">
+      <li><b>Given</b> a form whose first save failed with a network error<br><b>When</b> the user submits again with no change<br><b>Then</b> the second save gets the same <code>idempotencyKey</code> as the first<br></li>
+      <li><b>Given</b> a form whose first save failed<br><b>When</b> the user changes a field and submits again<br><b>Then</b> the second save gets a new key<br></li>
+      <li><b>Given</b> a form whose save succeeded<br><b>When</b> the user changes a field and submits<br><b>Then</b> the save gets a new key<br></li>
+      <li><b>Given</b> the chaos server of the test app, which drops 1 response in 5 after it saves<br><b>When</b> a test submits 100 orders and retries each failure<br><b>Then</b> the server has 100 orders<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-2">
+    <h3><span class="req-id">FR-2</span>Each form of a tree has its own key</h3>
+    <p>A root form and each nested form keep their own key, because each save is its own request. A failure of one save keeps the keys of all forms in the tree.</p>
+    <ul class="ac">
+      <li><b>Given</b> an order form with a nested address form<br><b>When</b> the order saves and the address save fails<br><b>And</b> the user submits again<br><b>Then</b> the order save gets the same key as before<br><b>And</b> the address save gets the same key as before<br><b>But</b> the two keys are different<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-3">
+    <h3><span class="req-id">FR-3</span>Each save gets the key</h3>
+    <p><code>@onSubmit</code> and <code>ModelAdapter.save</code> get a second argument, <code>{ idempotencyKey }</code>. <code>f.state.idempotencyKey</code> reads the current key. <code>idempotencyHeaders(key)</code> returns the header with the value as a Structured Field string.</p>
+    <ul class="ac">
+      <li><b>Given</b> a form with <code>@onSubmit</code><br><b>When</b> the user submits<br><b>Then</b> <code>@onSubmit</code> gets the model and <code>{ idempotencyKey }</code>, and the key is a UUID<br></li>
+      <li><b>Given</b> the key <code>8e03978e-40d5-43e8-bc93-6894a57f9324</code><br><b>When</b> the app calls <code>idempotencyHeaders(key)</code><br><b>Then</b> the result is <code>{ 'Idempotency-Key': '"8e03978e-40d5-43e8-bc93-6894a57f9324"' }</code><br></li>
+      <li><b>Given</b> a custom adapter whose <code>save</code> takes one parameter<br><b>When</b> the user submits<br><b>Then</b> the save works as in version 4<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-4">
+    <h3><span class="req-id">FR-4</span>The WarpDrive adapter sends the header</h3>
+    <p>With <code>idempotencyHandler</code> in the request manager, a create or an update from a form sends the key. The handler retries a 409 <code>in-progress</code> after <code>Retry-After</code>, 3 times at most.</p>
+    <ul class="ac">
+      <li><b>Given</b> a store with <code>idempotencyHandler</code> before <code>Fetch</code><br><b>When</b> a form saves a new record<br><b>Then</b> the <code>POST</code> has the <code>Idempotency-Key</code> header with the key of the form<br></li>
+      <li><b>Given</b> a server that answers 409 <code>in-progress</code> with <code>Retry-After: 1</code>, then 201<br><b>When</b> a form saves<br><b>Then</b> the save succeeds after one retry<br><b>And</b> the Submit button stays busy during the wait<br></li>
+      <li><b>Given</b> a store with no <code>idempotencyHandler</code><br><b>When</b> a form saves<br><b>Then</b> the request has no <code>Idempotency-Key</code> header<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-5">
+    <h3><span class="req-id">FR-5</span>The form shows a key conflict</h3>
+    <p>A 422 <code>key-reused</code> problem becomes an <code>IdempotencyError</code>. The form drops the key and shows the message <code>formwright.form.keyReused</code> in <code>f.Errors</code>. <code>@failedSubmit</code> gets the error.</p>
+    <ul class="ac">
+      <li><b>Given</b> a server that answers 422 with the type <code>…/idempotency.md#key-reused</code><br><b>When</b> the user submits<br><b>Then</b> <code>f.Errors</code> shows "This form changed since the last try. Submit again."<br><b>And</b> the next submit sends a new key<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-6">
+    <h3><span class="req-id">FR-6</span>A new key runs the handler one time and saves the response</h3>
+    <p>For a scoped key that the store does not have, the middleware claims the key and runs the handler. Then it saves the status, the allowed headers and the body.</p>
+    <ul class="ac">
+      <li><b>Given</b> no record for the key <code>k1</code><br><b>When</b> a client sends <code>POST /orders</code> with <code>k1</code><br><b>Then</b> the handler runs one time<br><b>And</b> the client gets the response of the handler with no <code>Idempotent-Replayed</code> header<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-7">
+    <h3><span class="req-id">FR-7</span>A retry gets the saved response</h3>
+    <p>For a completed record with the same fingerprint, the middleware answers with the saved response and the header <code>Idempotent-Replayed: true</code>. The handler does not run.</p>
+    <ul class="ac">
+      <li><b>Given</b> a completed record for <code>k1</code> with the response 201 and <code>Location: /orders/41</code><br><b>When</b> a client sends the same request with <code>k1</code><br><b>Then</b> the client gets 201, <code>Location: /orders/41</code>, the same body and <code>Idempotent-Replayed: true</code><br><b>And</b> the handler count stays at 1<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-8">
+    <h3><span class="req-id">FR-8</span>A retry during the first request gets 409</h3>
+    <p>For an in-flight record with the same fingerprint, the middleware answers 409 <code>in-progress</code> with <code>Retry-After: 1</code>.</p>
+    <ul class="ac">
+      <li><b>Given</b> a request with <code>k1</code> to a route that takes 2 seconds<br><b>When</b> a second request with <code>k1</code> arrives after 100 ms<br><b>Then</b> the second request gets 409 with <code>application/problem+json</code> and <code>Retry-After: 1</code><br><b>And</b> the handler count is 1<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-9">
+    <h3><span class="req-id">FR-9</span>A key with a different payload gets 422</h3>
+    <p>For a record with a different fingerprint, the middleware answers 422 <code>key-reused</code>. It does not return the saved response.</p>
+    <ul class="ac">
+      <li><b>Given</b> a completed record for <code>k1</code> from the body <code>{"qty":1}</code><br><b>When</b> a client sends the body <code>{"qty":2}</code> with <code>k1</code><br><b>Then</b> the client gets 422 with the problem type <code>key-reused</code><br><b>And</b> the handler does not run<br></li>
+      <li><b>Given</b> two multipart requests with the same parts and different boundaries<br><b>When</b> the middleware computes their fingerprints<br><b>Then</b> the fingerprints are equal<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-10">
+    <h3><span class="req-id">FR-10</span>A missing or bad key gets 400</h3>
+    <p>A route marked required refuses a request with no key. Each route refuses a key that does not match the published format.</p>
+    <ul class="ac">
+      <li><b>Given</b> a route marked required<br><b>When</b> a client sends <code>POST</code> with no key<br><b>Then</b> the client gets 400 with the problem type <code>missing-key</code><br></li>
+      <li><b>Given</b> any protected route<br><b>When</b> a client sends the key <code>abc</code><br><b>Then</b> the client gets 400 with the problem type <code>invalid-key</code><br></li>
+      <li><b>Given</b> a route that is not required<br><b>When</b> a client sends <code>POST</code> with no key<br><b>Then</b> the handler runs as with no middleware<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-11">
+    <h3><span class="req-id">FR-11</span>A key is scoped to the principal, the method and the path</h3>
+    <p>The <code>scope</code> hook gives the principal. The default is the user of the framework where it has a standard. Examples are Django <code>request.user</code>, Laravel <code>Auth::id()</code>, Spring Security, ASP.NET Core <code>HttpContext.User</code>, Warden in Rack, <code>req.user</code> in Express and NestJS. With no user, the default is a SHA-256 of the <code>Authorization</code> header. With neither, the scope is <code>anonymous</code>.</p>
+    <ul class="ac">
+      <li><b>Given</b> a completed record for user A with <code>k1</code><br><b>When</b> user B sends the same request with <code>k1</code><br><b>Then</b> the handler runs for user B<br><b>And</b> user B does not get the response of user A<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-12">
+    <h3><span class="req-id">FR-12</span>A server error releases the key</h3>
+    <p>A 5xx response, a 408, 425 or 429 response, or an exception deletes the record, so a retry runs the handler again. With <code>saveServerErrors: true</code>, the middleware saves a 5xx response as Stripe does.</p>
+    <ul class="ac">
+      <li><b>Given</b> a route that answers 500 one time, then 201<br><b>When</b> a client sends <code>k1</code> two times<br><b>Then</b> the second request gets 201<br><b>And</b> the handler count is 2<br></li>
+      <li><b>Given</b> <code>saveServerErrors: true</code> and the same route<br><b>When</b> a client sends <code>k1</code> two times<br><b>Then</b> the second request gets the saved 500 with <code>Idempotent-Replayed: true</code><br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-13">
+    <h3><span class="req-id">FR-13</span>Records and locks expire</h3>
+    <p>A completed record expires after <code>ttl</code> (default 24 hours). An in-flight lock expires after <code>lockTimeout</code> (default 60 seconds), and the next request can claim it.</p>
+    <ul class="ac">
+      <li><b>Given</b> a completed record for <code>k1</code> that is 24 hours and 1 second old<br><b>When</b> a client sends the same request with <code>k1</code><br><b>Then</b> the handler runs again<br></li>
+      <li><b>Given</b> an in-flight record whose lock is 61 seconds old<br><b>When</b> a client sends the same request with <code>k1</code><br><b>Then</b> the request claims the record and the handler runs<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-14">
+    <h3><span class="req-id">FR-14</span>Each language has a memory, a Redis and a SQL store</h3>
+    <p>The three stores of each language implement one store interface with an atomic claim, and pass one store suite.</p>
+    <ul class="ac">
+      <li><b>Given</b> 50 requests with the same key that start at the same time<br><b>When</b> they arrive at two processes that share a Redis store or a SQL store<br><b>Then</b> one request runs the handler<br><b>And</b> each other request gets 409 or a replay<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-15">
+    <h3><span class="req-id">FR-15</span>Each middleware passes the shared suites</h3>
+    <p>Each of the 17 middlewares ships a conformance app. The conformance suite runs against each app in CI. Each engine passes the key and fingerprint vectors in its unit tests.</p>
+    <ul class="ac">
+      <li><b>Given</b> the conformance app of a middleware, started by its <code>servers.d</code> entry<br><b>When</b> <code>pnpm conformance --server &lt;name&gt;</code> runs<br><b>Then</b> each case passes<br></li>
+      <li><b>Given</b> <code>protocol/vectors/fingerprint.json</code><br><b>When</b> the unit tests of each engine run<br><b>Then</b> each engine computes each expected fingerprint<br></li>
+    </ul>
+  </article>
+  <article class="req" id="NFR-1">
+    <h3><span class="req-id">NFR-1</span>The middleware adds 2 ms or less (memory) and 5 ms or less (Redis, SQL)</h3>
+    <p>The added time at the 95th percentile, from the same requests with and without the middleware. The store runs on the same host. The body is 10 KiB.</p>
+    <ul class="ac">
+      <li><b>Given</b> the conformance app of a middleware and 1,000 requests with new keys<br><b>When</b> <code>pnpm conformance --bench</code> runs<br><b>Then</b> the 95th percentile of the added time is 2 ms or less with memory<br><b>And</b> 5 ms or less with Redis and with SQL<br></li>
+    </ul>
+  </article>
+  <article class="req" id="NFR-2">
+    <h3><span class="req-id">NFR-2</span>A record keeps only what a replay needs</h3>
+    <p>The store key is a SHA-256 hash of the scope and the key. A record keeps only the allowed headers: <code>Content-Type</code>, <code>Content-Language</code>, <code>Location</code>, <code>ETag</code>, <code>Last-Modified</code>, <code>Cache-Control</code> and <code>Link</code>, plus the names in <code>saveHeaders</code>. It never keeps <code>Set-Cookie</code>. A body over <code>maxResponseBytes</code> (default 1 MiB) is not saved.</p>
+    <ul class="ac">
+      <li><b>Given</b> a handler that sets <code>Set-Cookie</code> and <code>Location</code><br><b>When</b> a client sends a retry with the same key<br><b>Then</b> the replay has <code>Location</code><br><b>But</b> the replay has no <code>Set-Cookie</code><br></li>
+    </ul>
+  </article>
+  <article class="req" id="NFR-3">
+    <h3><span class="req-id">NFR-3</span>The client part adds no dependency and 0.5 KiB or less</h3>
+    <p>Measured as the gzip size of <code>packages/ember/dist</code> before and after the change.</p>
+    <ul class="ac">
+      <li><b>Given</b> the build of <code>@ember-formwright/ember</code><br><b>When</b> CI compares the gzip size with the last release<br><b>Then</b> it grew by 512 bytes or less<br><b>And</b> <code>package.json</code> has no new dependency<br></li>
+    </ul>
+  </article>
+  <article class="req" id="NFR-4">
+    <h3><span class="req-id">NFR-4</span>The conflict message is accessible</h3>
+    <p>The message of FR-5 is in the <code>aria-live</code> region of <code>f.Errors</code>, and it is translatable.</p>
+    <ul class="ac">
+      <li><b>Given</b> a form that got a 422 <code>key-reused</code><br><b>When</b> the render test runs its axe audit<br><b>Then</b> the audit has no violation<br><b>And</b> the message is in <code>messages.keyReused</code> for the translation catalogs<br></li>
+    </ul>
+  </article>
+  <article class="req" id="NFR-5">
+    <h3><span class="req-id">NFR-5</span>Each middleware supports the two newest majors of its framework</h3>
+    <p><code>protocol/support.json</code> lists the framework versions and the language versions. CI tests each middleware on each listed version.</p>
+    <ul class="ac">
+      <li><b>Given</b> a framework with a new major version<br><b>When</b> a maintainer adds it to <code>support.json</code><br><b>Then</b> CI runs the conformance suite on it and on the version before it<br></li>
+    </ul>
+  </article>
+</section>
+
+<section id="data-api">
+  <h2>Data model and API changes</h2>
+  <div class="data-model">
+    <h3 id="data-model">Data model</h3>
+    <p>One new record, in the store of the app. Formwright adds no table to the app schema unless the app uses the SQL store.</p>
+    <figure class="uml" id="fig-model" data-title="The record of one scoped key" data-new>
+      <script type="text/x-mermaid">
+        erDiagram
+          IDEMPOTENCY_RECORD {
+            string store_key PK
+            string fingerprint
+            string state
+            int status
+            json headers
+            bytes body
+            datetime locked_until
+            datetime expires_at
+            datetime created_at
+          }
+      </script>
+      <script type="application/json" class="uml-details">
+        {"IDEMPOTENCY_RECORD": {"title": "Idempotency record (new)", "summary": "One scoped key.", "body": "store_key is the hex SHA-256 of the scope, the method, the path and the key. state is in_flight or completed. status, headers and body are null while in flight. In Redis it is one hash under formwright:idem:<store_key>, with the expiry on the key.", "why": "The app has no place that links a retry to the first request. The middleware needs it to replay a response and to detect a concurrent retry.", "reqs": ["FR-6", "FR-7", "FR-8", "FR-13", "NFR-2"]}}
+      </script>
+    </figure>
+    <p>The SQL store ships one migration for each data layer. Ruby has a Rails generator, and Python has a Django migration and an Alembic script. PHP has a Laravel migration and a Doctrine migration. Spring gets a Flyway and Liquibase SQL file, .NET gets an EF Core migration, and Node and Go get a SQL file. The table name is <code>idempotency_records</code>. There is no backfill.</p>
+  </div>
+  <div class="api">
+    <h3 id="api">API</h3>
+    <p>Two HTTP behaviours of each protected route, four library functions, and one command.</p>
+    <details class="endpoint" id="api-1" data-change="changed" data-reqs="FR-6 FR-7">
+      <summary><span class="method">POST</span><code class="route">/orders</code><span class="purpose">Any POST or PATCH route behind a middleware: a first request and a replay</span></summary>
+      <div class="semantics"><p>The route of the app does not change. The middleware runs before it. A first request gets the response of the handler. A retry with the same scoped key and fingerprint gets the saved response with <code>Idempotent-Replayed: true</code>. A cross-origin API must allow the request header <code>Idempotency-Key</code> and expose <code>Idempotent-Replayed</code> in its CORS setup.</p></div>
+      <div class="exchange">
+        <div><div class="overline">Request</div><pre class="request"><code>POST /orders
+Content-Type: application/json
+<ins>Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"</ins>
+
+{"sku": "TBL-OAK-180", "qty": 1}</code></pre></div>
+        <div><div class="overline">Response</div><pre class="response"><code>201 Created
+Location: /orders/41
+<ins>Idempotent-Replayed: true</ins>   (the retry only)
+
+{"id": 41, "sku": "TBL-OAK-180", "qty": 1}</code></pre></div>
+      </div>
+    </details>
+    <details class="endpoint" id="api-2" data-change="changed" data-reqs="FR-8 FR-9 FR-10">
+      <summary><span class="method">PATCH</span><code class="route">/orders/{id}</code><span class="purpose">The problem responses of a protected route</span></summary>
+      <div class="semantics"><p>400 <code>missing-key</code> for a required route with no key. 400 <code>invalid-key</code> for a key out of the format. 409 <code>in-progress</code> with <code>Retry-After: 1</code> while the first request runs. 422 <code>key-reused</code> for a different fingerprint. Each body is <code>application/problem+json</code>, and the handler does not run.</p></div>
+      <div class="exchange">
+        <div><div class="overline">Request</div><pre class="request"><code>PATCH /orders/41
+Content-Type: application/json
+Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
+
+{"qty": 2}</code></pre></div>
+        <div><div class="overline">Response</div><pre class="response"><code><ins>422 Unprocessable Content</ins>
+<ins>Content-Type: application/problem+json</ins>
+
+<ins>{"type": "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md#key-reused",</ins>
+<ins> "title": "Idempotency-Key is already used",</ins>
+<ins> "status": 422}</ins></code></pre></div>
+      </div>
+    </details>
+    <details class="endpoint" id="api-3" data-change="changed" data-reqs="FR-3" data-kind="function">
+      <summary><code class="signature">ModelAdapter.save(model, context)</code><span class="purpose">The adapter gets the key</span></summary>
+      <div class="semantics"><p>The form calls the save of the adapter with a <code>SaveContext</code>. <code>@onSubmit</code> gets the same second argument. An adapter or a callback with one parameter works as before.</p></div>
+      <div class="exchange">
+        <div><div class="overline">Call</div><pre class="request"><code>interface ModelAdapter&lt;M&gt; {
+<del>  save?(model: M): unknown</del>
+<ins>  save?(model: M, context: SaveContext): unknown</ins>
+}
+<ins>interface SaveContext { readonly idempotencyKey: string }</ins></code></pre></div>
+        <div><div class="overline">Return</div><pre class="response"><code>unknown  (a promise that the form awaits, as today)</code></pre></div>
+      </div>
+    </details>
+    <details class="endpoint" id="api-4" data-change="added" data-reqs="FR-3 FR-5" data-kind="function">
+      <summary><code class="signature">idempotencyHeaders(key): Record&lt;string, string&gt;</code><span class="purpose">The header for fetch, and the error class</span></summary>
+      <div class="semantics"><p>Exported from <code>@ember-formwright/ember</code>. <code>idempotencyHeaders</code> writes the key as a Structured Field string. <code>IdempotencyError.from(response)</code> reads a problem body of the protocol and returns an error with <code>type</code>, <code>status</code> and <code>retryAfter</code>, or null.</p></div>
+      <div class="exchange">
+        <div><div class="overline">Call</div><pre class="request"><code>save = (order, { idempotencyKey }) =&gt;
+  fetch('/orders', {
+    method: 'POST',
+    headers: { ...idempotencyHeaders(idempotencyKey), 'Content-Type': 'application/json' },
+    body: JSON.stringify(order),
+  })</code></pre></div>
+        <div><div class="overline">Return</div><pre class="response"><code>{ 'Idempotency-Key': '"8e03978e-40d5-43e8-bc93-6894a57f9324"' }</code></pre></div>
+      </div>
+    </details>
+    <details class="endpoint" id="api-5" data-change="added" data-reqs="FR-4" data-kind="function">
+      <summary><code class="signature">idempotencyHandler: Handler</code><span class="purpose">A WarpDrive request handler that writes the header</span></summary>
+      <div class="semantics"><p>Exported from <code>@ember-formwright/warp-drive</code>. It reads the key that the adapter passes with the save, and adds the header to a create or an update request. It retries a 409 <code>in-progress</code> after <code>Retry-After</code>, 3 times at most. How the key reaches the request is the subject of <a href="#FW-1">FW-1</a>.</p></div>
+      <div class="exchange">
+        <div><div class="overline">Call</div><pre class="request"><code>import { idempotencyHandler } from '@ember-formwright/warp-drive'
+
+manager.use([idempotencyHandler, Fetch])</code></pre></div>
+        <div><div class="overline">Return</div><pre class="response"><code>POST /api/orders
+Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"</code></pre></div>
+      </div>
+    </details>
+    <details class="endpoint" id="api-6" data-change="added" data-reqs="FR-6 FR-10 FR-11 FR-12 FR-13" data-kind="function">
+      <summary><code class="signature">idempotency(options)</code><span class="purpose">The middleware factory, with the same options in each language</span></summary>
+      <div class="semantics"><p>Each language spells the options in its own case style (<code>lock_timeout</code> in Ruby and Python). Only <code>store</code> has no default.</p></div>
+      <div class="exchange">
+        <div><div class="overline">Call</div><pre class="request"><code>// Express
+app.use(idempotency({ store: new RedisStore(redis), required: ['/payments'] }))
+
+# Rails: config/application.rb
+config.idempotency.store = Formwright::Idempotency::ActiveRecordStore.new
+
+# Django: settings.py
+MIDDLEWARE += ["formwright_idempotency.django.IdempotencyMiddleware"]
+FORMWRIGHT_IDEMPOTENCY = {"STORE": "formwright_idempotency.stores.RedisStore"}
+
+// Spring Boot: application.yml
+formwright.idempotency.store: redis</code></pre></div>
+        <div><div class="overline">Return</div><pre class="response"><code>options and defaults
+  store              (none: required)
+  scope(request)     the user of the framework, else Authorization, else "anonymous"
+  methods            ["POST", "PATCH"]
+  required           false  (true, or a list of paths)
+  ttl                24 h
+  lockTimeout        60 s
+  saveServerErrors   false
+  maxBodyBytes       10 MiB  (bigger bodies pass with no protection, and log a warning)
+  maxResponseBytes   1 MiB
+  saveHeaders        []
+  onEvent(event)     claimed | replayed | in-progress | key-reused | missing-key | invalid-key | released</code></pre></div>
+      </div>
+    </details>
+    <details class="endpoint" id="api-7" data-change="added" data-reqs="FR-14" data-kind="function">
+      <summary><code class="signature">IdempotencyStore.claim(storeKey, fingerprint, lockTimeout)</code><span class="purpose">The store interface</span></summary>
+      <div class="semantics"><p>One interface in each language, with three calls. <code>claim</code> is atomic. <code>complete</code> and <code>release</code> act only when the lock token of the caller matches, so a request whose lock expired cannot overwrite a newer one.</p></div>
+      <div class="exchange">
+        <div><div class="overline">Call</div><pre class="request"><code>claim(storeKey, fingerprint, lockTimeout) -&gt; Claim
+complete(storeKey, token, response, ttl) -&gt; void
+release(storeKey, token) -&gt; void</code></pre></div>
+        <div><div class="overline">Return</div><pre class="response"><code>Claim =
+  { outcome: "claimed", token }
+  { outcome: "in-flight", fingerprint }
+  { outcome: "completed", fingerprint, response }</code></pre></div>
+      </div>
+    </details>
+    <details class="endpoint" id="api-8" data-change="added" data-reqs="FR-15 NFR-1" data-kind="command">
+      <summary><code class="signature">pnpm conformance [--server &lt;name&gt;] [--bench]</code><span class="purpose">Run the conformance suite against the conformance apps</span></summary>
+      <div class="semantics"><p>Reads each entry of <code>packages/idempotency-conformance/servers.d/</code>, starts the app, and runs the suite over HTTP. An entry that needs Redis or a database runs only when its URL variable is set. <code>--bench</code> also measures NFR-1.</p></div>
+      <div class="exchange">
+        <div><div class="overline">Command</div><pre class="request"><code>FW_IDEM_REDIS_URL=redis://127.0.0.1:6379 pnpm conformance --server django-redis</code></pre></div>
+        <div><div class="overline">Output</div><pre class="response"><code>django-redis  42 passed  0 failed  (3.1 s)</code></pre></div>
+      </div>
+    </details>
+    <figure class="uml" id="fig-backend" data-layer="backend" data-title="The server parts of one language" data-new>
+      <script type="text/x-mermaid">
+        classDiagram
+          class IdempotencyOptions {
+            +store IdempotencyStore
+            +scope(request) string
+            +methods List~string~
+            +required boolean
+            +ttl duration
+            +lockTimeout duration
+            +saveServerErrors boolean
+            +maxBodyBytes int
+            +maxResponseBytes int
+            +saveHeaders List~string~
+            +onEvent(event) void
+          }
+          class Engine {
+            +handle(request, next) Response
+            -parseKey(header) string
+            -storeKey(scope, method, path, key) string
+          }
+          class Fingerprint {
+            +of(method, target, contentType, body) string
+          }
+          class Problem {
+            +missingKey() Response
+            +invalidKey() Response
+            +keyReused() Response
+            +inProgress(retryAfter) Response
+          }
+          class IdempotencyStore {
+            <<interface>>
+            +claim(storeKey, fingerprint, lockTimeout) Claim
+            +complete(storeKey, token, response, ttl) void
+            +release(storeKey, token) void
+          }
+          class MemoryStore {
+            -records Map
+            +claim(storeKey, fingerprint, lockTimeout) Claim
+          }
+          class RedisStore {
+            -client RedisClient
+            +claim(storeKey, fingerprint, lockTimeout) Claim
+          }
+          class SqlStore {
+            -db Connection
+            +claim(storeKey, fingerprint, lockTimeout) Claim
+          }
+          class FrameworkMiddleware {
+            +toRequest(native) Request
+            +toNative(response) native
+          }
+          FrameworkMiddleware --> Engine
+          Engine --> IdempotencyOptions
+          Engine --> Fingerprint
+          Engine --> Problem
+          Engine --> IdempotencyStore
+          IdempotencyStore <|.. MemoryStore
+          IdempotencyStore <|.. RedisStore
+          IdempotencyStore <|.. SqlStore
+      </script>
+      <script type="application/json" class="uml-details">
+        {"IdempotencyOptions": {"title": "IdempotencyOptions (new)", "summary": "The options of api-6.", "body": "The same names and defaults in each language.", "why": "One option set lets one guide page and one conformance suite cover 17 middlewares.", "reqs": ["FR-10", "FR-11", "FR-12", "FR-13"]},
+         "Engine": {"title": "Engine (new)", "summary": "The protocol rules.", "body": "Works on a small request and response type of its language, not on a framework type. One engine for each language.", "why": "The rules must be the same for each framework of a language. A framework adapter must not hold logic.", "reqs": ["FR-6", "FR-7", "FR-8", "FR-9", "FR-10", "FR-11", "FR-12"]},
+         "Fingerprint": {"title": "Fingerprint (new)", "summary": "SHA-256 of the request.", "body": "Method, request target and body. For multipart, the parts without the boundary. It reads the body as a stream and gives the bytes back to the framework.", "why": "A key with a different payload must fail with 422, and the hash must be equal in each language.", "reqs": ["FR-9", "FR-15"]},
+         "Problem": {"title": "Problem (new)", "summary": "RFC 9457 bodies.", "body": "The four problem responses with the type links to the guide.", "why": "The client classifies errors by type, so the bodies must be the same in each language.", "reqs": ["FR-8", "FR-9", "FR-10", "FR-5"]},
+         "IdempotencyStore": {"title": "IdempotencyStore (new)", "summary": "The store interface of api-7.", "body": "claim, complete and release.", "why": "Teams have different infrastructure. An interface lets a team write a store for DynamoDB or Memcached.", "reqs": ["FR-14"]},
+         "MemoryStore": {"title": "MemoryStore (new)", "summary": "One process only.", "body": "A map and a lock. For tests and for an app with one process.", "why": "The conformance apps and the unit tests need a store with no service.", "reqs": ["FR-14"]},
+         "RedisStore": {"title": "RedisStore (new)", "summary": "SET NX PX.", "body": "The claim is one SET with NX and PX. complete and release use a Lua script that compares the token.", "why": "Many apps have Redis, and its atomic SET is the cheapest correct claim.", "reqs": ["FR-14", "NFR-1"]},
+         "SqlStore": {"title": "SqlStore (new)", "summary": "The data layer of the framework.", "body": "A unique primary key on store_key. The claim inserts, and takes over a row whose lock expired with one conditional UPDATE.", "why": "Apps with no Redis have a database. A record in the same database can also join the transaction of the handler.", "reqs": ["FR-14", "NFR-1"]},
+         "FrameworkMiddleware": {"title": "FrameworkMiddleware (new)", "summary": "One for each of the 17 frameworks.", "body": "Turns the native request into the engine request, and the engine response into the native response. It also reads the user for the default scope.", "why": "Each framework has its own middleware API and its own place for the body.", "reqs": ["FR-11", "FR-15"]}}
+      </script>
+    </figure>
+  </div>
+  <div class="frontend">
+    <h3 id="frontend">Frontend</h3>
+    <p>The form gets a key for each save. The adapter interface and the WarpDrive adapter get a context. Two small classes are new.</p>
+    <figure class="uml" id="fig-frontend" data-layer="frontend" data-title="The client parts" data-default="proposed">
+      <script type="text/x-mermaid" data-state="current">
+        classDiagram
+          class Form {
+            +inFlight Promise
+            +submit() Promise
+            +runSubmit() Promise
+            +save() Promise
+            +commit(path, value) void
+            +rollback() void
+          }
+          class ModelAdapter {
+            <<interface>>
+            +save(model) unknown
+          }
+          class warpDriveAdapter {
+            +save(record) Promise
+          }
+          Form --> ModelAdapter
+          ModelAdapter <|.. warpDriveAdapter
+      </script>
+      <script type="text/x-mermaid" data-state="proposed">
+        classDiagram
+          class Form {
+            +inFlight Promise
+            +idempotencyKey string
+            +submit() Promise
+            +runSubmit() Promise
+            +save() Promise
+            +commit(path, value) void
+            +rollback() void
+          }
+          class SubmissionKey {
+            +current string
+            +use() string
+            +drop() void
+          }
+          class SaveContext {
+            +idempotencyKey string
+          }
+          class ModelAdapter {
+            <<interface>>
+            +save(model, context) unknown
+          }
+          class warpDriveAdapter {
+            +save(record, context) Promise
+          }
+          class IdempotencyHandler {
+            +request(context, next) Future
+          }
+          class IdempotencyError {
+            +type string
+            +status int
+            +retryAfter int
+            +from(response) IdempotencyError
+          }
+          Form --> SubmissionKey
+          Form --> ModelAdapter
+          Form ..> SaveContext
+          ModelAdapter <|.. warpDriveAdapter
+          warpDriveAdapter ..> IdempotencyHandler
+          IdempotencyHandler ..> IdempotencyError
+          Form ..> IdempotencyError
+      </script>
+      <script type="application/json" class="uml-details">
+        {"Form": {"title": "Form", "summary": "Gets idempotencyKey.", "body": "save() passes the context. commit(), rollback() and a successful runSubmit() drop the key. f.state.idempotencyKey reads it.", "why": "Only the form knows when a payload changes and when a submission succeeds.", "reqs": ["FR-1", "FR-2", "FR-3", "FR-5"], "paths": ["packages/ember/src/components/form.gts:439", "packages/ember/src/components/form.gts:348"]},
+         "ModelAdapter": {"title": "ModelAdapter", "summary": "save gets a second parameter.", "body": "save(model, context). The parameter is optional for an implementation, so adapters of version 4 compile and work.", "why": "The adapter makes the request, so it must get the key.", "reqs": ["FR-3"], "paths": ["packages/ember/src/adapter.ts:13"]},
+         "warpDriveAdapter": {"title": "warpDriveAdapter", "summary": "Passes the key to the save.", "body": "Calls record.save() with the key in the options that FW-1 chooses.", "why": "WarpDrive builds the request, not the adapter, so the key must travel with the save.", "reqs": ["FR-4"], "paths": ["packages/warp-drive/src/index.ts:27"]},
+         "SubmissionKey": {"title": "SubmissionKey (new)", "summary": "The key state of one form.", "body": "use() returns the key and makes one if there is none. drop() forgets it. It holds no tracked state.", "why": "The rules of FR-1 are small but must be the same for a root form and for a nested form.", "reqs": ["FR-1", "FR-2"]},
+         "SaveContext": {"title": "SaveContext (new)", "summary": "The second argument of a save.", "body": "{ idempotencyKey }. A later version can add fields with no break.", "why": "An object, not a string, so the save can get more context later.", "reqs": ["FR-3"]},
+         "IdempotencyHandler": {"title": "IdempotencyHandler (new)", "summary": "A WarpDrive handler.", "body": "Adds the header and retries a 409 in-progress.", "why": "WarpDrive sends requests through a handler chain. A handler is the place to set a header on each save.", "reqs": ["FR-4"]},
+         "IdempotencyError": {"title": "IdempotencyError (new)", "summary": "A problem of the protocol.", "body": "Made from a 400, 409 or 422 problem body. The form drops the key on key-reused.", "why": "The form must tell a key conflict from other save errors.", "reqs": ["FR-5"]}}
+      </script>
+    </figure>
+  </div>
+</section>
+
+<section id="security">
+  <h2>Security and permissions</h2>
+  <p>A record holds a copy of a response body, which can contain personal data. The record is visible only to the server. A replay goes only to the same scope: the same principal, method and path (FR-11). The store key is a hash, so a store dump shows no client key (NFR-2). <code>Set-Cookie</code> is never saved, so a replay cannot set a session of another request.</p>
+  <p>The middleware validates the key format before a store call, as the draft asks. So a key cannot inject into a Redis command or a SQL statement. The SQL store uses bound parameters only. A client can fill the store with new keys. The ttl, <code>maxResponseBytes</code> and the scope limit this, and the rate limit of the app still applies.</p>
+  <p>The <code>anonymous</code> scope joins all clients with no user and no <code>Authorization</code> header. On such a route, a client that guesses a key can get a saved response. The middleware logs a warning at start when a required route has the anonymous scope, and the guide tells teams to set <code>scope</code> there.</p>
+</section>
+
+<section id="observability">
+  <h2>Observability and success metrics</h2>
+  <ul>
+    <li>Each middleware calls <code>onEvent</code> with the event name, the route, the hash of the store key and the duration. The default writes one debug line to the logger of the framework.</li>
+    <li>The guide shows a counter for each event: in Micrometer for Spring, in <code>ActiveSupport::Notifications</code> for Rails, and in the logging module for Python.</li>
+    <li>A monitor that teams can copy: more than 1% of protected requests end in <code>key-reused</code> in 1 hour. It shows a client that changes its body between retries.</li>
+    <li>Targets: 100 orders from 100 submits in the chaos test (FR-1). 100% of the conformance suite for each middleware in CI (FR-15). NFR-1 in the weekly <code>--bench</code> run.</li>
+  </ul>
+</section>
+
+<section id="rollout">
+  <h2>Rollout and migration</h2>
+  <p>The client change is safe to ship first: each form makes a key, but no request sends it until a team adds <code>idempotencyHandler</code> or <code>idempotencyHeaders</code>. A server without the middleware ignores the header, as the draft says a general client must expect.</p>
+  <ol>
+    <li>Release the TypeScript engine, the client parts and the Node middlewares in the next minor version of Formwright. The npm packages version together, as today.</li>
+    <li>Release each other language as its work item merges, at version 0.1.0, through its registry.</li>
+    <li>Set each package to 1.0.0 when its middleware passes the conformance suite on both versions of <code>support.json</code> for one release.</li>
+  </ol>
+  <p>A new npm package publishes one time through <code>bootstrap-publish.yml</code>, then through OIDC (CONTRIBUTING.md, "Releasing"). To go back, a team removes the middleware line. The records expire in 24 hours, and the client keeps working with no server part.</p>
+</section>
+
+<section id="work-items">
+  <h2>Work items</h2>
+  <p>Each item is one pull request, with the test first. Each item ships whole: its tests, its guide page with a tested example, the site page, and a changeset for an npm package. 70 points in all.</p>
+  <figure class="work-graph" id="fig-work-items" data-title="Work item dependencies"></figure>
+  <article class="work" id="WI-1" data-depends="" data-reqs="FR-6 FR-7 FR-8 FR-9 FR-10 FR-11 FR-12 FR-13 FR-14 NFR-2" data-estimate="5" data-team="Formwright" data-issue="">
+    <h3><span class="work-id">WI-1</span>Protocol page, vectors and the TypeScript engine</h3>
+    <p>The protocol as a skillsaw page under this PRD, <code>protocol/VERSION</code>, and the key and fingerprint vectors. <code>@ember-formwright/idempotency</code> with the engine on the Fetch API, the memory store, and the problem bodies. Unit tests load the vectors.</p>
+  </article>
+  <article class="work" id="WI-2" data-depends="WI-1" data-reqs="FR-15" data-estimate="5" data-team="Formwright" data-issue="">
+    <h3><span class="work-id">WI-2</span>Conformance suite, and the Hono and Next.js middlewares</h3>
+    <p><code>packages/idempotency-conformance</code> with the conformance app contract, the <code>servers.d</code> runner and <code>pnpm conformance</code>. The first two entries: Hono (on the engine as is) and <code>withIdempotency</code> for Next.js route handlers.</p>
+  </article>
+  <article class="work" id="WI-3" data-depends="WI-1" data-reqs="FR-1 FR-2 FR-3 FR-5 NFR-3 NFR-4" data-estimate="5" data-team="Formwright" data-issue="">
+    <h3><span class="work-id">WI-3</span>The key of a form, and the save context</h3>
+    <p><code>SubmissionKey</code>, <code>SaveContext</code>, <code>f.state.idempotencyKey</code>, <code>idempotencyHeaders</code>, <code>IdempotencyError</code> and the message. Render tests with the harness end in an axe audit. The chaos test runs on a fake server in the test app. The guide page "Idempotent submits" in Going further.</p>
+  </article>
+  <article class="work" id="WI-4" data-depends="WI-3" data-reqs="FR-4 FR-5" data-estimate="3" data-team="Formwright" data-issue="">
+    <h3><span class="work-id">WI-4</span>WarpDrive request handler</h3>
+    <p><code>idempotencyHandler</code> and the change to <code>warpDriveAdapter</code>, with the design that FW-1 chose. A guide example in "Data layers".</p>
+  </article>
+  <article class="work" id="WI-5" data-depends="WI-2" data-reqs="FR-15" data-estimate="5" data-team="Formwright" data-issue="">
+    <h3><span class="work-id">WI-5</span>Express, Koa, Fastify and NestJS middlewares</h3>
+    <p>Four packages on the TypeScript engine, each with a conformance app and a <code>servers.d</code> entry.</p>
+  </article>
+  <article class="work" id="WI-6" data-depends="WI-1" data-reqs="FR-14 NFR-1" data-estimate="3" data-team="Formwright" data-issue="">
+    <h3><span class="work-id">WI-6</span>Node Redis and SQL stores</h3>
+    <p>A Redis store for <code>node-redis</code> and <code>ioredis</code>, a SQL store for <code>pg</code> and <code>mysql2</code>, the shared store suite, and the <code>--bench</code> option.</p>
+  </article>
+  <article class="work" id="WI-7" data-depends="WI-2" data-reqs="FR-15 NFR-5" data-estimate="3" data-team="Formwright" data-issue="">
+    <h3><span class="work-id">WI-7</span>The gate and CI for seven toolchains</h3>
+    <p>Ruby, uv, PHP with Composer, a JDK with Gradle, the .NET SDK and Go in <code>ci.yml</code>, with Redis, Postgres and MySQL service containers. <code>protocol/support.json</code> drives a matrix. CONTRIBUTING.md "The gate" lists each new command.</p>
+  </article>
+  <article class="work" id="WI-8" data-depends="WI-7" data-reqs="FR-14 FR-15" data-estimate="5" data-team="Formwright" data-issue="">
+    <h3><span class="work-id">WI-8</span>Ruby: Rack middleware, Rails Railtie and three stores</h3>
+    <p>The gem in <code>ruby/formwright-idempotency</code> with RSpec tests, the vectors, a Rails conformance app, and an ActiveRecord generator.</p>
+  </article>
+  <article class="work" id="WI-9" data-depends="WI-7" data-reqs="FR-14 FR-15" data-estimate="8" data-team="Formwright" data-issue="">
+    <h3><span class="work-id">WI-9</span>Python: Django, FastAPI and Flask, and three stores</h3>
+    <p>One package in <code>python/formwright-idempotency</code> with a sync and an async engine, ASGI and WSGI middleware, and a Django middleware. Its stores use Redis for sync and asyncio, and SQL through the Django ORM and SQLAlchemy Core. Pytest with the vectors, and three conformance apps.</p>
+  </article>
+  <article class="work" id="WI-10" data-depends="WI-7" data-reqs="FR-14 FR-15" data-estimate="8" data-team="Formwright" data-issue="">
+    <h3><span class="work-id">WI-10</span>PHP: Laravel and Symfony, and three stores</h3>
+    <p>A PSR-15 engine package, a Laravel package with a migration, and a Symfony bundle, in <code>php/</code>. Pest tests with the vectors, and two conformance apps.</p>
+  </article>
+  <article class="work" id="WI-11" data-depends="WI-7" data-reqs="FR-14 FR-15" data-estimate="5" data-team="Formwright" data-issue="">
+    <h3><span class="work-id">WI-11</span>Java: Spring Boot starter and three stores</h3>
+    <p>A servlet filter with auto-configuration and <code>@Idempotent</code>, Spring Data Redis and JDBC stores, in <code>java/</code>. JUnit tests with the vectors, and a conformance app.</p>
+  </article>
+  <article class="work" id="WI-12" data-depends="WI-7" data-reqs="FR-14 FR-15" data-estimate="5" data-team="Formwright" data-issue="">
+    <h3><span class="work-id">WI-12</span>C#: ASP.NET Core middleware and three stores</h3>
+    <p><code>UseIdempotency</code>, endpoint metadata, StackExchange.Redis and EF Core stores, in <code>dotnet/</code>. xUnit tests with the vectors, and a conformance app.</p>
+  </article>
+  <article class="work" id="WI-13" data-depends="WI-7" data-reqs="FR-14 FR-15" data-estimate="5" data-team="Formwright" data-issue="">
+    <h3><span class="work-id">WI-13</span>Go: net/http, Gin and Echo, and three stores</h3>
+    <p>One module in <code>go/idempotency</code> with Gin and Echo sub-packages, go-redis and <code>database/sql</code> stores. Go tests with the vectors, and three conformance apps.</p>
+  </article>
+  <article class="work" id="WI-14" data-depends="WI-8 WI-9 WI-10 WI-11 WI-12 WI-13" data-reqs="NFR-5" data-estimate="5" data-team="Formwright" data-issue="">
+    <h3><span class="work-id">WI-14</span>Release to RubyGems, PyPI, Packagist, Maven Central, NuGet and Go</h3>
+    <p>A tag publishes each package with trusted publishing where the registry has it. <code>release.yml</code> checks that each version matches. The site gets the middleware table.</p>
+  </article>
+</section>
+
+<section id="future-work">
+  <h2>Future work and research</h2>
+  <p>Two spikes and three stretch goals.</p>
+  <article class="future" id="FW-1" data-kind="spike" data-timebox="2d" data-reqs="FR-4">
+    <h3><span class="future-id">FW-1</span>How does a WarpDrive save carry the key to its request?</h3>
+    <p>Try <code>record.save({ adapterOptions: { idempotencyKey } })</code> with the request manager and with a legacy adapter, and a map from the record to its key. Use the WarpDrive version of the test app.</p>
+    <p class="decides"><b>Decides:</b> The API of <code>idempotencyHandler</code> and of the adapter change in WI-4. Joe Gaudet decides.</p>
+  </article>
+  <article class="future" id="FW-2" data-kind="spike" data-timebox="3d" data-reqs="FR-9 NFR-1">
+    <h3><span class="future-id">FW-2</span>Can each framework hash the body and still give it to the handler?</h3>
+    <p>Send a 10 MiB multipart body to Express, Fastify, Rails, Django, FastAPI, Laravel, Spring Boot, ASP.NET Core and Go. Measure the memory and the time of a streaming hash.</p>
+    <p class="decides"><b>Decides:</b> The default of <code>maxBodyBytes</code>, and if a framework needs a fingerprint of the headers only. Joe Gaudet decides.</p>
+  </article>
+  <article class="future" id="FW-3" data-kind="stretch" data-depends="WI-3">
+    <h3><span class="future-id">FW-3</span>Keep the key across a page reload</h3>
+    <p>Store the active key in <code>sessionStorage</code> under the form name and the model id, so a retry after a reload still gets a replay.</p>
+  </article>
+  <article class="future" id="FW-4" data-kind="stretch" data-depends="WI-14">
+    <h3><span class="future-id">FW-4</span>The long tail of frameworks</h3>
+    <p>Phoenix (Plug), Axum (tower), http4s, Spring WebFlux, and a native h3 middleware for Nuxt.</p>
+  </article>
+  <article class="future" id="FW-5" data-kind="stretch" data-depends="WI-6">
+    <h3><span class="future-id">FW-5</span>More stores</h3>
+    <p>DynamoDB with a conditional put, and Memcached with <code>add</code>.</p>
+  </article>
+</section>
+
+<section id="alternatives">
+  <h2>Alternatives considered</h2>
+  <p>Eight decisions had real alternatives: three product decisions, then five technical decisions.</p>
+  <h3>Product decisions</h3>
+  <article class="decision" id="DEC-1" data-kind="product" data-reqs="FR-15">
+    <h3><span class="decision-id">DEC-1</span>Which frameworks get a middleware first?</h3>
+    <p>"Every popular web framework" has no fixed list. Each language adds a toolchain to the gate and a registry to the release.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>Each back-end framework at 4% or more of the 2025 survey, plus Koa, Fastify, Hono and Go: 17 middlewares in 7 languages</td><td>About 55 points of server work, 7 toolchains</td><td>Covers the frameworks that most teams use. <a href="#proposed-packages">The 17 middlewares</a></td></tr>
+        <tr class="do-nothing"><td>Do nothing: the client sends the key, and teams find a middleware</td><td>No server work</td><td>The libraries that exist differ in status codes and fingerprints, so the client cannot read their errors.</td></tr>
+        <tr><td>Only TypeScript, Ruby, Python and PHP, as in Scribe</td><td>About 40 points, 4 toolchains</td><td>Leaves out Spring Boot (14.7%), ASP.NET Core (19.7%) and Go.</td></tr>
+        <tr><td>The survey list plus Phoenix, Axum and http4s</td><td>About 70 points, 10 toolchains</td><td>Each of the three is used by under 4%. It is <a href="#FW-4">FW-4</a>.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> A framework passes 4% in the next survey, or issues ask for one more than 3 times.</p>
+  </article>
+  <article class="decision" id="DEC-2" data-kind="product" data-reqs="FR-1 FR-2">
+    <h3><span class="decision-id">DEC-2</span>When does a form make a new key?</h3>
+    <p>A key that lives too long gets a 422 after an edit. A key that lives too short does not protect a retry.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>One key for each payload: keep it while saves fail with no change, drop it after a success, a reset or a change</td><td>No storage</td><td>A retry is safe, and an edit never gets a 422. <a href="#FR-1">FR-1</a></td></tr>
+        <tr class="do-nothing"><td>Do nothing: join a save in flight only</td><td>No work</td><td>A retry after a lost response makes a second record.</td></tr>
+        <tr><td>For each payload, and kept in <code>sessionStorage</code></td><td>Storage, expiry and a model id for each form</td><td>Also covers a reload. It is <a href="#FW-3">FW-3</a>.</td></tr>
+        <tr><td>One key for each form, until the first success</td><td>No storage</td><td>An edit after a failure gets a 422.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> Users report a duplicate after a reload.</p>
+  </article>
+  <article class="decision" id="DEC-3" data-kind="product" data-reqs="FR-12">
+    <h3><span class="decision-id">DEC-3</span>Which responses does the middleware save?</h3>
+    <p>A saved 5xx stops a duplicate when the handler did the work before it failed. It also stops a good retry for 24 hours.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>Save 2xx and 4xx. Release on 5xx, 408, 425, 429 and exceptions. <code>saveServerErrors</code> saves 5xx too</td><td>One option</td><td>A transient error can be retried. A handler in one transaction rolls back on a 5xx. <a href="#FR-12">FR-12</a></td></tr>
+        <tr class="do-nothing"><td>Do nothing: no middleware saves any response</td><td>No work</td><td>No replay, so no protection.</td></tr>
+        <tr><td>Save each response after the handler starts, as Stripe does</td><td>None</td><td>A user who gets a transient 500 cannot save for 24 hours.</td></tr>
+        <tr><td>Save 2xx only</td><td>None</td><td>A retry of a 4xx runs the handler again, which can give a different answer.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> Teams report duplicates after a 5xx from handlers that are not transactional.</p>
+  </article>
+  <h3>Technical decisions</h3>
+  <article class="decision" id="DEC-4" data-kind="technical" data-reqs="FR-15 NFR-5">
+    <h3><span class="decision-id">DEC-4</span>Where do the middlewares live?</h3>
+    <p>The middlewares do not need Ember, but the protocol, the vectors and the client must change together.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>In ember-formwright, in the layout of Scribe</td><td>A slower gate, 7 toolchains in CI</td><td>One pull request changes the protocol, the vectors and each engine. <a href="#WI-7">WI-7</a></td></tr>
+        <tr><td>A new repo for the protocol and the middlewares</td><td>A second repo, two pull requests for each protocol change</td><td>The Formwright gate stays fast, but the client and the protocol can drift.</td></tr>
+        <tr><td>Node in ember-formwright, the other languages in a new repo</td><td>Two layouts</td><td>The protocol has two homes.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> The gate takes more than 20 minutes, or a second product wants the middlewares with no Formwright.</p>
+  </article>
+  <article class="decision" id="DEC-5" data-kind="technical" data-reqs="FR-6 FR-7 FR-8 FR-9 FR-10">
+    <h3><span class="decision-id">DEC-5</span>Which protocol?</h3>
+    <p>Scribe has its own retry header. Stripe-style APIs send a bare key. The IETF draft is not yet an RFC.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>The IETF draft, revision 09: a Structured Field string, 400, 409 and 422 with RFC 9457 bodies. The parser also accepts a bare token</td><td>Changes if the draft changes</td><td>The only standard track text, and the header that Stripe, Adyen and others use. <a href="#proposed-rules">Server rules</a></td></tr>
+        <tr><td>A header of our own, as <code>X-Command-Client-Id</code> in Scribe</td><td>None</td><td>No other client or server knows it.</td></tr>
+        <tr><td>Stripe semantics with a bare key</td><td>None</td><td>Not the syntax of the draft, and no problem bodies.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> A new revision of the draft changes a status code, the syntax or the fingerprint rules.</p>
+  </article>
+  <article class="decision" id="DEC-6" data-kind="technical" data-reqs="FR-9 FR-15">
+    <h3><span class="decision-id">DEC-6</span>How is the fingerprint made?</h3>
+    <p>The draft lets the resource choose. 7 languages must make the same hash.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>SHA-256 of the method, the target and the raw body bytes. Multipart parts with no boundary</td><td>A multipart parser in each engine</td><td>Simple to make equal in each language, and the vectors prove it. <a href="#FR-9">FR-9</a></td></tr>
+        <tr><td>SHA-256 of canonical JSON</td><td>A canonical JSON writer in 7 languages</td><td>Number and Unicode forms differ between languages.</td></tr>
+        <tr><td>No fingerprint</td><td>None</td><td>A key with a different body would get the old response, and the draft calls that a duplicate.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> FW-2 shows that a framework cannot read the raw body before the handler.</p>
+  </article>
+  <article class="decision" id="DEC-7" data-kind="technical" data-reqs="FR-14">
+    <h3><span class="decision-id">DEC-7</span>Which stores ship?</h3>
+    <p>The claim must be atomic, or two concurrent retries both run.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>Memory, Redis and SQL through the data layer of each framework</td><td>21 stores</td><td>Each has an atomic claim, and most apps have Redis or a database. <a href="#FR-14">FR-14</a></td></tr>
+        <tr><td>Memory and Redis only</td><td>14 stores</td><td>Apps with no Redis must write a store.</td></tr>
+        <tr><td>The cache API of each framework</td><td>The least code</td><td>Not each cache backend has an atomic add.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> Issues ask for one other store more than 3 times.</p>
+  </article>
+  <article class="decision" id="DEC-8" data-kind="technical" data-reqs="FR-15">
+    <h3><span class="decision-id">DEC-8</span>How do the middlewares prove that they agree?</h3>
+    <p>17 middlewares in 7 languages drift apart unless one test holds them.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>Shared vectors for the pure parts, and one HTTP conformance suite for each middleware, as Scribe and Benchdog do</td><td>One conformance app for each middleware</td><td>One test file states the protocol for all. <a href="#WI-2">WI-2</a></td></tr>
+        <tr><td>Unit tests in each language only</td><td>No conformance apps</td><td>Each language reads the protocol in its own way.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> The conformance step takes more than 10 minutes in CI.</p>
+  </article>
+</section>
+
+<section id="risks">
+  <h2>Risks</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>7 toolchains make the gate slow and the upkeep large for one maintainer</td><td>High</td><td>Medium</td><td>One CI job for each language, in parallel. <code>support.json</code> limits the matrix to two versions. DEC-4 has a revisit signal.</td></tr>
+      <tr><td>A handler that is not transactional does its side effect, then fails with a 5xx. The release lets a retry do it again</td><td>Medium</td><td>High</td><td>The guide shows the handler in one transaction, and the option <code>saveServerErrors</code>.</td></tr>
+      <tr><td>A cross-origin API refuses the header in the CORS preflight</td><td>High</td><td>Medium</td><td>The client sends the header only after a team adds the handler. The guide shows the CORS line for each framework.</td></tr>
+      <tr><td>A serializer writes a different body for each retry, so each retry gets 422</td><td>Medium</td><td>Medium</td><td>FR-5 drops the key and shows a message. The guide names the cause. The <code>key-reused</code> monitor shows it.</td></tr>
+      <tr><td>The draft changes before it is an RFC</td><td>Medium</td><td>Medium</td><td><code>protocol/VERSION</code>, the vectors, and a check of the draft before each release.</td></tr>
+      <tr><td>A registry needs a namespace that takes time: Maven Central, NuGet, Packagist</td><td>Medium</td><td>Medium</td><td>Ask for the namespaces when WI-7 starts, so that they are ready before WI-14.</td></tr>
+      <tr><td>A handler runs longer than <code>lockTimeout</code>, so a retry runs it a second time</td><td>Low</td><td>High</td><td>The default of 60 seconds is more than the usual request limit. The guide tells teams to set it above the limit of their server.</td></tr>
+      <tr><td>A body read for the fingerprint breaks the body parser of a framework</td><td>Medium</td><td>High</td><td>FW-2 tests each framework before its work item. The conformance suite sends JSON, form and multipart bodies.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="open-questions">
+  <h2>Open questions</h2>
+  <ul>
+    <li>Which framework and language versions go in <code>support.json</code>? Joe Gaudet answers before WI-7.</li>
+    <li>Which names and namespaces does each registry get? This includes the gem, the PyPI package, the Packagist vendor, the Maven group, the NuGet prefix and the Go module path. Joe Gaudet answers before WI-7.</li>
+    <li>What does a replay send when the first response was over <code>maxResponseBytes</code>? The proposal: save the status and the headers, and replay with an empty body. Joe Gaudet answers before WI-1.</li>
+    <li>Do the problem types link to the guide page (<code>…/guide/going-further/idempotency.md#key-reused</code>)? Joe Gaudet answers before WI-1.</li>
+    <li>DEC-4 and DEC-5 choose a module boundary and a protocol. Do they need ADR pages before WI-1? Joe Gaudet answers before the status In review.</li>
+    <li>Does a user report of a duplicate save exist that this PRD can cite? The number of duplicate saves today is Unknown. Joe Gaudet answers before the status In review.</li>
+    <li>Does Scribe move from <code>X-Command-Client-Id</code> to this middleware? Joe Gaudet answers after WI-5.</li>
+  </ul>
+</section>
+
+<section id="interview">
+  <h2>Interview record</h2>
+  <p>Each question of the interview with its answer and its source. A fact from the code or a document, a question that the author did not ask, and an assumption are rows too.</p>
+  <div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>There is no one-pager for this feature. What do you want to do?</td><td>Continue with none. The request was "make a PRD first".</td><td>User</td></tr>
+      <tr><td>Is this a change to a thing that exists, or a new thing?</td><td>Standard: it changes the submit of <code>@ember-formwright/ember</code>. The middlewares are new packages.</td><td>Code</td></tr>
+      <tr><td>Who owns the PRD and approves it?</td><td>Joe Gaudet, the owner of the Formwright plan.</td><td>The Formwright plan</td></tr>
+      <tr><td>Which server frameworks does the first release cover?</td><td>The survey cut: 17 middlewares. The question said 8 languages; the list has 7.</td><td>User</td></tr>
+      <tr><td>Which frameworks are popular?</td><td>The 2025 Stack Overflow survey figures, as quoted by a summary on dev.to (dev.to/davidshq). The survey page did not load in the fetch tool. "Not in the summary" in the table means no figure was found.</td><td>Stack Overflow Developer Survey 2025</td></tr>
+      <tr><td>Where do the server middlewares live?</td><td>In ember-formwright, in the layout of Scribe.</td><td>User</td></tr>
+      <tr><td>When does a form make a new key?</td><td>For each payload.</td><td>User</td></tr>
+      <tr><td>Which stores ship?</td><td>Memory, Redis and SQL.</td><td>User</td></tr>
+      <tr><td>Which protocol do the middlewares follow?</td><td>draft-ietf-httpapi-idempotency-key-header-09, the only standard track text. Not asked.</td><td>Assumption</td></tr>
+      <tr><td>Which responses are saved?</td><td>2xx and 4xx; 5xx with an option. Not asked; DEC-3 gives the reasons.</td><td>Assumption</td></tr>
+      <tr><td>How long does a record stay, and what is the longest key?</td><td>24 hours and 255 characters, as Stripe.</td><td>Stripe API reference</td></tr>
+      <tr><td>How long does an in-flight lock stay?</td><td>60 seconds. No source gave a number.</td><td>Assumption</td></tr>
+      <tr><td>What is the default scope?</td><td>The user of the framework, else the Authorization header, else anonymous. Not asked.</td><td>Assumption</td></tr>
+      <tr><td>Which compliance rule applies?</td><td>None: <code>.skillsaw/config.json</code> has no <code>prd.regimes</code>. Security names the personal data in saved responses.</td><td>Code</td></tr>
+      <tr><td>Which customers is this for?</td><td>Ember teams that use Formwright, server teams in 7 languages, and the end users of their apps.</td><td>Assumption</td></tr>
+      <tr><td>Which result shows that the feature works?</td><td>The chaos test, the conformance suite and the bench targets. No product metric exists for a library.</td><td>Assumption</td></tr>
+      <tr><td>Which screens change?</td><td>None. One new message in <code>f.Errors</code>.</td><td>Code</td></tr>
+      <tr><td>Which teams do the work, and in which unit?</td><td>One team, Formwright, in points.</td><td>Assumption</td></tr>
+      <tr><td>Do you want a design review of the open options?</td><td>Not asked: the owner chose the options of DEC-1, DEC-2, DEC-4 and DEC-7 in the interview.</td><td>Assumption</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="changelog">
+  <h2>Changelog</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft from the interview.</td></tr></tbody>
+  </table></div>
+</section>
+
+<p class="foot">The <code>prd</code> skill of skillsaw wrote this page. The HTML in this file is the source of truth. The diagrams are the Mermaid sources in it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- mermaid 11.17.2: its licence is in ../_assets/mermaid.LICENSE.txt -->
+<script src="../_assets/mermaid.min.js"></script><script>
+window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-labelledby=\"t\">\n  \u003ctitle id=\"t\">Formwright\u003c/title>\n  \u003cstyle>\n    .a { stop-color: #6366f1; }\n    .b { stop-color: #3730a3; }\n    .d { color: #1e1b4b; }\n    @media (prefers-color-scheme: dark) {\n      .a { stop-color: #818cf8; }\n      .b { stop-color: #4338ca; }\n      .d { color: #25226b; }\n    }\n  \u003c/style>\n  \u003cdefs>\n    \u003clinearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      \u003cstop class=\"a\" offset=\"0\"/>\n      \u003cstop class=\"b\" offset=\"1\"/>\n    \u003c/linearGradient>\n    \u003cradialGradient id=\"h\" cx=\"16\" cy=\"4\" r=\"54\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.26\"/>\n      \u003cstop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n    \u003c/radialGradient>\n    \u003clinearGradient id=\"r\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.65\"/>\n      \u003cstop offset=\"0.4\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"0.6\" stop-color=\"#000\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0.34\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"f\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\"/>\n      \u003cstop offset=\"1\" stop-color=\"#e0e7ff\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"o\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fecdd3\"/>\n      \u003cstop offset=\"1\" stop-color=\"#fb7185\"/>\n    \u003c/linearGradient>\n    \u003cfilter id=\"s\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"150%\">\n      \u003cfeDropShadow dx=\"0\" dy=\"1.8\" stdDeviation=\"1.5\" flood-color=\"#000\" flood-opacity=\"0.3\"/>\n    \u003c/filter>\n  \u003c/defs>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#g)\"/>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#h)\"/>\n  \u003crect x=\"0.75\" y=\"0.75\" width=\"62.5\" height=\"62.5\" rx=\"13.25\" fill=\"none\" stroke=\"url(#r)\" stroke-width=\"1.5\"/>\n  \u003cg transform=\"translate(-1.5 -1.75)\">\n    \u003crect x=\"13\" y=\"13.5\" width=\"20\" height=\"6.5\" rx=\"3.25\" fill=\"url(#f)\" opacity=\"0.5\"/>\n    \u003cg filter=\"url(#s)\">\n      \u003cg class=\"d\" opacity=\"0.88\">\u003cg id=\"e0\" transform=\"translate(0.21 0.25)\">\n      \u003crect x=\"13\" y=\"26\" width=\"38\" height=\"22.5\" rx=\"5.5\" fill=\"none\" fill-opacity=\"0.16\" stroke=\"currentColor\" stroke-width=\"3.5\"/>\u003c/g>\u003cuse href=\"#e0\" transform=\"translate(0.43 0.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.64 0.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.86 1)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.07 1.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.29 1.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.5 1.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.71 2)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.93 2.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.14 2.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.36 2.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.57 3)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.79 3.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(3 3.5)\"/>\u003cg id=\"e1\" transform=\"translate(0.21 0.25)\">\n      \u003cpath d=\"M21.5 37.5 27 43l10.5-11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/g>\u003cuse href=\"#e1\" transform=\"translate(0.43 0.5)\"/>\u003cuse href=\"#e1\" transform=\"translate(0.64 0.75)\"/>\u003cuse href=\"#e1\" transform=\"translate(0.86 1)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.07 1.25)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.29 1.5)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.5 1.75)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.71 2)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.93 2.25)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.14 2.5)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.36 2.75)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.57 3)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.79 3.25)\"/>\u003cuse href=\"#e1\" transform=\"translate(3 3.5)\"/>\u003c/g>\n      \u003crect x=\"13\" y=\"26\" width=\"38\" height=\"22.5\" rx=\"5.5\" fill=\"#fff\" fill-opacity=\"0.16\" stroke=\"url(#f)\" stroke-width=\"3.5\"/>\n      \u003cpath d=\"M21.5 37.5 27 43l10.5-11\" fill=\"none\" stroke=\"url(#o)\" stroke-width=\"4.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    \u003c/g>\n    \u003cpath class=\"d\" d=\"M17.5 29.7h29\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\"0.26\" stroke-width=\"0.8\" stroke-linecap=\"round\"/>\n  \u003c/g>\n\u003c/svg>\u003c/span>\u003cspan class=\"brand-name\">Formwright\u003c/span>","name":"Formwright"}</script>
+<script>
+// skillsaw base runtime. `skillsaw <kind> build` inlines this file into each artifact.
+// It adds the brand bar, the light / dark toggle, the contents rail and the tabs.
+// Data comes from window.SKILLSAW = { brand: "<html of the logo>", name: "<project name>" }.
+(() => {
+  const root = document.documentElement;
+  const data = window.SKILLSAW || {};
+
+  // ---------- theme ----------
+  const KEY = 'skillsaw-theme';
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  try { const t = localStorage.getItem(KEY); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
+
+  function themeButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle';
+    const label = () => {
+      btn.textContent = isDark() ? '☀ Light' : '☾ Dark';
+      btn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    btn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      label();
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: next }));
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+    label();
+    return btn;
+  }
+
+  // ---------- brand bar ----------
+  function brandBar() {
+    const sheet = document.querySelector('main.sheet');
+    if (!sheet || sheet.querySelector(':scope > .brand')) return;
+    const bar = document.createElement('div');
+    bar.className = 'brand';
+    const logo = document.createElement('span');
+    logo.className = 'brand-logo';
+    logo.innerHTML = data.brand || ''; // built by the CLI from the livery; the logo SVG is sanitised there
+    bar.append(logo, themeButton());
+    sheet.prepend(bar);
+  }
+
+  // ---------- contents rail ----------
+  function contents() {
+    const nav = document.querySelector('nav.toc');
+    if (!nav || nav.children.length) return;
+    const heads = [...document.querySelectorAll('main.sheet section[id] > h2')];
+    if (!heads.length) return;
+    const over = document.createElement('div');
+    over.className = 'overline';
+    over.textContent = 'Contents';
+    nav.append(over);
+    const links = heads.map((h) => {
+      const a = document.createElement('a');
+      a.href = '#' + h.parentElement.id;
+      a.textContent = h.textContent;
+      nav.append(a);
+      return a;
+    });
+    if (!('IntersectionObserver' in window)) return;
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+      const first = heads.findIndex((h) => seen.has(h.parentElement));
+      links.forEach((a, i) => a.classList.toggle('on', i === first));
+    }, { rootMargin: '-10% 0px -60% 0px' });
+    heads.forEach((h) => io.observe(h.parentElement));
+  }
+
+  // ---------- tabs ----------
+  // <div class="tabs" data-group="g"><button data-tab="a">A</button>…</div>
+  // <div class="tab-panel" data-group="g" data-tab="a">…</div>
+  function tabs() {
+    document.querySelectorAll('.tabs').forEach((bar) => {
+      const group = bar.dataset.group || '';
+      const buttons = [...bar.querySelectorAll('button[data-tab]')];
+      const panels = [...document.querySelectorAll('.tab-panel')].filter((p) => (p.dataset.group || '') === group);
+      bar.setAttribute('role', 'tablist');
+      const show = (name) => {
+        buttons.forEach((b) => { b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(b.dataset.tab === name)); });
+        panels.forEach((p) => { p.hidden = p.dataset.tab !== name; });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+      const start = buttons.find((b) => b.getAttribute('aria-selected') === 'true') || buttons[0];
+      if (start) show(start.dataset.tab);
+    });
+  }
+
+  const start = () => { brandBar(); contents(); tabs(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+<script>
+/* PRD and ADR runtime. `skillsaw prd build` and `skillsaw adr build` inline this file after Mermaid and base.js.
+   base.js makes the brand bar, the theme toggle and the contents rail. This file makes each
+   <figure class="uml"> an interactive diagram: pan, zoom, full screen, an explanation for each element,
+   a Current / Proposed toggle, diff colours and sequence steps. It also shows the facts of the work items.
+   Markup contract: skills/prd/reference/diagrams.md */
+(() => {
+  'use strict';
+
+  const root = document.documentElement;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  // Resolve a CSS token to #rrggbb: Mermaid's colour maths and classDef syntax both reject `rgb(a b c)`.
+  const probe = document.createElement('span');
+  function token(name) {
+    probe.style.color = `var(${name})`;
+    if (!probe.isConnected) document.body.appendChild(probe);
+    const m = getComputedStyle(probe).color.match(/\d+(\.\d+)?/g) || ['0', '0', '0'];
+    return '#' + m.slice(0, 3).map((n) => Math.round(+n).toString(16).padStart(2, '0')).join('');
+  }
+  const isDark = () =>
+    root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+
+  function mermaidConfig() {
+    const font = getComputedStyle(root).getPropertyValue('--font-sans').trim();
+    return {
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      fontFamily: font,
+      sequence: { mirrorActors: true }, // participant boxes at the top and bottom of every lifeline
+      themeVariables: {
+        darkMode: isDark(),
+        fontFamily: font,
+        fontSize: '14px',
+        background: token('--surface-2'),
+        primaryColor: token('--surface'),
+        primaryTextColor: token('--ink'),
+        primaryBorderColor: token('--accent'),
+        secondaryColor: token('--accent-soft'),
+        tertiaryColor: token('--surface-2'),
+        lineColor: token('--muted'),
+        textColor: token('--text'),
+        edgeLabelBackground: token('--surface'),
+        noteBkgColor: token('--warn-bg'),
+        noteTextColor: token('--ink'),
+        noteBorderColor: token('--warn'),
+      },
+    };
+  }
+
+  // ---------- diagrams ----------
+  const DIFF = ['added', 'changed', 'removed'];
+  // Diagram types whose every element must carry an explanation (the same list as EXTRACTORS in src/prd/diagrams.ts).
+  const ENFORCED = /^(flowchart|graph|classDiagram|erDiagram|stateDiagram(-v2)?|sequenceDiagram|gantt)$/;
+
+  function dedent(text) {
+    const lines = text.replace(/^\s*\n/, '').replace(/\s+$/, '').split('\n');
+    const pad = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^\s*/)[0].length));
+    return lines.map((l) => l.slice(pad)).join('\n');
+  }
+
+  // Give `:::added` / `class X changed` real colours from the theme, unless the author defined them.
+  function withDiffClasses(code) {
+    const used = DIFF.filter((c) => new RegExp(`(:::${c}\\b)|(^\\s*class\\s+.+\\s${c}\\s*;?$)|(cssClass\\s+.+\\s${c}\\b)`, 'm').test(code));
+    if (!used.length) return { code, used };
+    if (!DIFF_TYPES.test(code)) return { code, used: [] }; // no classDef support, so no colours to put in the legend
+    const colours = {
+      added: [token('--ok-bg'), token('--ok'), ''],
+      changed: [token('--warn-bg'), token('--warn'), ''],
+      removed: [token('--bad-bg'), token('--bad'), ',stroke-dasharray:5 4'],
+    };
+    const defs = used
+      .filter((c) => !new RegExp(`classDef\\s+${c}\\b`).test(code))
+      .map((c) => `  classDef ${c} fill:${colours[c][0]},stroke:${colours[c][1]},stroke-width:2px${colours[c][2]}`)
+      .join('\n');
+    return { code: defs ? code.replace(DIFF_TYPES, (line) => `${line}\n${defs}`) : code, used };
+  }
+
+
+  // skillsaw:pure
+  // The declaration line of a diagram type that takes classDef diff colours. The word must end at whitespace or the
+  // line's end, so a `flowchart:` key inside Mermaid's YAML front matter is not mistaken for it.
+  const DIFF_TYPES = /^\s*(flowchart|graph|stateDiagram(-v2)?|classDiagram)(?=\s|$).*$/m;
+
+  // Pure helpers, tested by tests/prd/diagrams.test.ts: keep them free of the DOM.
+
+  // ER and class diagrams: Mermaid's ER diagrams take no diff classes and class-diagram classes don't colour
+  // reliably, so compare the two sources. An element only in the proposed source is added, one whose body
+  // (attributes or members) differs is changed, one only in the current source is removed.
+  function diagramDiff(type, current, proposed) {
+    const word = '[A-Za-z_][\\w-]*';
+    const parse = (code) => {
+      const names = new Set();
+      const bodies = new Map();
+      const add = (n, line) => {
+        names.add(n);
+        if (line != null) bodies.set(n, [bodies.get(n), line].filter(Boolean).join(' '));
+      };
+      if (type === 'erDiagram') {
+        for (const m of code.matchAll(new RegExp(`^\\s*(${word})\\s+[|}{o.\\-]+\\s+(${word})\\s*:`, 'gm'))) { add(m[1]); add(m[2]); }
+        for (const m of code.matchAll(new RegExp(`^\\s*(${word})(?:\\[[^\\]]*\\])?\\s*\\{([^}]*)\\}`, 'gm'))) add(m[1], m[2].trim().split(/\s+/).join(' '));
+      } else {
+        for (const m of code.matchAll(new RegExp(`^\\s*class\\s+(${word})(?:\\s*\\{([^}]*)\\})?`, 'gm'))) add(m[1], m[2] == null ? null : m[2].trim().split(/\s+/).join(' '));
+        for (const m of code.matchAll(new RegExp(`^\\s*(${word})\\s*:\\s*(.+)$`, 'gm'))) add(m[1], m[2].trim());
+        const rel = new RegExp(`^\\s*(${word})\\s*(?:"[^"]*"\\s*)?(?:<\\|--|\\*--|o--|-->|--\\*|--o|--\\|>|--|\\.\\.>|\\.\\.\\|>|<\\.\\.|\\.\\.)\\s*(?:"[^"]*"\\s*)?(${word})`, 'gm');
+        for (const m of code.matchAll(rel)) { add(m[1]); add(m[2]); }
+        names.delete('class');
+        names.delete('cssClass');
+      }
+      return { names, bodies };
+    };
+    const c = parse(current);
+    const p = parse(proposed);
+    const out = { added: [], changed: [], removed: [] };
+    p.names.forEach((n) => {
+      if (!c.names.has(n)) out.added.push(n);
+      else if ((c.bodies.get(n) || '') !== (p.bodies.get(n) || '')) out.changed.push(n);
+    });
+    c.names.forEach((n) => { if (!p.names.has(n)) out.removed.push(n); });
+    return out;
+  }
+
+  // Work items as a Mermaid gantt: one section per team, each bar as long as its points, starting after
+  // the items it depends on. The dates are arbitrary; the page hides the axis because a PRD has no schedule.
+  function workGantt(items) {
+    const gid = (id) => id.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const label = (t) => t.replace(/[:;#]/g, ' -').replace(/\s+/g, ' ').trim();
+    const teams = [...new Set(items.map((i) => i.team || 'Unassigned'))];
+    // Bars are as long as their points, too short for titles: label them by id; hover and the cards carry the rest.
+    const lines = [
+      '---', 'config:', '  gantt:', '    barHeight: 22', '    barGap: 6', '    fontSize: 13', '    sectionFontSize: 13',
+      '    leftPadding: 110', '    rightPadding: 40', '    topPadding: 36', '    useWidth: 1100', '---',
+      'gantt', '  dateFormat YYYY-MM-DD', '  axisFormat %d', '  todayMarker off',
+    ];
+    teams.forEach((team) => {
+      lines.push(`  section ${label(team)}`);
+      items.filter((i) => (i.team || 'Unassigned') === team).forEach((i) => {
+        const start = i.depends.length ? `after ${i.depends.map(gid).join(' ')}` : '2026-01-05';
+        lines.push(`  ${i.id} :${gid(i.id)}, ${start}, ${Math.max(1, +i.estimate || 0)}d`);
+      });
+    });
+    return lines.join('\n');
+  }
+  // /skillsaw:pure
+
+  let renderSeq = 0;
+  let queue = Promise.resolve();
+  const tip = document.createElement('div');
+  tip.className = 'uml-tip';
+  tip.hidden = true;
+
+  class Diagram {
+    constructor(fig) {
+      this.fig = fig;
+      this.sources = [...fig.querySelectorAll('script[type="text/x-mermaid"]')].map((s) => ({
+        state: s.dataset.state || 'current',
+        code: dedent(s.textContent),
+      }));
+      if (!this.sources.length) throw new Error('it has no \x3Cscript type="text/x-mermaid"> source');
+      const det = fig.querySelector('script.uml-details');
+      try {
+        this.details = det ? JSON.parse(det.textContent) : {};
+      } catch (e) {
+        this.details = {};
+        console.error(`skillsaw: ${fig.id} has invalid details JSON`, e);
+      }
+      const wanted = fig.dataset.default;
+      this.state = this.sources.some((s) => s.state === wanted) ? wanted : this.sources[0].state;
+      this.k = 1; this.tx = 0; this.ty = 0; this.touched = false;
+      this.step = 0; this.steps = []; this.all = true; // `all` is its own state: step n is also a real step
+      this.build();
+    }
+
+    build() {
+      const fig = this.fig;
+      const states = this.sources.map((s) => s.state);
+      const cap = document.createElement('figcaption');
+      cap.innerHTML = `<span class="uml-title">${esc(fig.dataset.title || '')}</span><div class="uml-bar"></div>`;
+      const bar = cap.querySelector('.uml-bar');
+      const group = (html) => {
+        const g = document.createElement('div');
+        g.className = 'uml-group';
+        g.innerHTML = html;
+        bar.appendChild(g);
+        return g;
+      };
+      if (states.length > 1) {
+        this.stateGroup = group(
+          states.map((s) => `<button type="button" data-state="${esc(s)}">${s === 'current' ? 'Current' : s === 'proposed' ? 'Proposed' : esc(s)}</button>`).join('')
+        );
+        this.stateGroup.addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (b && b.dataset.state !== this.state) { this.state = b.dataset.state; this.touched = false; this.render(); }
+        });
+      }
+      this.stepGroup = group(
+        '<button type="button" data-step="first" aria-label="First step">⏮</button><button type="button" data-step="prev" aria-label="Previous step">◀</button><button type="button" data-step="next" aria-label="Next step">▶</button><button type="button" data-step="all">All</button>'
+      );
+      this.stepGroup.hidden = true;
+      this.stepLabel = document.createElement('span');
+      this.stepLabel.className = 'uml-step-label';
+      this.stepLabel.hidden = true;
+      bar.appendChild(this.stepLabel);
+      this.stepGroup.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        const n = this.steps.length;
+        if (!b || !n) return;
+        if (b.dataset.step === 'all') {
+          this.all = true;
+          this.step = n;
+        } else {
+          const from = this.all ? 0 : this.step;
+          this.step = { first: 1, prev: Math.max(1, from - 1), next: Math.min(n, from + 1) }[b.dataset.step];
+          this.all = false;
+        }
+        this.showStep();
+      });
+      const zoom = group(
+        '<button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit">Fit</button><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="full" aria-label="Toggle fullscreen">⛶</button>'
+      );
+      zoom.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const r = this.view.getBoundingClientRect();
+        if (b.dataset.z === 'in') this.zoomAt(1.25, r.width / 2, r.height / 2);
+        if (b.dataset.z === 'out') this.zoomAt(0.8, r.width / 2, r.height / 2);
+        if (b.dataset.z === 'fit') { this.touched = false; this.fit(); }
+        if (b.dataset.z === 'full') this.toggleFull();
+      });
+
+      const body = document.createElement('div');
+      body.className = 'uml-body';
+      this.view = document.createElement('div');
+      this.view.className = 'uml-view';
+      this.view.tabIndex = 0;
+      this.view.setAttribute('aria-label', `${fig.dataset.title || 'Diagram'}: drag to pan, plus and minus keys to zoom`);
+      this.panel = document.createElement('aside');
+      this.panel.className = 'uml-panel';
+      this.panel.hidden = true;
+      body.append(this.view, this.panel);
+      this.legend = document.createElement('div');
+      this.legend.className = 'uml-legend';
+      fig.replaceChildren(cap, body, this.legend, ...fig.querySelectorAll('script'));
+      this.bindView();
+    }
+
+    render() {
+      queue = queue.then(() => this.renderNow()).catch((e) => console.error(`skillsaw: ${this.fig.id} failed to render`, e));
+      return queue;
+    }
+
+    async renderNow() {
+      const src = this.sources.find((s) => s.state === this.state);
+      if (this.stateGroup) this.stateGroup.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.state === this.state)));
+      const { code, used } = withDiffClasses(src.code);
+      this.renderId = `uml-svg-${++renderSeq}`;
+      const first = code.replace(/^\s*---[\s\S]*?\n\s*---\s*\n/, '').split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('%%')) || '';
+      this.type = (first.match(/^[\w-]+/) || [''])[0];
+      // participant id -> label, so details can be keyed by either
+      this.aliases = new Map([...code.matchAll(/^\s*(?:participant|actor)\s+(\S+)\s+as\s+(.+)$/gm)].map((m) => [m[2].trim(), m[1]]));
+      try {
+        const { svg } = await mermaid.render(this.renderId, code);
+        this.view.innerHTML = svg;
+      } catch (e) {
+        this.view.innerHTML = `<div class="uml-error">This diagram did not render. Mermaid said:\n${esc(e.message || e)}</div>`;
+        this.svg = null;
+        document.querySelectorAll(`#d${this.renderId}, #${this.renderId}`).forEach((n) => n.remove());
+        // The previous render's elements are gone: drop its steps, hits, panel and legend so nothing points at them.
+        this.hits = new Map();
+        this.steps = [];
+        this.stepGroup.hidden = this.stepLabel.hidden = this.panel.hidden = true;
+        this.legend.replaceChildren();
+        return;
+      }
+      this.svg = this.view.querySelector('svg');
+      const vb = this.svg.viewBox.baseVal;
+      this.w = vb && vb.width ? vb.width : this.svg.getBBox().width;
+      this.h = vb && vb.height ? vb.height : this.svg.getBBox().height;
+      this.svg.setAttribute('width', this.w);
+      this.svg.setAttribute('height', this.h);
+      this.svg.style.maxWidth = 'none';
+      this.isSequence = /^\s*sequenceDiagram\b/m.test(code);
+      this.bindNodes();
+      this.setupSteps();
+      this.renderLegend([...new Set([...used, ...this.markDiff()])]);
+      if (!this.touched) this.fit(); else this.apply();
+      // Re-apply the selection only now that steps and layout belong to this render. Steps reset to All.
+      if (this.selected && this.hits.has(this.selected) && !/^\d+$/.test(this.selected)) this.select(this.selected);
+      else this.panel.hidden = true;
+    }
+
+    // Colour ER entities and classes by comparing this figure's current and proposed sources (see diagramDiff).
+    markDiff() {
+      const cur = this.sources.find((s) => s.state === 'current');
+      const prop = this.sources.find((s) => s.state === 'proposed');
+      if (!['erDiagram', 'classDiagram'].includes(this.type) || !cur || !prop) return [];
+      const d = diagramDiff(this.type, cur.code, prop.code);
+      const marks = this.state === 'proposed' ? { added: d.added, changed: d.changed } : { removed: d.removed };
+      return Object.entries(marks).filter(([kind, names]) => {
+        names.forEach((n) => (this.hits.get(n) || []).forEach((el) => el.classList.add(`uml-diff-${kind}`)));
+        return names.some((n) => this.hits.has(n));
+      }).map(([kind]) => kind);
+    }
+
+    renderLegend(used) {
+      const items = used.map((c) => `<span class="${c}">${c[0].toUpperCase() + c.slice(1)}</span>`);
+      if (this.hits.size) items.push('<span class="linked">Click any element for its explanation</span>');
+      const missing = [...this.hits.keys()].filter((k) => !this.details[k]).length;
+      if (missing) items.push(`<span class="missing">${missing} element${missing > 1 ? 's' : ''} without an explanation</span>`);
+      this.legend.innerHTML = `${items.join('')}<em class="uml-hint">Double-click to expand · drag to pan · ⌘/Ctrl + scroll to zoom</em>`;
+    }
+
+    // ----- pan / zoom -----
+    fit() {
+      if (!this.svg) return;
+      const full = this.fig.classList.contains('is-full');
+      const vw = this.view.clientWidth || this.fig.clientWidth;
+      if (full) this.view.style.height = '';
+      // Inline: fit both the width and the screen height (less the toolbar and legend), never upscaling, so the
+      // whole diagram is visible at rest. Fullscreen: fill the screen, up to 3x.
+      const chrome = this.fig.offsetHeight - this.view.offsetHeight - (this.panel.hidden ? 0 : this.panel.offsetHeight);
+      const maxH = full ? this.view.clientHeight : Math.max(200, window.innerHeight - chrome - 32);
+      this.k = full ? Math.min(3, vw / this.w, maxH / this.h) : Math.min(1, vw / this.w, maxH / this.h);
+      this.minK = Math.min(0.2, this.k); // a huge diagram fits below 0.2; zooming out must never enlarge it
+      if (!full) this.view.style.height = `${Math.max(160, this.h * this.k)}px`;
+      const vh = this.view.clientHeight;
+      this.tx = (vw - this.w * this.k) / 2;
+      this.ty = Math.max(0, (vh - this.h * this.k) / 2);
+      this.apply();
+    }
+    apply() {
+      if (this.svg) this.svg.style.transform = `translate(${this.tx}px, ${this.ty}px) scale(${this.k})`;
+    }
+    zoomAt(factor, cx, cy) {
+      const k = clamp(this.k * factor, this.minK ?? 0.2, 6);
+      this.tx = cx - (cx - this.tx) * (k / this.k);
+      this.ty = cy - (cy - this.ty) * (k / this.k);
+      this.k = k;
+      this.touched = true;
+      this.apply();
+    }
+    pan(dx, dy) {
+      this.tx += dx;
+      this.ty += dy;
+      this.touched = true;
+      this.apply();
+    }
+    toggleFull(force) {
+      const on = force ?? !this.fig.classList.contains('is-full');
+      this.fig.classList.toggle('is-full', on);
+      document.body.style.overflow = on ? 'hidden' : '';
+      this.touched = false;
+      requestAnimationFrame(() => this.fit());
+      if (on) {
+        this.returnFocus = document.activeElement;
+        this.view.focus();
+      } else {
+        this.endSteps();
+        this.returnFocus?.focus({ preventScroll: true }); // preventScroll: a requirement link may have just jumped
+        this.returnFocus = null;
+      }
+    }
+
+    // Fullscreen is modal: Tab wraps within the diagram instead of reaching the page hidden underneath.
+    trapFocus(e) {
+      if (e.key !== 'Tab' || !this.fig.classList.contains('is-full')) return;
+      const items = [...this.fig.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')].filter(
+        (n) => !n.disabled && n.getClientRects().length
+      );
+      const edge = e.shiftKey ? items[0] : items.at(-1);
+      if (items.length && document.activeElement !== edge) return;
+      e.preventDefault();
+      (e.shiftKey ? items.at(-1) : items[0])?.focus();
+    }
+
+    // Leaving a step-through (closing its panel or fullscreen) returns the diagram to All, undimmed.
+    endSteps() {
+      if (this.steps.length < 2 || this.all) return;
+      this.all = true;
+      this.step = this.steps.length;
+      this.showStep();
+    }
+
+    // Light up every piece of one element (a message's arrow and label together), dimmed or not.
+    hover(key, on) {
+      (this.hits.get(key) || []).forEach((n) => n.classList.toggle('uml-hover', on));
+    }
+
+    bindView() {
+      const v = this.view;
+      let start = null;
+      v.addEventListener('pointerdown', (e) => {
+        this.suppressClick = false; // a captured drag's click lands on the view, so a stale flag must not eat this one
+        if (e.button !== 0) return;
+        start = { x: e.clientX, y: e.clientY, tx: this.tx, ty: this.ty, id: e.pointerId, moved: false };
+      });
+      v.addEventListener('pointermove', (e) => {
+        if (!start || e.pointerId !== start.id) return;
+        const dx = e.clientX - start.x;
+        const dy = e.clientY - start.y;
+        if (!start.moved && Math.hypot(dx, dy) < 4) return;
+        if (!start.moved) { start.moved = true; v.setPointerCapture(e.pointerId); v.classList.add('dragging'); }
+        this.tx = start.tx + dx;
+        this.ty = start.ty + dy;
+        this.touched = true;
+        this.apply();
+      });
+      const end = () => {
+        if (start && start.moved) this.suppressClick = true;
+        start = null;
+        v.classList.remove('dragging');
+      };
+      v.addEventListener('pointerup', end);
+      v.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        this.toggleFull();
+      });
+      v.addEventListener('pointercancel', end);
+      v.addEventListener(
+        'wheel',
+        (e) => {
+          const full = this.fig.classList.contains('is-full');
+          if (!(e.ctrlKey || e.metaKey || full)) return;
+          e.preventDefault();
+          const r = v.getBoundingClientRect();
+          if (e.ctrlKey || e.metaKey) this.zoomAt(Math.exp(-e.deltaY * 0.0025), e.clientX - r.left, e.clientY - r.top);
+          else this.pan(-e.deltaX, -e.deltaY);
+        },
+        { passive: false }
+      );
+      v.addEventListener('keydown', (e) => {
+        const r = v.getBoundingClientRect();
+        const keys = {
+          '+': () => this.zoomAt(1.25, r.width / 2, r.height / 2),
+          '=': () => this.zoomAt(1.25, r.width / 2, r.height / 2),
+          '-': () => this.zoomAt(0.8, r.width / 2, r.height / 2),
+          0: () => { this.touched = false; this.fit(); },
+          ArrowLeft: () => this.pan(40, 0),
+          ArrowRight: () => this.pan(-40, 0),
+          ArrowUp: () => this.pan(0, 40),
+          ArrowDown: () => this.pan(0, -40),
+          Escape: () => this.fig.classList.contains('is-full') && this.toggleFull(false),
+        };
+        if (e.target.closest('.uml-hit') && e.key === 'Enter') return;
+        if (keys[e.key]) { e.preventDefault(); keys[e.key](); }
+      });
+      this.fig.addEventListener('keydown', (e) => this.trapFocus(e));
+      if ('ResizeObserver' in window) new ResizeObserver(() => { if (!this.touched) this.fit(); }).observe(this.view);
+    }
+
+    // ----- explanations on hover / click -----
+    // Every element is clickable. Keys are the Mermaid id (participant label for sequences, "1", "2"... for
+    // messages): the same keys that the check command needs in uml-details.
+    collectElements() {
+      const svg = this.svg;
+      const out = new Map();
+      const add = (key, el) => {
+        if (!key || !el) return;
+        if (!out.has(key)) out.set(key, []);
+        out.get(key).push(el);
+      };
+      const pre = `${this.renderId}-`;
+      const local = (g) => (g.id.startsWith(pre) ? g.id.slice(pre.length) : g.id);
+      const idKey = (g, kind) => (local(g).match(new RegExp(`^${kind}-(.+)-\\d+$`)) || [])[1];
+      const t = this.type;
+      if (t === 'flowchart' || t === 'graph') {
+        svg.querySelectorAll('g.node[id]').forEach((g) => add(idKey(g, 'flowchart'), g));
+        svg.querySelectorAll('g.cluster[id]').forEach((g) => add(local(g), g));
+      } else if (t === 'classDiagram') {
+        svg.querySelectorAll('g.node[id]').forEach((g) => add(idKey(g, 'classId'), g));
+      } else if (t === 'erDiagram') {
+        svg.querySelectorAll('g.node[id]').forEach((g) => add(idKey(g, 'entity'), g));
+      } else if (t.startsWith('stateDiagram')) {
+        const states = [...svg.querySelectorAll('g.node[id], g.statediagram-cluster[id]')].map((g) => [idKey(g, 'state'), g]).filter(([k]) => k);
+        const names = new Set(states.map(([k]) => k));
+        states.forEach(([k, g]) => {
+          const m = k.match(/^(.+)_(start|end)$/);
+          if (!(m && (m[1] === 'root' || names.has(m[1])))) add(k, g); // skip Mermaid's own [*] pseudo-states only
+        });
+      } else if (t === 'gantt') {
+        // Each task's label is <id>-text next to its bar <id>; both open the task, keyed by its name.
+        svg.querySelectorAll('text[id$="-text"]').forEach((tx) => {
+          if (!/taskText/.test(tx.getAttribute('class') || '')) return;
+          const key = tx.textContent.trim();
+          add(key, tx);
+          add(key, svg.querySelector(`#${CSS.escape(tx.id.slice(0, -'-text'.length))}`));
+        });
+        svg.querySelectorAll('text.sectionTitle').forEach((tx) => add(tx.textContent.trim(), tx));
+      } else if (t === 'sequenceDiagram') {
+        svg.querySelectorAll('text.actor').forEach((tx) => {
+          const label = tx.textContent.trim();
+          const g = tx.closest('g');
+          add(this.aliases.get(label) || label, g && g.querySelectorAll('text').length <= 3 ? g : tx);
+        });
+        const lines = [...svg.querySelectorAll('.messageLine0, .messageLine1')];
+        const texts = [...svg.querySelectorAll('text.messageText')];
+        lines.forEach((l, i) => {
+          add(String(i + 1), l);
+          if (texts.length === lines.length) add(String(i + 1), texts[i]);
+        });
+      }
+      Object.keys(this.details).forEach((key) => {
+        if (out.has(key)) return;
+        const id = this.aliases.get(key); // details keyed by a participant's label rather than its id
+        if (id && out.has(id)) {
+          out.set(key, out.get(id));
+          out.delete(id);
+        } else if (!ENFORCED.test(t)) {
+          // Gantt, C4, journey and the rest: only explained elements, found by id or visible label.
+          const found = this.findTargets(key);
+          if (found.length) out.set(key, found);
+        }
+      });
+      return out;
+    }
+
+    findTargets(key) {
+      const svg = this.svg;
+      const re = new RegExp(`(^|[-_])${escRe(key)}([-_]\\d+)*$`);
+      let hits = [...svg.querySelectorAll('g[id]')].filter(
+        (g) => re.test(g.id) && !g.closest('.edgeLabel, .edgeLabels, .edgePaths, .edgePath') && g !== svg.firstElementChild
+      );
+      if (!hits.length) {
+        const labels = [...svg.querySelectorAll('text, foreignObject span, foreignObject p')].filter(
+          (n) => n.textContent.trim() === key && ![...n.children].some((c) => c.textContent.trim() === key && c.matches('span, p'))
+        );
+        hits = labels.map((n) => {
+          const g = n.closest('g');
+          return g && g.querySelectorAll('text, foreignObject').length <= 3 ? g : n;
+        });
+      }
+      return [...new Set(hits)].filter((h) => !hits.some((o) => o !== h && o.contains(h)));
+    }
+
+    // The explanation for a key, or a visible placeholder telling the author what to add.
+    info(key) {
+      if (this.details[key]) return this.details[key];
+      const name = /^\d+$/.test(key) ? `Step ${key}` : key;
+      return { title: name, summary: 'No explanation yet.', body: `Add "${key}" to this figure's uml-details.`, missing: true };
+    }
+
+    bindNodes() {
+      this.hits = this.collectElements();
+      this.hits.forEach((targets, key) => {
+        const d = this.info(key);
+        targets.forEach((t) => {
+          t.classList.add('uml-hit');
+          t.classList.toggle('uml-missing', !!d.missing);
+          t.dataset.umlKey = key;
+          t.setAttribute('tabindex', '0');
+          t.setAttribute('role', 'button');
+          t.setAttribute('aria-label', d.title || key);
+        });
+      });
+      const missing = [...this.hits.keys()].filter((k) => !this.details[k]);
+      if (missing.length) console.warn(`skillsaw: ${this.fig.id} (${this.state}) has no explanation for: ${missing.join(', ')}`);
+      const svg = this.svg;
+      const hitOf = (e) => e.target.closest && e.target.closest('.uml-hit');
+      svg.addEventListener('pointerover', (e) => {
+        const h = hitOf(e);
+        if (!h) return;
+        const d = this.info(h.dataset.umlKey);
+        this.hover(h.dataset.umlKey, true);
+        tip.innerHTML = `<b>${esc(d.title || h.dataset.umlKey)}</b>${d.summary ? esc(d.summary) : ''}`;
+        tip.hidden = false;
+      });
+      svg.addEventListener('pointermove', (e) => {
+        if (tip.hidden) return;
+        tip.style.left = `${Math.min(e.clientX + 14, window.innerWidth - 300)}px`;
+        tip.style.top = `${e.clientY + 14}px`;
+      });
+      svg.addEventListener('pointerout', (e) => {
+        const h = hitOf(e);
+        if (!h || h.contains(e.relatedTarget)) return;
+        tip.hidden = true;
+        this.hover(h.dataset.umlKey, false);
+      });
+      svg.addEventListener('click', (e) => {
+        if (this.suppressClick) { this.suppressClick = false; return; }
+        const h = hitOf(e);
+        if (h) this.select(h.dataset.umlKey);
+      });
+      svg.addEventListener('keydown', (e) => {
+        const h = hitOf(e);
+        if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this.select(h.dataset.umlKey); }
+      });
+    }
+
+    select(key, fromStep = false) {
+      // Clicking a message moves the step-through to it.
+      if (!fromStep && /^\d+$/.test(key) && this.steps.length > 1) {
+        this.step = +key;
+        this.all = false;
+        this.showStep();
+        return;
+      }
+      this.selected = key;
+      this.svg.querySelectorAll('.uml-sel').forEach((n) => n.classList.remove('uml-sel'));
+      (this.hits.get(key) || []).forEach((n) => n.classList.add('uml-sel'));
+      const d = this.info(key);
+      const paras = String(d.body || '').split(/\n{2,}/).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('');
+      const reqs = (d.reqs || []).map((r) => {
+        const el = document.getElementById(r);
+        const name = el ? el.querySelector('h3')?.textContent.replace(r, '').trim() : '';
+        // In an ADR the requirement is in the linked PRD, so the link goes to that page.
+        const prd = el ? '' : document.querySelector('dd[data-meta="prd"] a')?.getAttribute('href') || '';
+        return `<li><a href="${esc(prd)}#${esc(r)}"><code>${esc(r)}</code></a>${name ? ` ${esc(name)}` : ''}</li>`;
+      });
+      const paths = (d.paths || []).map((p) => `<li><code class="path">${esc(p)}</code></li>`);
+      const over = /^\d+$/.test(key) && this.steps.length ? `<div class="overline">Step ${key} of ${this.steps.length}</div>` : '';
+      this.panel.classList.toggle('is-missing', !!d.missing);
+      this.panel.innerHTML =
+        `${over}<h4><span>${esc(d.title || key)}</span><button type="button" aria-label="Close details">Close</button></h4>` +
+        (d.why ? `<div class="overline">Why</div><p class="why">${esc(d.why)}</p>` : '') +
+        `${paras}` +
+        (reqs.length ? `<div class="overline">Requirements</div><ul class="chips">${reqs.join('')}</ul>` : '') +
+        (paths.length ? `<div class="overline">Code</div><ul class="chips">${paths.join('')}</ul>` : '');
+      this.panel.hidden = false;
+      // A requirement link scrolls the page, so leave fullscreen first or the target stays under the overlay.
+      this.panel.querySelectorAll('a[href^="#"]').forEach((link) =>
+        link.addEventListener('click', () => { if (this.fig.classList.contains('is-full')) this.toggleFull(false); })
+      );
+      this.panel.querySelector('button').addEventListener('click', () => {
+        // Hiding the focused Close button would drop focus to the body, where Tab escapes a fullscreen figure.
+        if (this.panel.contains(document.activeElement)) this.view.focus({ preventScroll: true });
+        this.panel.hidden = true;
+        this.selected = null;
+        this.svg.querySelectorAll('.uml-sel').forEach((n) => n.classList.remove('uml-sel'));
+        this.endSteps();
+      });
+    }
+
+    // ----- sequence step-through -----
+    setupSteps() {
+      this.steps = [];
+      if (this.isSequence) {
+        const lines = [...this.svg.querySelectorAll('.messageLine0, .messageLine1')];
+        const texts = [...this.svg.querySelectorAll('text.messageText')];
+        this.steps = lines.map((line, i) => ({ els: texts.length === lines.length ? [line, texts[i]] : [line], label: texts.length === lines.length ? texts[i].textContent.trim() : '' }));
+      }
+      const on = this.steps.length > 1;
+      this.stepGroup.hidden = !on;
+      this.stepLabel.hidden = !on;
+      this.step = this.steps.length;
+      this.all = true;
+      if (on) this.showStep();
+    }
+
+    showStep() {
+      const n = this.steps.length;
+      this.steps.forEach((s, i) =>
+        s.els.forEach((el) => {
+          el.classList.toggle('uml-dim', !this.all && i >= this.step);
+          el.classList.toggle('uml-now', !this.all && i === this.step - 1);
+        })
+      );
+      const cur = this.steps[this.step - 1];
+      this.stepLabel.textContent = !this.all ? `${this.step} / ${n}: ${cur.label}` : `${n} steps`;
+      this.stepLabel.title = this.stepLabel.textContent;
+      this.stepGroup.querySelector('[data-step="all"]').setAttribute('aria-pressed', String(this.all));
+      if (!this.all) {
+        this.reveal(cur.els[0]);
+        this.select(String(this.step), true); // the panel narrates each step
+      }
+    }
+
+    // Keep the current message inside the viewport while stepping.
+    reveal(el) {
+      const v = this.view.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      if (r.top >= v.top + 8 && r.bottom <= v.bottom - 8) return;
+      this.ty += v.top + v.height / 2 - (r.top + r.height / 2);
+      this.touched = true;
+      this.apply();
+    }
+  }
+
+  // A space-separated data-* attribute (data-reqs, data-depends) as a list of ids.
+  const words = (el, name) => (el.dataset[name] || '').split(/\s+/).filter(Boolean);
+
+  // ---------- work items ----------
+  // Cards carry their facts as data-* attributes (the check command validates them). Render each card's footer,
+  // and turn the empty figure.work-graph into a normal interactive diagram of the dependencies.
+  function buildWorkItems() {
+    const items = [...document.querySelectorAll('article.work')];
+    if (!items.length) return;
+    const title = (el) => [...el.querySelector('h3')?.childNodes || []].filter((n) => !(n.classList && n.classList.contains('work-id'))).map((n) => n.textContent).join('').trim();
+    const reqName = (r) => document.getElementById(r)?.querySelector('h3')?.textContent.replace(r, '').trim() || '';
+    let points = 0;
+    items.forEach((el) => {
+      points += +el.dataset.estimate || 0;
+      const reqs = words(el, 'reqs').map((r) => `<a href="#${esc(r)}"><code>${esc(r)}</code></a>`).join(' ');
+      const deps = words(el, 'depends').map((d) => `<a href="#${esc(d)}"><code>${esc(d)}</code></a>`).join(' ') || 'None';
+      const issue = el.dataset.issue || '';
+      const link = /^https:\/\//.test(issue)
+        ? `<a href="${esc(issue)}">${esc(issue.split(/[?#]/)[0].split('/').filter(Boolean).pop() || 'Issue')}</a>`
+        : '<span class="work-new">No issue yet</span>';
+      el.insertAdjacentHTML(
+        'beforeend',
+        `<dl class="work-meta"><div><dt>Covers</dt><dd>${reqs}</dd></div><div><dt>Depends on</dt><dd>${deps}</dd></div>` +
+          `<div><dt>Estimate</dt><dd>${esc(el.dataset.estimate || '?')} pts</dd></div><div><dt>Team</dt><dd>${esc(el.dataset.team || '')}</dd></div>` +
+          `<div><dt>Issue</dt><dd>${link}</dd></div></dl>`
+      );
+    });
+    document.querySelectorAll('figure.work-graph').forEach((fig) => {
+      const data = items.map((el) => ({ id: el.id, title: title(el), team: el.dataset.team || 'Unassigned', estimate: +el.dataset.estimate || 0, depends: words(el, 'depends') }));
+      const details = {};
+      const code = workGantt(data);
+      // gantt elements are keyed by their visible task text and section name (see collectElements)
+      code.split('\n').forEach((line) => {
+        const task = line.match(/^\s+(WI-\d+) :/);
+        const section = line.match(/^\s+section (.+)$/);
+        if (section) {
+          const team = section[1];
+          const own = data.filter((d) => d.team.replace(/[:;#]/g, ' -') === team);
+          details[team] = {
+            title: `${team}`,
+            summary: `${own.length} item${own.length === 1 ? '' : 's'} · ${own.reduce((n, d) => n + d.estimate, 0)} pts`,
+            body: own.map((d) => `${d.id} ${d.title}`).join('\n\n'),
+          };
+        }
+        if (!task) return;
+        const el = items.find((i) => i.id === task[1]);
+        const reqs = words(el, 'reqs');
+        const deps = words(el, 'depends');
+        details[task[1]] = {
+          title: `${el.id} · ${title(el)}`,
+          summary: `${el.dataset.estimate || '?'} pts · ${el.dataset.team || ''}${deps.length ? ` · after ${deps.join(', ')}` : ''}`,
+          body: [...el.querySelectorAll(':scope > p')].map((p) => p.textContent.trim()).join('\n\n') +
+            (reqs.length ? `\n\nCovers: ${reqs.map((r) => `${r} ${reqName(r)}`.trim()).join('; ')}` : ''),
+          reqs,
+        };
+      });
+      fig.classList.add('uml');
+      fig.dataset.title = `${fig.dataset.title || 'Work items'} · ${items.length} items · ${points} pts · bar length is points`;
+      const src = document.createElement('script');
+      src.type = 'text/x-mermaid';
+      src.textContent = code;
+      const det = document.createElement('script');
+      det.type = 'application/json';
+      det.className = 'uml-details';
+      det.textContent = JSON.stringify(details);
+      fig.append(src, det);
+    });
+  }
+
+  // ---------- future work and research ----------
+  // Spikes and stretch goals carry their facts as data-* attributes, like work items; show them as a footer.
+  function buildFutureWork() {
+    const links = (ids) => ids.map((r) => `<a href="#${esc(r)}"><code>${esc(r)}</code></a>`).join(' ') || 'None';
+    document.querySelectorAll('article.future').forEach((el) => {
+      const kind = el.dataset.kind === 'spike' ? 'Spike' : 'Stretch goal';
+      el.insertAdjacentHTML(
+        'beforeend',
+        `<dl class="work-meta"><div><dt>Kind</dt><dd>${kind}</dd></div>` +
+          (el.dataset.timebox ? `<div><dt>Time box</dt><dd>${esc(el.dataset.timebox)}</dd></div>` : '') +
+          `<div><dt>Covers</dt><dd>${links(words(el, 'reqs'))}</dd></div><div><dt>After</dt><dd>${links(words(el, 'depends'))}</dd></div></dl>`
+      );
+    });
+  }
+
+  function start() {
+    buildWorkItems();
+    buildFutureWork();
+    const figs = [...document.querySelectorAll('figure.uml')];
+    if (!figs.length) return;
+    document.body.appendChild(tip);
+    if (!window.mermaid) {
+      figs.forEach((f) => f.insertAdjacentHTML('beforeend', '<div class="uml-error">Mermaid is missing. Run the build command of skillsaw on this file.</div>'));
+      return;
+    }
+    mermaid.initialize(mermaidConfig());
+    // A figure with an error (for example no Mermaid source) shows its own error and does not stop the others.
+    const diagrams = figs.flatMap((f) => {
+      try {
+        return [new Diagram(f)];
+      } catch (e) {
+        console.error(`skillsaw: ${f.id} could not be set up`, e);
+        f.insertAdjacentHTML('beforeend', `<div class="uml-error">This diagram could not be set up: ${esc(e.message || e)}. Run the check command of skillsaw on this file.</div>`);
+        return [];
+      }
+    });
+    diagrams.forEach((d) => d.render());
+    window.addEventListener('resize', () => diagrams.forEach((d) => !d.touched && d.fit()));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') diagrams.forEach((d) => d.fig.classList.contains('is-full') && d.toggleFull(false));
+    });
+    // Mermaid gets its colours as values, so a theme change needs a new render.
+    const rerender = () => {
+      mermaid.initialize(mermaidConfig());
+      diagrams.forEach((d) => d.render());
+    };
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
+    document.addEventListener('skillsaw:theme', rerender);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script><!-- /skillsaw:script -->
