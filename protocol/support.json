@@ -4,7 +4,7 @@
     "typescript": {
       "$comment": "The Next.js app serves the route handlers of the package on Node, with no Next.js runtime, so the next versions are the API that the package follows.",
       "toolchain": "node",
-      "servers": ["hono", "next"],
+      "servers": ["hono", "next", "express", "koa", "fastify", "nest"],
       "lanes": {
         "newest": {
           "node": "26",

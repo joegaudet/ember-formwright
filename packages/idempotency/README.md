@@ -31,6 +31,16 @@ export default {
 }
 ```
 
+Each other framework has its own package:
+
+| Framework | Package                                 | Mount                                        |
+| --------- | --------------------------------------- | -------------------------------------------- |
+| Express   | `@ember-formwright/idempotency-express` | `app.use(idempotency({ store }))`            |
+| Koa       | `@ember-formwright/idempotency-koa`     | `app.use(idempotency({ store }))`            |
+| Fastify   | `@ember-formwright/idempotency-fastify` | `await app.register(idempotency, { store })` |
+| NestJS    | `@ember-formwright/idempotency-nest`    | `IdempotencyModule.forRoot({ store })`       |
+| Next.js   | `@ember-formwright/idempotency-next`    | `createIdempotency({ store })`               |
+
 | Request                                     | Answer                                                    |
 | ------------------------------------------- | --------------------------------------------------------- |
 | A new key                                   | The handler runs. The middleware saves its response.      |
@@ -67,5 +77,14 @@ method and the path, so two users with one key get two records.
 `respond` (a replay or a problem) or `proceed`. After the handler, call `finish` with the
 response, or `abort` on an exception. The vectors in `protocol/vectors` of the repository give
 each rule of the protocol.
+
+A framework on the `http` module of Node.js can use the parts of the Express, Koa, Fastify and
+NestJS packages:
+
+- `readNodeBody(req, limit)` reads the raw body, then puts the bytes back on the stream.
+- `captureNodeResponse(res, options)` saves what the handler writes. The response ends after
+  the save.
+- `writeNodeResponse(res, saved)` writes a saved response.
+- `logEvents(logger)` sends each event to the logger of the framework.
 
 The plan: [Idempotent submits](https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/).

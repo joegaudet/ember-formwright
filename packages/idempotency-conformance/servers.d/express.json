@@ -1,0 +1,6 @@
+{
+  "$comment": "@ember-formwright/idempotency-express: the middleware on Express 5. The app is in packages/idempotency-express/tests/conformance/express.ts.",
+  "name": "express",
+  "url": "http://127.0.0.1:4303",
+  "start": "exec node packages/idempotency-express/tests/conformance/express.ts 4303"
+}
