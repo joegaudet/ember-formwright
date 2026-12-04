@@ -336,12 +336,10 @@ describe('withIdempotency', () => {
     assert.equal(a.count, 1)
   })
 
-  test('FR-9 of the protocol: a required route with the anonymous scope reports it one time', async () => {
-    const a = app({}, { required: ['/payments'] })
+  test('FR-9 of the protocol: the anonymous scope on a required route is reported one time', async () => {
+    const a = app({}, { required: ['/payments', '/refunds'] })
     await a.fetch(post({}, {}, '/payments'))
-    await a.fetch(
-      post({ qty: 2 }, { headers: { 'Idempotency-Key': 'another-key-0000000001' } }, '/payments'),
-    )
+    await a.fetch(post({}, {}, '/refunds'))
     assert.equal(a.events.filter(e => e.type === 'anonymous-scope').length, 1)
   })
 

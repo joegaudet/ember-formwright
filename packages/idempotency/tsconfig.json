@@ -13,7 +13,6 @@
     "rewriteRelativeImportExtensions": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
-    "rootDir": ".",
     "noEmit": true
   },
   "include": ["src", "tests"]

@@ -556,7 +556,34 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <h3><span class="req-id">FR-9</span>Report each event</h3>
     <p>A middleware calls <code>onEvent</code> with the event, the method, the path, the store key when there is one, and the duration. The events are <code>claimed</code>, <code>saved</code>, <code>released</code>, <code>replayed</code>, <code>in-progress</code>, <code>key-reused</code>, <code>missing-key</code>, <code>invalid-key</code>, <code>too-large</code> and <code>anonymous-scope</code>. A middleware with a framework logger writes a debug line for each event by default. With no logger, as in the Fetch API, the default writes a warning for <code>too-large</code> and <code>anonymous-scope</code> only.</p>
     <ul class="ac">
-      <li><b>Given</b> a required route and a request with no user and no <code>Authorization</code> header<br><b>When</b> the first such request arrives<br><b>Then</b> the middleware reports <code>anonymous-scope</code> one time for the path<br></li>
+      <li><b>Given</b> a required route and a request with no user and no <code>Authorization</code> header<br><b>When</b> the first such request arrives<br><b>Then</b> the middleware reports <code>anonymous-scope</code><br><b>And</b> it does not report it again for another path<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-10">
+    <h3><span class="req-id">FR-10</span>Ship a conformance app</h3>
+    <p>Each middleware ships an app that the conformance suite calls over HTTP. A file in <code>packages/idempotency-conformance/servers.d/</code> gives the command that starts it and its URL. The runner starts the app one time for each profile, with <code>FW_IDEM_PROFILE</code> set to <code>default</code> or <code>custom</code>.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Option</th><th><code>default</code></th><th><code>custom</code></th></tr></thead>
+      <tbody>
+        <tr><td><code>scope</code></td><td>The <code>X-User</code> header</td><td>The <code>X-User</code> header</td></tr>
+        <tr><td><code>methods</code></td><td>The default</td><td><code>POST</code>, <code>PATCH</code>, <code>PUT</code></td></tr>
+        <tr><td><code>required</code></td><td>The path <code>/required</code> only</td><td>Each path</td></tr>
+        <tr><td><code>ttl</code> and <code>lockTimeout</code></td><td>The defaults</td><td>2 seconds each</td></tr>
+        <tr><td><code>saveServerErrors</code></td><td><code>false</code></td><td><code>true</code></td></tr>
+        <tr><td><code>maxBodyBytes</code></td><td>The default</td><td>2,048</td></tr>
+        <tr><td><code>maxResponseBytes</code></td><td>The default</td><td>1,024</td></tr>
+        <tr><td><code>saveHeaders</code></td><td>None</td><td><code>X-Saved</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>The app has three kinds of route. The middleware is in front of each one.</p>
+    <ul>
+      <li><code>GET /_conformance/health</code> answers 200 when the app is ready.</li>
+      <li><code>GET /_conformance/count?path=&lt;path&gt;</code> answers <code>{"count": n}</code>: the calls of the handler for that path.</li>
+      <li>Each other method and path goes to one handler. The handler adds 1 to the count of the path, then reads the raw body. It waits <code>X-Respond-Delay</code> milliseconds. For <code>X-Respond-Throw</code>, it throws an exception, and the framework answers 500. Else it answers the status in <code>X-Respond-Status</code> (default 201).</li>
+    </ul>
+    <p>The answer of the handler has the headers <code>Content-Type: application/json</code>, <code>Location: &lt;path&gt;/&lt;count&gt;</code>, <code>ETag: "&lt;count&gt;"</code>, <code>X-Saved</code>, <code>X-Request-Id</code> and <code>Set-Cookie: session=&lt;count&gt;</code>. Its body is <code>{"count", "method", "path", "bodySha256", "bodyBytes", "padding"}</code>. The padding has <code>X-Respond-Size</code> characters. The reference app is <code>conformanceHandler</code> in <code>packages/idempotency-conformance/src/app.ts</code>.</p>
+    <ul class="ac">
+      <li><b>Given</b> the servers.d entry of a middleware<br><b>When</b> <code>pnpm conformance --server &lt;name&gt;</code> runs<br><b>Then</b> each case of the two profiles passes<br></li>
     </ul>
   </article>
   <article class="req" id="NFR-1">
@@ -687,9 +714,9 @@ location: /orders/41
     <h3><span class="work-id">WI-1</span>Version 1, the vectors and the TypeScript engine</h3>
     <p>This page, <code>protocol/VERSION</code>, the five vector files, and <code>@ember-formwright/idempotency</code>. Its unit tests load each vector file.</p>
   </article>
-  <article class="work" id="WI-2" data-depends="WI-1" data-reqs="NFR-1" data-estimate="5" data-team="Formwright" data-issue="">
+  <article class="work" id="WI-2" data-depends="WI-1" data-reqs="FR-10 NFR-1" data-estimate="5" data-team="Formwright" data-issue="">
     <h3><span class="work-id">WI-2</span>The conformance app contract</h3>
-    <p>A section of this page that gives the routes of a conformance app, and the suite that calls them over HTTP.</p>
+    <p>FR-10 on this page, the suite that calls the apps over HTTP, and the first two apps: Hono and Next.js.</p>
   </article>
 </section>
 
@@ -803,7 +830,8 @@ location: /orders/41
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Version 1: the rules, the five vector files and the TypeScript engine (WI-1 of the plan).</td></tr></tbody>
+    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>FR-10: the conformance app, its two profiles, its routes and the <code>X-Respond-*</code> headers (WI-2 of the plan). FR-9 reports <code>anonymous-scope</code> one time for each middleware.</td></tr>
+    <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Version 1: the rules, the five vector files and the TypeScript engine (WI-1 of the plan).</td></tr></tbody>
   </table></div>
 </section>
 

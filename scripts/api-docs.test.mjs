@@ -14,6 +14,8 @@ const packages = [
   'ember',
   'file-upload',
   'idempotency',
+  'idempotency-conformance',
+  'idempotency-next',
   'layouts',
   'maskito',
   'millwork',

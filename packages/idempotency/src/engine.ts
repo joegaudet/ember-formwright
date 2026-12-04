@@ -138,7 +138,7 @@ export class IdempotencyEngine {
   readonly #maxResponseBytes: number
   readonly #saveHeaders: readonly string[]
   readonly #onEvent: (event: IdempotencyEvent) => void
-  readonly #anonymousPaths = new Set<string>()
+  #anonymousReported = false
 
   /** @param options - The store and the options. */
   constructor(options: EngineOptions) {
@@ -202,8 +202,8 @@ export class IdempotencyEngine {
 
     const scope = await request.scope()
     const key = await storeKey(scope, method, path, parsed.key)
-    if (scope === 'anonymous' && this.#required(path, method) && !this.#anonymousPaths.has(path)) {
-      this.#anonymousPaths.add(path)
+    if (scope === 'anonymous' && !this.#anonymousReported && this.#required(path, method)) {
+      this.#anonymousReported = true
       emit('anonymous-scope', key)
     }
     const print = await fingerprint({

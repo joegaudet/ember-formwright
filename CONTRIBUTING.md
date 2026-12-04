@@ -22,6 +22,7 @@ pnpm lint
 pnpm typecheck
 node --test scripts/*.test.mjs
 pnpm test:packages                      # the plain TypeScript packages (node:test)
+pnpm conformance                        # each idempotency middleware, over HTTP
 pnpm test                               # test-app, Ember 7.3
 pnpm --filter docs-app test             # every guide example and page
 pnpm --filter ember-classic test        # the classic ember-cli example

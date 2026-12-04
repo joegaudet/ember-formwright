@@ -29,3 +29,5 @@ export type {
 } from './engine.ts'
 export { handleFetch, toResponse, withIdempotency } from './fetch.ts'
 export type { FetchIdempotencyOptions } from './fetch.ts'
+export { idempotency } from './hono.ts'
+export type { HonoContextLike, HonoIdempotencyOptions } from './hono.ts'

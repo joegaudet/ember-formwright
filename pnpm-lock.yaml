@@ -568,6 +568,35 @@ importers:
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.5
+      hono:
+        specifier: ^4.13.23
+        version: 4.13.23
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+
+  packages/idempotency-conformance:
+    dependencies:
+      '@ember-formwright/idempotency':
+        specifier: workspace:^
+        version: link:../idempotency
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.5
+        version: 26.6.5
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+
+  packages/idempotency-next:
+    dependencies:
+      '@ember-formwright/idempotency':
+        specifier: workspace:^
+        version: link:../idempotency
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.5
+        version: 26.6.5
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -5610,6 +5639,10 @@ packages:
   homedir-polyfill@1.0.3:
     resolution: {integrity: sha512-eSmmWE5bZTK2Nou4g0AI3zZ9rswp7GRKoKXS1BLUkvPviOqs4YTN1djQIqrXy9k5gEtdLPy86JjRwsNM9tnDcA==}
     engines: {node: '>=0.10.0'}
+
+  hono@4.13.23:
+    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
+    engines: {node: '>=16.9.0'}
 
   hookified@1.15.1:
     resolution: {integrity: sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==}
@@ -14336,6 +14369,8 @@ snapshots:
   homedir-polyfill@1.0.3:
     dependencies:
       parse-passwd: 1.0.0
+
+  hono@4.13.23: {}
 
   hookified@1.15.1: {}
 

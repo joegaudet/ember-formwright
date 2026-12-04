@@ -9,7 +9,17 @@ header `Idempotent-Replayed: true`. The package follows the IETF draft
 npm install @ember-formwright/idempotency
 ```
 
-Wrap a Fetch API handler (Bun, Deno, Cloudflare Workers):
+Add the middleware to a Hono app:
+
+```ts
+import { Hono } from 'hono'
+import { MemoryStore, idempotency } from '@ember-formwright/idempotency'
+
+const app = new Hono()
+app.use(idempotency({ store: new MemoryStore(), required: ['/payments'] }))
+```
+
+Or wrap a Fetch API handler (Bun, Deno, Cloudflare Workers):
 
 ```ts
 import { MemoryStore, withIdempotency } from '@ember-formwright/idempotency'

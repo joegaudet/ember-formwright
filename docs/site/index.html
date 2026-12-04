@@ -851,9 +851,19 @@ registerTiptapControl() // @control="rich-text"</code></pre>
               <tr>
                 <th scope="row"><code>@ember-formwright/idempotency</code></th>
                 <td>
-                  The server part of idempotent submits. Its middleware for the Fetch API (Bun, Deno
-                  and Workers) runs each POST and PATCH with an <code>Idempotency-Key</code> one
-                  time. A retry gets the first response again.
+                  The server part of idempotent submits. Its middleware for Hono and the Fetch API
+                  (Bun, Deno and Workers) runs each POST and PATCH with an
+                  <code>Idempotency-Key</code> one time. A retry gets the first response again.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row"><code>@ember-formwright/idempotency-next</code></th>
+                <td>The same middleware for the route handlers of Next.js.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>@ember-formwright/idempotency-conformance</code></th>
+                <td>
+                  The HTTP test suite that each idempotency middleware passes, in each language.
                 </td>
               </tr>
             </tbody>
