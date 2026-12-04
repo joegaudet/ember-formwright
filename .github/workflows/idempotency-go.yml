@@ -52,7 +52,8 @@ jobs:
     env:
       FW_IDEM_REDIS_URL: redis://127.0.0.1:6379
       FW_IDEM_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/fw_idem_go
-      # The Go of the lane, not the toolchain that go.mod names.
+      # The Go of the lane, not the toolchain that go.mod names. go.mod says go 1.26.0, so each
+      # Go 1.26 release builds the module. The apps of pnpm conformance (go run) use this Go too.
       GOTOOLCHAIN: local
     steps:
       - uses: actions/checkout@v7
@@ -60,13 +61,31 @@ jobs:
         with:
           go-version: ${{ matrix.go }}.x
           cache-dependency-path: go/idempotency/go.sum
-      - working-directory: go/idempotency
+      - name: Check the format, vet and go.mod
+        working-directory: go/idempotency
         run: |
-          test -z "$(gofmt -l .)"
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "Run gofmt -w on these files:"
+            echo "$unformatted"
+            exit 1
+          fi
           go vet ./...
           go mod tidy -diff
-          go test -race -count=1 ./...
-          go build ./...
+      # A Redis or Postgres test skips when its variable is not set. Here a skip fails the job.
+      - name: Run the unit tests
+        working-directory: go/idempotency
+        shell: bash
+        run: |
+          go test -race -count=1 -v ./... | tee "$RUNNER_TEMP/go-test.log"
+          if grep -e '--- SKIP' "$RUNNER_TEMP/go-test.log"; then
+            echo 'A test skipped. Set FW_IDEM_REDIS_URL and FW_IDEM_POSTGRES_URL.'
+            exit 1
+          fi
+      # Build first, so that the first go run of pnpm conformance does not compile.
+      - name: Build the module
+        working-directory: go/idempotency
+        run: go build ./...
       # The conformance runner is TypeScript, on Node 24.
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7

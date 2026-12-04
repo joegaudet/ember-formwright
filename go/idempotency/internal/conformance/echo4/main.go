@@ -1,8 +1,6 @@
-// The conformance app on Echo v4. It has no servers.d entry (the port plan has one Echo port),
-// so run the suite against it by URL:
+// The conformance app on Echo v4, for pnpm conformance (servers.d/echo4.json):
 //
-//	FW_IDEM_PROFILE=default go run ./internal/conformance/echo4 -port 14363
-//	pnpm conformance --url http://127.0.0.1:14363 --profile default
+//	FW_IDEM_PROFILE=default go run ./internal/conformance/echo4 -port 4364
 package main
 
 import (
@@ -19,7 +17,7 @@ import (
 )
 
 func main() {
-	address, options, err := conformance.Setup(14363)
+	address, options, err := conformance.Setup(4364)
 	if err != nil {
 		log.Fatal(err)
 	}

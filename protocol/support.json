@@ -108,7 +108,7 @@
     "go": {
       "$comment": "Gin has one major (v1). The module builds the Echo v5 and v4 middlewares in each lane, and the apps echo and echo4 run them.",
       "toolchain": "go",
-      "servers": ["nethttp", "gin", "echo", "nethttp-redis", "nethttp-sql"],
+      "servers": ["nethttp", "gin", "echo", "echo4", "nethttp-redis", "nethttp-sql"],
       "lanes": {
         "newest": {
           "go": "1.27"

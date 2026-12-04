@@ -221,6 +221,20 @@ or `Proceed` with a ticket. After the handler, call `finish` with the response. 
 call `abort`. The vectors in `protocol/vectors` of the repository give each rule of the
 protocol.
 
+## Supported versions
+
+CI tests the package on two lanes. The lanes come from `protocol/support.json` of the
+repository:
+
+| Lane       | Python | Django | FastAPI | Flask |
+| ---------- | ------ | ------ | ------- | ----- |
+| `newest`   | 3.14   | 6.1    | 0.165   | 3.1   |
+| `previous` | 3.13   | 5.2    | 0.115   | 2.3   |
+
+Each lane runs ruff, mypy, pytest with Redis and PostgreSQL, and the five conformance apps. The
+package installs on Python 3.10 and Django 4.2 or later, but CI does not test versions older
+than the previous lane.
+
 ## Development
 
 ```bash

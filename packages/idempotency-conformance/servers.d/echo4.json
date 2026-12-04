@@ -1,0 +1,8 @@
+{
+  "$comment": "github.com/joegaudet/ember-formwright/go/idempotency/echo4 (package echoidem) on Echo v4, with the memory store. The app is in go/idempotency/internal/conformance/echo4.",
+  "name": "echo4",
+  "url": "http://127.0.0.1:4364",
+  "cwd": "go/idempotency",
+  "start": "go run ./internal/conformance/echo4 -port 4364 -store memory",
+  "timeout": 300
+}
