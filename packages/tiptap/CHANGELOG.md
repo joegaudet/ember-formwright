@@ -1,5 +1,14 @@
 # @ember-formwright/tiptap
 
+## 4.0.1
+
+### Patch Changes
+
+- 4123c2f: Publish through OIDC trusted publishing only, with the Ember Workbench release kit. Each version from this release on has npm provenance.
+- Updated dependencies [4123c2f]
+  - @ember-formwright/ember@4.0.1
+  - @ember-formwright/test-support@4.0.1
+
 ## 4.0.0
 
 ### Patch Changes
