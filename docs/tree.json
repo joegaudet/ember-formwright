@@ -13,7 +13,25 @@
       "group": "plan"
     }
   },
-  "published": {},
+  "published": {
+    "tree": {
+      "url": "https://claude.ai/artifact/8BYuB8fbPmuZt6WnYqKKV8",
+      "hash": "72543cc5cb97c5f4280f3aa845bfd98f6edfc5e26fda3859752b5d9ff5f24ef1",
+      "pages": {
+        "prd/2026-10-14-formwright-plan": "3978a8099744365efa3c65e08e6c39cb9e73ff546a2fa8d74b1a362d0688d983",
+        "prd/index": "379b1f9869cceeb928604a8ec0f2d378c35a2c9ba5d0beeeb62d1f317715358a",
+        "tree": "3c12948837cb17621aa25a73d798ee53c12616c10cd5c607438a9703f74f59d0"
+      },
+      "assets": [
+        "70c2029b31df.js",
+        "71c9bf23ebd3.css",
+        "c283cf60b06a-mermaid.LICENSE.txt"
+      ],
+      "root": "bd5b32649e3e1de2409033ada3b363acb031c8656660b30f64fd3721a33c6618",
+      "cli": "0.5.0",
+      "mode": "cdn"
+    }
+  },
   "up": {
     "title": "Ember Workbench",
     "url": "https://ember-workbench.dev/knowledge-base/"
