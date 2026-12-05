@@ -1,0 +1,7 @@
+{
+  "repo": "joegaudet/ember-formwright",
+  "npm": {
+    "packages": "packages/*"
+  },
+  "pages": true
+}
