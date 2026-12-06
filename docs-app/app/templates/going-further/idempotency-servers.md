@@ -263,6 +263,17 @@ app = FastAPI()
 app.add_middleware(IdempotencyMiddleware, store=AsyncMemoryStore(), required=["/payments"])
 ```
 
+To require a key on a path with a parameter, give `required` a function of the path and the
+method:
+
+```python
+app.add_middleware(
+    IdempotencyMiddleware,
+    store=AsyncMemoryStore(),
+    required=lambda path, method: path.startswith("/orders/"),
+)
+```
+
 ### Flask
 
 Add the extension with a blocking store. A view with `@idempotent` refuses a request with no key.
@@ -296,6 +307,10 @@ from formwright_idempotency.stores import RedisStore, SQLAlchemyStore
 store = RedisStore(url="redis://127.0.0.1:6379/0")
 store = SQLAlchemyStore(create_engine("postgresql+psycopg://app@db/app"))
 ```
+
+A SQL store keeps each expired row. Delete the expired rows each hour. With Django, run
+`python manage.py purge_idempotency_records`. With FastAPI or Flask, call `store.purge()` from a
+scheduled job. Use `await store.purge()` with `AsyncSQLAlchemyStore`.
 
 ## PHP
 

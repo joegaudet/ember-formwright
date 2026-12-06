@@ -9,7 +9,7 @@ from typing import Any
 
 import httpx
 import pytest
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
@@ -72,6 +72,11 @@ class App:
         async def fail() -> None:
             self.count += 1
             raise RuntimeError("boom")
+
+        @app.post("/conflict")
+        async def conflict() -> None:
+            self.count += 1
+            raise HTTPException(status_code=409, detail="The order is closed.")
 
         @app.post("/stream")
         async def stream() -> StreamingResponse:
@@ -163,6 +168,29 @@ def test_a_required_route_refuses_a_request_with_no_key() -> None:
     assert response.json()["type"] == f"{DOCS}#missing-key"
     assert response.headers["content-length"] == str(len(response.content))
     assert a.count == 0
+
+
+def test_required_takes_a_function_for_a_path_with_a_parameter() -> None:
+    # The function of the FastAPI part of the README.
+    a = App(required=lambda path, method: path.startswith("/orders/"))
+    client = a.client()
+    refused = client.patch("/orders/7", content=b'{"qty":3}')
+    assert refused.status_code == 400
+    assert refused.json()["type"] == f"{DOCS}#missing-key"
+    assert client.post("/orders", json=ORDER).status_code == 201
+    assert a.count == 1
+
+
+def test_an_http_exception_is_saved_as_its_response() -> None:
+    a = App()
+    client = a.client()
+    first = client.post("/conflict", headers=HEADERS)
+    retry = client.post("/conflict", headers=HEADERS)
+    assert first.status_code == 409
+    assert retry.status_code == 409
+    assert retry.content == first.content
+    assert retry.headers["idempotent-replayed"] == "true"
+    assert a.count == 1
 
 
 def test_a_key_out_of_the_format_gets_400() -> None:

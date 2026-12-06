@@ -56,6 +56,21 @@ app.add_middleware(
 The `scope` hook gets the ASGI scope. It returns the id of the user, as a value or as a
 coroutine. This example reads a header. A real app reads its session or its token.
 
+Django and Flask mark a view with `@idempotent`. In FastAPI, give `required` a function of the
+path and the method. Use it for a route with a path parameter:
+
+```python
+app.add_middleware(
+    IdempotencyMiddleware,
+    store=AsyncMemoryStore(),
+    required=lambda path, method: path.startswith("/orders/"),
+)
+```
+
+An exception of a route deletes the record, also with `save_server_errors`. FastAPI turns an
+`HTTPException` into a response first, so the middleware saves a 4xx `HTTPException` as a
+response.
+
 ## Flask
 
 Add the extension. Use a blocking store: `MemoryStore` for one process with threads,
@@ -196,7 +211,28 @@ these ways:
 
 On PostgreSQL and SQLite, a claim is one `INSERT ... ON CONFLICT DO UPDATE ... WHERE
 expires_at < now`. On the other databases, a claim is an `INSERT`, then an `UPDATE` of an
-expired record. `store.purge()` deletes the expired records. Run it from a scheduled job.
+expired record.
+
+`store.purge()` deletes the expired records, and returns their number. Run it from a scheduled
+job. Django has the command `purge_idempotency_records` for it. For FastAPI, write a script:
+
+```python
+import asyncio
+
+from sqlalchemy.ext.asyncio import create_async_engine
+
+from formwright_idempotency.stores import AsyncSQLAlchemyStore
+
+
+async def purge() -> None:
+    engine = create_async_engine("postgresql+psycopg://app@db/app")
+    deleted = await AsyncSQLAlchemyStore(engine).purge()
+    await engine.dispose()
+    print(f"Deleted {deleted} expired idempotency records.")
+
+
+asyncio.run(purge())
+```
 
 ### Django
 
