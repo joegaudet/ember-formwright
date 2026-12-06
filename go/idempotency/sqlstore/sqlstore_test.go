@@ -38,7 +38,10 @@ func (c *fakeClock) Advance(d time.Duration) {
 func openSQLite(t *testing.T) *sql.DB {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "idempotency.db")
-	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=busy_timeout(10000)&_pragma=journal_mode(WAL)")
+	// With synchronous(NORMAL), a commit in WAL mode does not wait for an fsync. On a CI runner
+	// one fsync can take 100 ms, and the suite on the real clock has margins of 100 ms.
+	db, err := sql.Open("sqlite",
+		"file:"+path+"?_pragma=busy_timeout(10000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)")
 	if err != nil {
 		t.Fatal(err)
 	}
