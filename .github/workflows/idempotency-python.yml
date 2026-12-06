@@ -70,12 +70,15 @@ jobs:
           version: '0.11.32'
       # uv.lock gives the newest versions. uv pip install then replaces the three frameworks with
       # the versions of the lane. It also changes a dependency (Starlette) when a framework needs it.
+      # uv sync also installs millwork-fastapi from Git, at the commit of uv.lock: the JSON:API app
+      # of tests/test_asgi_millwork.py. The import checks it with the FastAPI of the lane.
       - name: Install the frameworks of the lane
         working-directory: python/formwright-idempotency
         run: |
           uv sync --frozen
           uv pip install "django~=${{ matrix.django }}.0" "fastapi~=${{ matrix.fastapi }}.0" "flask~=${{ matrix.flask }}.0"
           uv pip check
+          uv run python -c "import millwork_fastapi"
       - name: Lint, type-check and test
         working-directory: python/formwright-idempotency
         run: |

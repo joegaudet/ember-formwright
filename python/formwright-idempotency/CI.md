@@ -63,8 +63,13 @@ uv sync --frozen
 uv pip install "django~=6.1.0" "fastapi~=0.165.0" "flask~=3.1.0"
 # The previous lane: uv pip install "django~=5.2.0" "fastapi~=0.115.0" "flask~=2.3.0"
 uv pip check
+uv run python -c "import millwork_fastapi"
 cd ../..
 ```
+
+`uv sync` also installs millwork-fastapi, a dependency of the tests only. It is not on PyPI yet,
+so uv gets it from GitHub with Git, at the commit of `uv.lock`. The import checks it with the
+FastAPI of the lane. `tests/test_asgi_millwork.py` needs it.
 
 ## 4. Run the checks
 
@@ -80,7 +85,8 @@ cd ../..
 The four checks run on both lanes. mypy reads the types of the installed FastAPI, Starlette and
 Flask, so it checks the code against the versions of the lane. With the two variables of
 step 2, `pytest` also runs the Redis and PostgreSQL tests. Without them, it runs the memory and
-SQLite tests only.
+SQLite tests only. `tests/test_asgi_millwork.py` runs a JSON:API app of millwork-fastapi behind
+the ASGI middleware, on SQLite and, with `FW_IDEM_POSTGRES_URL`, on PostgreSQL.
 
 ## 5. Run the conformance suite
 
