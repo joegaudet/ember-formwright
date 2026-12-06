@@ -9,6 +9,7 @@ docs/site/demo/
 docs/prd/
 docs/index.html
 docs/tree.json
+docs/links.json
 .skillsaw/
 examples/*/dist/
 docs/site/guide/
