@@ -62,6 +62,12 @@ jobs:
         run: |
           tag=$(git describe --tags --abbrev=0 --match 'v*')
           git checkout "$tag" -- ':(glob)packages/*/src/**'
+          # A file that a released package got after the tag would build against the sources of
+          # the tag, and fail. Remove it, so each released package is as it was at the tag.
+          for pkg in $(git ls-tree -d --name-only "$tag" packages/); do
+            comm -13 <(git ls-tree -r --name-only "$tag" -- "$pkg/src" | sort) \
+              <(git ls-files -- "$pkg/src" | sort) | xargs -r rm --
+          done
           # "Defined in" links point at the release's lines (packages mode only reads
           # gitRevision from packageOptions). CI gates the docs on main; this renders what
           # shipped, so a warning doesn't block a deploy.
