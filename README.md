@@ -132,6 +132,102 @@ Controls whose value follows the path, as a select's does, are declared in
 `FormwrightChoiceControls<T>`, with `T` the value at the path. See
 [Custom controls](https://joegaudet.com/ember-formwright/guide/controls/custom-controls.md).
 
+## With or without Veneer
+
+[Veneer](https://joegaudet.com/veneer/), a distribution of Ember, is not released yet, and no
+Veneer package is on npm. Formwright does not need Veneer. It works the same in a stock Ember app,
+and it does not depend on Veneer.
+
+### Options in the template
+
+Veneer adds array and object literals to templates. You can use them for `@options`.
+
+Without Veneer (stock Ember):
+
+```gts
+import { array, hash } from '@ember/helper'
+import { Form } from '@ember-formwright/ember'
+
+<template>
+  <Form @model={{@model}} @name="checkout" as |f|>
+    <f.Field @for="size" @control="select" @label="Size" @options={{array "S" "M" "L" "XL"}} />
+    <f.Field
+      @for="plan"
+      @control="select"
+      @label="Plan"
+      @options={{array (hash id="hobby" label="Hobby") (hash id="team" label="Team")}}
+      @storeKey={{true}}
+    />
+  </Form>
+</template>
+```
+
+With Veneer:
+
+<!-- prettier-ignore -->
+```gts
+import { Form } from '@ember-formwright/ember'
+
+<template>
+  <Form @model={{@model}} @name="checkout" as |f|>
+    <f.Field @for="size" @control="select" @label="Size" @options={{["S", "M", "L", "XL"]}} />
+    <f.Field
+      @for="plan"
+      @control="select"
+      @label="Plan"
+      @options={{[{ id: "hobby", label: "Hobby" }, { id: "team", label: "Team" }]}}
+      @storeKey={{true}}
+    />
+  </Form>
+</template>
+```
+
+The Veneer compiler changes each literal to `(array)` or `(hash)` before Ember compiles the
+template. In Ember 7.4.2, the template compiler supplies `array` and `hash`, so the Veneer module
+does not import them. Glint, Prettier and ember-template-lint do not know the literal syntax yet.
+
+### Form data from Rails or Django
+
+Without Veneer (stock Ember), the route fetches the data that the form edits:
+
+```ts
+// app/routes/posts/edit.ts
+import Route from '@ember/routing/route'
+
+export default class PostsEditRoute extends Route {
+  async model({ id }: { id: string }) {
+    const response = await fetch(`/api/posts/${id}`)
+    return (await response.json()) as Post
+  }
+}
+```
+
+With Veneer, Rails or Django loads the post and sends it to the app as a prop:
+
+```ts
+// app/routes/posts/edit.ts
+import Route from '@ember/routing/route'
+import { service } from '@ember/service'
+import type { VeneerService } from '@veneer-ts/ember'
+
+export default class PostsEditRoute extends Route {
+  @service declare veneer: VeneerService
+
+  async model({ id }: { id: string }) {
+    // The prop of the host on the first visit. A later visit fetches.
+    const post = this.veneer.take<Post>('post')
+    if (post) return post
+    const response = await fetch(`/api/posts/${id}`)
+    return (await response.json()) as Post
+  }
+}
+```
+
+The host sends the prop with `render_veneer(props: { post: ... })` in Rails, or with
+`veneer_django.render(request, {"post": ...})` in Django. The model is a plain object in the two
+apps, so `<Form @model={{@model}}>` edits it with the default adapter. The server render of
+Formwright is not tested yet.
+
 ## Accessibility
 
 Every field gets a `<label for>`, a hint and errors wired to the control's `aria-describedby`,
