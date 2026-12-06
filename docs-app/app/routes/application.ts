@@ -2,7 +2,7 @@ import Route from '@ember/routing/route'
 import rehypeShikiFromHighlighter from '@shikijs/rehype/core'
 import { setupKolay } from 'kolay/setup'
 import type { Manifest } from 'kolay'
-import { highlighter } from '../highlight.ts'
+import { highlighter, rehypeFenceLanguages } from '../highlight.ts'
 import { Example } from '../components/example.gts'
 import { CommitFlow } from '../components/commit-flow.gts'
 
@@ -18,6 +18,7 @@ export default class ApplicationRoute extends Route {
         '@ember-formwright/test-support': () => import('@ember-formwright/test-support'),
       },
       rehypePlugins: [
+        rehypeFenceLanguages(shiki),
         [
           rehypeShikiFromHighlighter,
           shiki,

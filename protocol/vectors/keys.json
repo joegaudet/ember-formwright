@@ -1,0 +1,181 @@
+{
+  "description": "Parse the Idempotency-Key header. \"header\" is the value of the field after the framework joins repeated lines (null: no header). \"missing\" and \"invalid\" give the problems missing-key and invalid-key.",
+  "cases": [
+    {
+      "name": "a UUID as a Structured Field string",
+      "header": "\"8e03978e-40d5-43e8-bc93-6894a57f9324\"",
+      "expected": {
+        "result": "valid",
+        "key": "8e03978e-40d5-43e8-bc93-6894a57f9324"
+      }
+    },
+    {
+      "name": "the random string example of the draft",
+      "header": "\"clkyoesmbgybucifusbbtdsbohtyuuwz\"",
+      "expected": {
+        "result": "valid",
+        "key": "clkyoesmbgybucifusbbtdsbohtyuuwz"
+      }
+    },
+    {
+      "name": "the tenant example of the draft (16 characters)",
+      "header": "\"tenant-4821:1007\"",
+      "expected": {
+        "result": "valid",
+        "key": "tenant-4821:1007"
+      }
+    },
+    {
+      "name": "a bare token, as Stripe clients send",
+      "header": "8e03978e-40d5-43e8-bc93-6894a57f9324",
+      "expected": {
+        "result": "valid",
+        "key": "8e03978e-40d5-43e8-bc93-6894a57f9324"
+      }
+    },
+    {
+      "name": "spaces and tabs around the value",
+      "header": " \t\"8e03978e-40d5-43e8-bc93-6894a57f9324\" ",
+      "expected": {
+        "result": "valid",
+        "key": "8e03978e-40d5-43e8-bc93-6894a57f9324"
+      }
+    },
+    {
+      "name": "each allowed character",
+      "header": "\"AZaz09._:-AZaz09._:-\"",
+      "expected": {
+        "result": "valid",
+        "key": "AZaz09._:-AZaz09._:-"
+      }
+    },
+    {
+      "name": "exactly 16 characters",
+      "header": "\"abcdefghijklmnop\"",
+      "expected": {
+        "result": "valid",
+        "key": "abcdefghijklmnop"
+      }
+    },
+    {
+      "name": "exactly 255 characters",
+      "header": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
+      "expected": {
+        "result": "valid",
+        "key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "no header",
+      "header": null,
+      "expected": {
+        "result": "missing"
+      }
+    },
+    {
+      "name": "an empty value",
+      "header": "",
+      "expected": {
+        "result": "missing"
+      }
+    },
+    {
+      "name": "only spaces",
+      "header": "   ",
+      "expected": {
+        "result": "missing"
+      }
+    },
+    {
+      "name": "an empty string",
+      "header": "\"\"",
+      "expected": {
+        "result": "invalid"
+      }
+    },
+    {
+      "name": "15 characters",
+      "header": "\"abcdefghijklmno\"",
+      "expected": {
+        "result": "invalid"
+      }
+    },
+    {
+      "name": "3 characters",
+      "header": "\"abc\"",
+      "expected": {
+        "result": "invalid"
+      }
+    },
+    {
+      "name": "256 characters",
+      "header": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
+      "expected": {
+        "result": "invalid"
+      }
+    },
+    {
+      "name": "a space in the key",
+      "header": "\"abcdefgh ijklmnop\"",
+      "expected": {
+        "result": "invalid"
+      }
+    },
+    {
+      "name": "a slash in the key",
+      "header": "\"abcdefgh/ijklmnop\"",
+      "expected": {
+        "result": "invalid"
+      }
+    },
+    {
+      "name": "an escaped quote in the string",
+      "header": "\"abcdefgh\\\"ijklmnop\"",
+      "expected": {
+        "result": "invalid"
+      }
+    },
+    {
+      "name": "a string with no closing quote",
+      "header": "\"abcdefghijklmnop",
+      "expected": {
+        "result": "invalid"
+      }
+    },
+    {
+      "name": "a quote in a bare token",
+      "header": "abcdefgh\"ijklmnop",
+      "expected": {
+        "result": "invalid"
+      }
+    },
+    {
+      "name": "a string with a parameter",
+      "header": "\"abcdefghijklmnop\";a=1",
+      "expected": {
+        "result": "invalid"
+      }
+    },
+    {
+      "name": "two header lines joined by the framework",
+      "header": "\"aaaaaaaaaaaaaaaa\", \"bbbbbbbbbbbbbbbb\"",
+      "expected": {
+        "result": "invalid"
+      }
+    },
+    {
+      "name": "a Structured Field byte sequence",
+      "header": ":YWJjZGVmZ2hpamtsbW5vcA==:",
+      "expected": {
+        "result": "invalid"
+      }
+    },
+    {
+      "name": "characters that are not ASCII",
+      "header": "\"schlüssel-schlüssel\"",
+      "expected": {
+        "result": "invalid"
+      }
+    }
+  ]
+}

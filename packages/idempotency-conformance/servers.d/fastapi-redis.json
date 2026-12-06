@@ -1,0 +1,10 @@
+{
+  "$comment": "formwright-idempotency on FastAPI with AsyncRedisStore. The app uses a key prefix of its own and deletes its keys when it stops.",
+  "name": "fastapi-redis",
+  "url": "http://127.0.0.1:4422",
+  "cwd": "python/formwright-idempotency",
+  "start": "exec uv run --frozen python -m tests.conformance.fastapi_app 4422",
+  "env": { "FW_IDEM_STORE": "redis" },
+  "requires": ["FW_IDEM_REDIS_URL"],
+  "timeout": 120
+}

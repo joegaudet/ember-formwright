@@ -1,0 +1,140 @@
+{
+  "$comment": "NFR-5 of the plan: each middleware supports the two newest majors of its framework and of its language. Each language has two lanes. CI runs the unit tests and the conformance apps of a language on each lane (.github/workflows/idempotency-<language>.yml). scripts/support-matrix.mjs reads this file. When a framework gets a new major, move the newest versions to previous and add the new ones to newest.",
+  "languages": {
+    "typescript": {
+      "$comment": "The Next.js app serves the route handlers of the package on Node, with no Next.js runtime, so the next versions are the API that the package follows.",
+      "toolchain": "node",
+      "servers": [
+        "hono",
+        "next",
+        "express",
+        "koa",
+        "fastify",
+        "nest",
+        "hono-redis",
+        "next-redis",
+        "hono-sql",
+        "next-sql"
+      ],
+      "lanes": {
+        "newest": {
+          "node": "26",
+          "hono": "4",
+          "next": "16",
+          "express": "5",
+          "koa": "3",
+          "fastify": "5",
+          "nest": "12"
+        },
+        "previous": {
+          "node": "24",
+          "hono": "3",
+          "next": "15",
+          "express": "4",
+          "koa": "2",
+          "fastify": "4",
+          "nest": "11"
+        }
+      }
+    },
+    "ruby": {
+      "toolchain": "ruby",
+      "servers": ["rails", "rack", "rails-redis", "rails-sql"],
+      "lanes": {
+        "newest": {
+          "ruby": "4.0",
+          "rails": "8.1",
+          "rack": "3.2"
+        },
+        "previous": {
+          "ruby": "3.4",
+          "rails": "7.2",
+          "rack": "2.2"
+        }
+      }
+    },
+    "python": {
+      "$comment": "FastAPI has no major above 0, so its previous lane is the oldest version in pyproject.toml.",
+      "toolchain": "python",
+      "servers": ["django", "fastapi", "flask", "fastapi-redis", "django-sql"],
+      "lanes": {
+        "newest": {
+          "python": "3.14",
+          "django": "6.1",
+          "fastapi": "0.165",
+          "flask": "3.1"
+        },
+        "previous": {
+          "python": "3.13",
+          "django": "5.2",
+          "fastapi": "0.115",
+          "flask": "2.3"
+        }
+      }
+    },
+    "php": {
+      "toolchain": "php",
+      "servers": [
+        "laravel",
+        "symfony",
+        "laravel-redis",
+        "symfony-redis",
+        "laravel-sql",
+        "symfony-sql"
+      ],
+      "lanes": {
+        "newest": {
+          "php": "8.6",
+          "laravel": "13",
+          "symfony": "8.2"
+        },
+        "previous": {
+          "php": "8.5",
+          "laravel": "12",
+          "symfony": "7.4"
+        }
+      }
+    },
+    "java": {
+      "$comment": "The JDK lanes are the two newest LTS releases, because Spring Boot follows them. Gradle needs the exact Spring Boot version.",
+      "toolchain": "java",
+      "servers": ["spring", "spring-redis", "spring-sql"],
+      "lanes": {
+        "newest": {
+          "java": "25",
+          "springBoot": "4.2.0"
+        },
+        "previous": {
+          "java": "21",
+          "springBoot": "3.5.16"
+        }
+      }
+    },
+    "dotnet": {
+      "$comment": "ASP.NET Core ships with .NET, so the .NET version is also the framework version.",
+      "toolchain": "dotnet",
+      "servers": ["aspnet", "aspnet-redis", "aspnet-sql"],
+      "lanes": {
+        "newest": {
+          "dotnet": "11.0"
+        },
+        "previous": {
+          "dotnet": "10.0"
+        }
+      }
+    },
+    "go": {
+      "$comment": "Gin has one major (v1). The module builds the Echo v5 and v4 middlewares in each lane, and the apps echo and echo4 run them.",
+      "toolchain": "go",
+      "servers": ["nethttp", "gin", "echo", "echo4", "nethttp-redis", "nethttp-sql"],
+      "lanes": {
+        "newest": {
+          "go": "1.27"
+        },
+        "previous": {
+          "go": "1.26"
+        }
+      }
+    }
+  }
+}

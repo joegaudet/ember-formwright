@@ -16,3 +16,18 @@ describe('docs/site sections', () => {
     })
   }
 })
+
+describe('docs/site code blocks', () => {
+  it('loads a Prism grammar for the language of each code block, so each block has colour', () => {
+    // Prism's core has these grammars. A component script adds each other one.
+    const loaded = new Set(['markup', 'html', 'css', 'clike', 'javascript', 'plaintext', 'text'])
+    for (const [, name] of html.matchAll(/prism-([\w-]+)\.min\.js/g)) loaded.add(name)
+    const blocks = [...html.matchAll(/<pre\b[^>]*>\s*<code\b([^>]*)>/g)]
+    assert.ok(blocks.length > 0)
+    for (const [, attrs] of blocks) {
+      const lang = attrs.match(/class="language-([\w-]+)"/)?.[1]
+      assert.ok(lang, `a code block names no language: <code${attrs}>`)
+      assert.ok(loaded.has(lang), `no Prism grammar loads for language-${lang}`)
+    }
+  })
+})

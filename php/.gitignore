@@ -1,0 +1,7 @@
+# Composer installs, the files of the conformance apps, and the PHPUnit cache. The packages are
+# libraries, so their composer.lock files stay out of git.
+vendor/
+composer.lock
+*/conformance/var/
+.phpunit.cache/
+.phpunit.result.cache

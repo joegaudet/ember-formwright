@@ -1,0 +1,8 @@
+{
+  "$comment": "formwright/idempotency-symfony on Symfony, with the doctrine store on SQLite. The app is in php/formwright-idempotency-symfony/conformance/. It needs PHP 8.3 and `composer install` in php/formwright-idempotency-symfony (php/CI.md).",
+  "name": "symfony",
+  "url": "http://127.0.0.1:4332",
+  "start": "sh conformance/serve.sh",
+  "cwd": "php/formwright-idempotency-symfony",
+  "env": { "PORT": "4332", "FW_IDEM_STORE": "sqlite" }
+}

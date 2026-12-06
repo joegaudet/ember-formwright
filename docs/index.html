@@ -184,11 +184,11 @@ img{max-width:100%;height:auto}
 <header>
   <div class="overline">Knowledge base</div>
   <h1>Formwright knowledge base</h1>
-  <p class="lead">1 page in 1 group.</p>
+  <p class="lead">3 pages in 1 group.</p>
   <dl class="meta">
   <div><dt>Status</dt><dd data-meta="status" data-status="current"><span class="tag">Current</span></dd></div>
   <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
-  <div><dt>Last change</dt><dd data-meta="date">2026-12-05</dd></div>
+  <div><dt>Last change</dt><dd data-meta="date">2026-12-06</dd></div>
   </dl>
 </header>
 <nav class="kb-kinds" aria-label="Indexes of each kind"><ul><li><a href="https://joegaudet.com/ember-formwright/docs/prd/index.html">Product requirements</a></li></ul></nav>
@@ -196,18 +196,29 @@ img{max-width:100%;height:auto}
   <h2>The tree</h2>
   <div class="kb-controls" hidden>
     <label>Search <input type="search" name="q" autocomplete="off"></label>
-    <label>Status <select name="status"><option value="">All</option><option value="shipped">shipped</option></select></label>
+    <label>Status <select name="status"><option value="">All</option><option value="building">building</option><option value="shipped">shipped</option></select></label>
     <label>Kind <select name="kind"><option value="">All</option><option value="prd">PRD</option></select></label>
     <button type="button" data-open="1">Expand all</button>
     <button type="button" data-open="">Collapse all</button>
   </div>
 <section class="kb-group" id="group-plan" aria-labelledby="group-plan-h">
-<h3 id="group-plan-h">Plan</h3>
-<p class="kb-gsum">The plan that rebuilt ember-foxy-forms as Formwright.</p>
+<h3 id="group-plan-h">Plans</h3>
+<p class="kb-gsum">The plan that rebuilt ember-foxy-forms as Formwright, and the plan of idempotent submits.</p>
 <details class="kb-node" open data-kind="prd" data-status="shipped" data-text="formwright — modernization plan for ember-foxy-forms status: implemented 2026-10-14 (phases 0–7; phase 8 is ready but not published).">
 <summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-formwright/docs/prd/2026-10-14-formwright-plan/index.html">Formwright — modernization plan for ember-foxy-forms</a> <span class="tag">Shipped</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-05</span></summary>
 <div class="kb-body"><p class="kb-lead">Status: implemented 2026-10-14 (phases 0–7; phase 8 is ready but not published).</p>
 </div>
+</details>
+<details class="kb-node" open data-kind="prd" data-status="building" data-text="idempotent submits each save of a formwright form sends an idempotency-key header.">
+<summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/index.html">Idempotent Submits</a> <span class="tag">Building</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-06</span> <span class="kb-count">1 PRD</span></summary>
+<div class="kb-body"><p class="kb-lead">Each save of a Formwright form sends an Idempotency-Key header.</p>
+<div class="kb-children">
+<details class="kb-node" open data-kind="prd" data-status="building" data-text="idempotency protocol the exact rules that each formwright idempotency middleware follows, in each of the 7 languages.">
+<summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotency-protocol/index.html">Idempotency Protocol</a> <span class="tag">Building</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">The exact rules that each Formwright idempotency middleware follows, in each of the 7 languages.</p>
+</div>
+</details>
+</div></div>
 </details>
 </section>
 </section>
@@ -217,9 +228,23 @@ img{max-width:100%;height:auto}
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Page</th><th>Author</th><th>Change</th></tr></thead>
     <tbody>
+<tr><td>2026-12-06</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/index.html">Idempotent Submits</a></td><td>Joe Gaudet (agent)</td><td>Joe Gaudet answered the five open questions. The previous lanes keep Fastify 4 and Hono 3. NFR-1 keeps 5 ms for MySQL, and a weekly run on CI hardware measures it: each language workflow now runs --bench each Monday and by hand. maxBodyBytes keeps 10 MiB, and the guide page tells an app with large uploads to set it higher (FW-2). Scribe moves to this middleware in a plan of its own. No user report of a duplicate save exists, so the chaos test is the evidence. Main now publishes through the Workbench release kit. So the Rollout section names claim.mjs for the first publish of a new npm package. The kit allows only release.yml to publish to npm, PyPI and RubyGems. Joe Gaudet chose to move the gem and the PyPI package into release-kit.json. release-servers.yml keeps PHP, Java, C# and Go (WI-14).</td></tr>
 <tr><td>2026-12-05</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-10-14-formwright-plan/index.html">Formwright — modernization plan for ember-foxy-forms</a></td><td>Joe Gaudet (agent)</td><td>The Release decision changed: releases use the Ember Workbench release kit. OIDC comes first, and an optional NPM_TOKEN secret is the fallback. Joe agreed. The change is the last deviation in the Summary.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-10-14-formwright-plan/index.html">Formwright — modernization plan for ember-foxy-forms</a></td><td>Joe Gaudet (agent)</td><td>Converted from FORMWRIGHT_PLAN.md to this page. The text is the text of the Markdown file.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-10-14-formwright-plan/index.html">Formwright — modernization plan for ember-foxy-forms</a></td><td>Joe Gaudet (agent)</td><td>Status Shipped: @ember-formwright/ember 4.0.0 is on npm. The Markdown file says &quot;Status: implemented 2026-10-14 (phases 0–7; phase 8 is ready but not published)&quot;.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotency-protocol/index.html">Idempotency Protocol</a></td><td>Joe Gaudet (agent)</td><td>FR-10: the conformance app, its two profiles, its routes and the X-Respond-* headers (WI-2 of the plan). FR-9 reports anonymous-scope one time for each middleware.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotency-protocol/index.html">Idempotency Protocol</a></td><td>Joe Gaudet (agent)</td><td>Version 1: the rules, the five vector files and the TypeScript engine (WI-1 of the plan).</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/index.html">Idempotent Submits</a></td><td>Joe Gaudet (agent)</td><td>WI-7 done. PHP and TypeScript now pass both lanes too. So each of the seven languages passes the two newest majors of its frameworks and of the language. Four PHP fixes came from PHP 8.6, Laravel 13 and Symfony 8.2. The tests of the core allowed only Symfony 7. Pest 3 does not run on PHP 8.6. The Doctrine bundles needed their new majors. Symfony 8.1 deprecates a write to Response::$headers. In TypeScript, the peer ranges now take Express 4, Koa 2, Fastify 4 and NestJS 11. The Fastify plugin declared Fastify 5 only. pnpm-workspace.yaml pins Node 24.11.1 for each pnpm script, so the job removes that pin. Each lane job ends with a check of the versions that ran. phpredis 6.3.0 does not build on PHP 8.6. There, the tests use Predis when setup-php cannot add the extension. The PHP job also runs the store suite on MySQL 8.4. Only the stores of TypeScript and PHP claim MySQL, and CI tests both on it. The other SQL stores claim PostgreSQL and SQLite. The README of the C# store says that no test runs MySQL.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/index.html">Idempotent Submits</a></td><td>Joe Gaudet (agent)</td><td>WI-5 done: Express, Koa, Fastify and NestJS. Each app passes the 38 cases, and the FW-2 card has their results. The previous majors (Express 4, Koa 2, Fastify 4 and NestJS 11) come with WI-7. In Express and NestJS, a client that closes the connection early holds the key until lockTimeout. On the Fastify platform, NestJS does not keep the raw bytes of a text/plain body. Such a request gets a 500 that gives the reason. WI-6 done: RedisStore for ioredis or node-redis, and SqlStore for pg or mysql2. A store suite of 17 cases tests each store. Hono and Next.js pass the 38 cases with each store. NFR-1 fails for one app on this shared machine: Next.js with MySQL adds 5.6 ms or more at p95. MySQL commits two times for each request, and these two commits alone take about 5 ms here. The store keeps each commit durable. The conformance runner now stops the process group of each app. It also refuses a port that another process uses.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/index.html">Idempotent Submits</a></td><td>Joe Gaudet (agent)</td><td>WI-7: Ruby, Python, Go, Java and C# pass both lanes of support.json. On each lane, CI runs the unit tests and the conformance apps of the language. In Ruby, Python and Java, a step stops the job when the versions that ran are not the versions of the lane. No middleware changed. Three Ruby specs used forms of Rack 3, and now run on Rack 2.2 too. The C# packages build for .NET 10 and .NET 11, because .NET 8 left support in November 2026. Each Go app now starts as a built binary with exec, so no build folder stays in /tmp. WI-14: the Java build now makes and signs the files for Maven Central. checkPublication stops a POM that brings the Spring Boot BOM, because an app on Spring Boot 3.5 also uses the starter. The test fixtures of the core are not published.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/index.html">Idempotent Submits</a></td><td>Joe Gaudet (agent)</td><td>WI-10 and WI-11 done: PHP and Java. The Laravel package, the Symfony bundle and the Spring Boot starter pass the 38 cases with each of their stores. The FW-2 card has their results. Joe Gaudet answered the two open questions of WI-7: the two newest majors, and the current package names. WI-7 started: protocol/support.json gives two lanes to each language, and each language has its own CI workflow. The Hono middleware now mounts on &#39;*&#39;, because Hono 3 does not run a middleware with no path on a route. WI-14 started: release-servers.yml publishes the package of one language from a tag, for example ruby/v0.1.0. The tag must be on main and match the version in the files of the package. The Java build does not have the settings of Maven Central yet. No package is published yet. The first release of each package is 0.1.0.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/index.html">Idempotent Submits</a></td><td>Joe Gaudet (agent)</td><td>WI-8, WI-9, WI-12 and WI-13 done: Ruby, Python, C# and Go. Each app passes the 38 cases with each of its stores. The FW-2 card has their results. On this shared machine, the Django app with PostgreSQL adds 2.7 to 10 ms at p95, over NFR-1 in most runs. The cost is two durable commits. The C# package is Formwright.Idempotency, because the middleware and the memory store are in one package. The SQL stores of Go, Ruby and Python have tests on PostgreSQL and SQLite only. MySQL tests come with WI-7.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/index.html">Idempotent Submits</a></td><td>Joe Gaudet (agent)</td><td>FW-1 and WI-4 done. Joe Gaudet chose the save options and a mixin (DEC-9). warpDriveAdapter gives the key in adapterOptions. idempotentAdapter sends it from JSONAPIAdapter and RESTAdapter. idempotencyHandler keeps the header of a builder request. FR-4 changed: in WarpDrive 5.9.1, a record.save() reaches a request handler only in linksMode, and there the record does not commit. The tests use a real WarpDrive 5.9.1 store in the test app. RESTAdapter updates with PUT, so its server must add PUT to methods.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/index.html">Idempotent Submits</a></td><td>Joe Gaudet (agent)</td><td>WI-3 done: the key of a form, SaveContext, idempotencyHeaders, IdempotencyError, the message formwright.form.keyReused and the guide page &quot;Idempotent submits&quot;. In the chaos test, 100 submits make 124 requests, and the 24 retries of lost responses get replays: 100 orders. With no middleware, 20 submits make 24 orders. Three details: the key is made when a save reads it (FR-3), because a fallback for a page with no crypto.randomUUID costs 71 bytes. A change in a nested form drops the key of each parent (FR-2). NFR-3 is measured after a minifier, because the dist keeps its comments: the client part adds 452 bytes gzip (1,332 bytes with the comments). No CI step checks the size yet.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/index.html">Idempotent Submits</a></td><td>Joe Gaudet (agent)</td><td>WI-2 done: @ember-formwright/idempotency-conformance with 38 cases in two profiles, the servers.d runner and pnpm conformance. The Hono middleware and @ember-formwright/idempotency-next pass each case. The Hono bench adds 0.73 ms at p95 (NFR-1).</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/index.html">Idempotent Submits</a></td><td>Joe Gaudet (agent)</td><td>WI-1 done: the Idempotency Protocol page, version 1 of the vectors and @ember-formwright/idempotency. The protocol page adds four details (its DEC-1 to DEC-4). The anonymous-scope warning and the default log follow them.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/index.html">Idempotent Submits</a></td><td>Joe Gaudet (agent)</td><td>Approved by the owner. Three open questions answered. WI-1 started on claude/wonderful-curie-00x53j. Status Building.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/index.html">Idempotent Submits</a></td><td>Joe Gaudet (agent)</td><td>First draft from the interview.</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -228,7 +253,7 @@ img{max-width:100%;height:auto}
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody>
-<tr><td>2026-12-05</td><td>Joe Gaudet</td><td>Built from 1 page.</td></tr>
+<tr><td>2026-12-06</td><td>Joe Gaudet</td><td>Built from 3 pages.</td></tr>
     </tbody>
   </table></div>
 </section>

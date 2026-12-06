@@ -4,13 +4,21 @@
   "groups": [
     {
       "id": "plan",
-      "title": "Plan",
-      "summary": "The plan that rebuilt ember-foxy-forms as Formwright."
+      "title": "Plans",
+      "summary": "The plan that rebuilt ember-foxy-forms as Formwright, and the plan of idempotent submits."
     }
   ],
   "place": {
     "prd/2026-10-14-formwright-plan": {
-      "group": "plan"
+      "group": "plan",
+      "order": 1
+    },
+    "prd/2026-12-04-idempotent-submits": {
+      "group": "plan",
+      "order": 2
+    },
+    "prd/2026-12-04-idempotency-protocol": {
+      "parent": "prd/2026-12-04-idempotent-submits"
     }
   },
   "published": {},

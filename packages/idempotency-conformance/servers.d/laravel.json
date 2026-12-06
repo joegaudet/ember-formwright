@@ -1,0 +1,8 @@
+{
+  "$comment": "formwright/idempotency-laravel on Laravel, with the database store on SQLite. The app is in php/formwright-idempotency-laravel/conformance/. It needs PHP 8.3 and `composer install` in php/formwright-idempotency-laravel (php/CI.md).",
+  "name": "laravel",
+  "url": "http://127.0.0.1:4331",
+  "start": "sh conformance/serve.sh",
+  "cwd": "php/formwright-idempotency-laravel",
+  "env": { "PORT": "4331", "FW_IDEM_STORE": "sqlite" }
+}

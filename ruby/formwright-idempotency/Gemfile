@@ -1,0 +1,12 @@
+# frozen_string_literal: true
+
+# The Gemfile for work on your computer. CI uses the Gemfiles of the lanes in gemfiles/.
+source "https://rubygems.org"
+
+gemspec
+
+eval_gemfile "gemfiles/common.rb"
+
+group :development, :test do
+  gem "rails", "~> 8.1"
+end

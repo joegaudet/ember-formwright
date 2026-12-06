@@ -48,6 +48,12 @@ export type {
 } from './controls/signature.ts'
 export { keyOf, labelOf, matches, toStored } from './controls/options.ts'
 export { pojoAdapter, setDefaultAdapter, getDefaultAdapter, type ModelAdapter } from './adapter.ts'
+export {
+  IdempotencyError,
+  SubmissionKey,
+  idempotencyHeaders,
+  type SaveContext,
+} from './idempotency.ts'
 export { runValidator, type ErrorMap, type Validator, type ValidatorFn } from './validation.ts'
 export { normalizePath, type Path, type PathValue } from './path.ts'
 export { translate, format, type Message, type Translator } from './i18n.ts'

@@ -1,0 +1,58 @@
+{
+  "name": "@ember-formwright/idempotency-fastify",
+  "version": "4.0.0",
+  "description": "Run each POST and PATCH of a Fastify app one time, with the Idempotency-Key header.",
+  "keywords": [
+    "idempotency",
+    "idempotency-key",
+    "fastify",
+    "fastify-plugin",
+    "formwright"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/ember-formwright.git",
+    "directory": "packages/idempotency-fastify"
+  },
+  "homepage": "https://joegaudet.com/ember-formwright/",
+  "bugs": "https://github.com/joegaudet/ember-formwright/issues",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test \"tests/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@fastify/multipart": "^10.1.9",
+    "@types/node": "^26.6.5",
+    "fastify": "^5.12.8",
+    "typescript": "~6.0.3"
+  },
+  "peerDependencies": {
+    "fastify": "^4.29.0 || ^5.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@ember-formwright/idempotency": "workspace:^",
+    "@sindresorhus/is": "^8.1.0"
+  }
+}

@@ -40,6 +40,9 @@ To use Formwright, follow three steps. They are the same three steps as in ember
 
 The form reads values from the model, writes changes back, validates, and saves.
 
+Each save sends an `Idempotency-Key` header. Add a middleware to your server, and a retry after a
+lost response saves one time. See [Idempotent submits](../going-further/idempotency.md).
+
 <div class="callout callout--tip">
 
 **Coming from ember-foxy-forms?**

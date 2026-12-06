@@ -1,0 +1,9 @@
+{
+  "$comment": "formwright/idempotency-laravel on Laravel, with the Redis store. The app is in php/formwright-idempotency-laravel/conformance/.",
+  "name": "laravel-redis",
+  "url": "http://127.0.0.1:4431",
+  "start": "sh conformance/serve.sh",
+  "cwd": "php/formwright-idempotency-laravel",
+  "env": { "PORT": "4431", "FW_IDEM_STORE": "redis" },
+  "requires": ["FW_IDEM_REDIS_URL"]
+}

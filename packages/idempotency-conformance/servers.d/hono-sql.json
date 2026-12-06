@@ -1,0 +1,7 @@
+{
+  "$comment": "@ember-formwright/idempotency on Hono, with SqlStore on PostgreSQL (pg). The app makes the table idempotency_records when it is missing. The app is in packages/idempotency/tests/conformance/hono.ts. The command uses exec, so that the runner stops the app itself.",
+  "name": "hono-sql",
+  "url": "http://127.0.0.1:4501",
+  "start": "exec node packages/idempotency/tests/conformance/hono.ts 4501 pg",
+  "requires": ["FW_IDEM_POSTGRES_URL"]
+}
