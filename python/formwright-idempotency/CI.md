@@ -125,7 +125,9 @@ UV_PROJECT_ENVIRONMENT=.venv-3.10 uv run --frozen --python 3.10 pytest
 cd ../..
 ```
 
-Do not set `UV_PYTHON` or `UV_NO_SYNC` for this command.
+Do not set `UV_PYTHON` or `UV_NO_SYNC` for this command. millwork-fastapi needs Python 3.11, so
+uv does not install it on Python 3.10, and `tests/conftest.py` leaves out
+`tests/test_asgi_millwork.py`.
 
 ## The format check of the repository
 

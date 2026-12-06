@@ -65,6 +65,11 @@ testpaths = ["tests"]
 pythonpath = ["."]
 # No .pytest_cache folder: the Prettier check of the repository would read its README.md.
 addopts = ["-p", "no:cacheprovider"]
+filterwarnings = [
+    # fastapi-jsonapi 3.0.0 (tests/test_asgi_millwork.py) reads model_fields on an instance.
+    # Pydantic 2.11 and later warn.
+    "ignore:Accessing the 'model_fields' attribute on the instance:DeprecationWarning:fastapi_jsonapi",
+]
 
 [tool.ruff]
 line-length = 100

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Iterator
 
 import pytest
@@ -9,6 +10,9 @@ import pytest
 from .support import POSTGRES_SCHEMA, POSTGRES_URL, REDIS_PREFIX, REDIS_URL, configure_django
 
 configure_django()
+
+# millwork-fastapi needs Python 3.11 or later. uv does not install it on Python 3.10.
+collect_ignore = ["test_asgi_millwork.py"] if sys.version_info < (3, 11) else []
 
 
 @pytest.fixture(scope="session")
