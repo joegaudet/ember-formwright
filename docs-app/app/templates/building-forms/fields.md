@@ -30,7 +30,8 @@ of the model's paths. So a typo, a nested key that does not exist or a method na
 `ember-tsc`. The path then types the values that the field gives: its block's `value` and the
 value that `@format` receives.
 
-```
+<!-- prettier-ignore -->
+```handlebars
 <Form @model={{this.account}} as |f|>
   <f.Field @for="email" />                        {{! ok }}
   <f.Field @for="address.city" />                 {{! ok }}
@@ -60,7 +61,8 @@ The control must fit the path too. The path must hold any value that the control
 control must show any value that the path holds. A field then takes only the arguments that its
 control takes, typed for that path.
 
-```
+<!-- prettier-ignore -->
+```handlebars
 <Form @model={{this.account}} as |f|>
   <f.Field @for="seats" @control="number" @min={{1}} /> {{! ok: seats is number | null }}
   <f.Field @for="seats" />                              {{! type error: a text input stores strings }}

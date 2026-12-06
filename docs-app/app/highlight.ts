@@ -14,6 +14,7 @@ export function highlighter(): Promise<HighlighterCore> {
       import('shiki/langs/glimmer-js.mjs'),
       import('shiki/langs/handlebars.mjs'),
       import('shiki/langs/css.mjs'),
+      import('shiki/langs/html.mjs'),
       import('shiki/langs/bash.mjs'),
       import('shiki/langs/json.mjs'),
     ],
