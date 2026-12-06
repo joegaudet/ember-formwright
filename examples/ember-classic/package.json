@@ -10,8 +10,8 @@
     "test": "ember test"
   },
   "dependencies": {
-    "@ember-formwright/ember": "^4.0.0",
-    "@ember-formwright/test-support": "^4.0.0"
+    "@ember-formwright/ember": "^4.0.1",
+    "@ember-formwright/test-support": "^4.0.1"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
@@ -21,7 +21,7 @@
     "@embroider/macros": "^1.21.1",
     "@glimmer/component": "^2.2.1",
     "@glimmer/tracking": "^1.1.2",
-    "@harnessed-ts/should": "^0.10.0",
+    "@harnessed-ts/should": "^0.11.0",
     "broccoli-asset-rev": "^3.0.0",
     "ember-auto-import": "^2.13.1",
     "ember-cli": "~7.3.0",

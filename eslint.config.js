@@ -13,6 +13,14 @@ export default tseslint.config(
       '**/*.d.ts',
       '.claude/**',
       'docs/**',
+      // The packages of other languages: they have no JavaScript of their own, but their
+      // dependency folders (a Python virtual environment, for example) do.
+      'python/**',
+      'php/**',
+      'java/**',
+      'go/**',
+      'ruby/**',
+      'dotnet/**',
       // The site assembled for a local preview (CONTRIBUTING.md, The website).
       '_site/**',
       'examples/**',
@@ -21,6 +29,7 @@ export default tseslint.config(
       '**/*.cjs',
       // The shared Ember Workbench footer: copies of the kit, written by its script.
       'scripts/workbench-footer/**',
+      'scripts/release-kit/**',
       'docs-app/app/components/workbench-footer.gts',
     ],
   },

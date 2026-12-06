@@ -1,0 +1,253 @@
+{
+  "description": "What the middleware does after the handler: save or release the record, and the headers that a record keeps (names in lower case, in the order of the response).",
+  "replayHeader": ["Idempotent-Replayed", "true"],
+  "defaults": {
+    "methods": ["POST", "PATCH"],
+    "ttlSeconds": 86400,
+    "lockTimeoutSeconds": 60,
+    "maxBodyBytes": 10485760,
+    "maxResponseBytes": 1048576
+  },
+  "savedHeaders": [
+    "content-type",
+    "content-language",
+    "location",
+    "etag",
+    "last-modified",
+    "cache-control",
+    "link"
+  ],
+  "neverSaved": ["set-cookie", "content-length", "transfer-encoding"],
+  "statuses": [
+    {
+      "status": 200,
+      "saveServerErrors": false,
+      "expected": "save"
+    },
+    {
+      "status": 201,
+      "saveServerErrors": false,
+      "expected": "save"
+    },
+    {
+      "status": 202,
+      "saveServerErrors": false,
+      "expected": "save"
+    },
+    {
+      "status": 204,
+      "saveServerErrors": false,
+      "expected": "save"
+    },
+    {
+      "status": 301,
+      "saveServerErrors": false,
+      "expected": "save"
+    },
+    {
+      "status": 303,
+      "saveServerErrors": false,
+      "expected": "save"
+    },
+    {
+      "status": 400,
+      "saveServerErrors": false,
+      "expected": "save"
+    },
+    {
+      "status": 401,
+      "saveServerErrors": false,
+      "expected": "save"
+    },
+    {
+      "status": 403,
+      "saveServerErrors": false,
+      "expected": "save"
+    },
+    {
+      "status": 404,
+      "saveServerErrors": false,
+      "expected": "save"
+    },
+    {
+      "status": 408,
+      "saveServerErrors": false,
+      "expected": "release"
+    },
+    {
+      "status": 409,
+      "saveServerErrors": false,
+      "expected": "save"
+    },
+    {
+      "status": 410,
+      "saveServerErrors": false,
+      "expected": "save"
+    },
+    {
+      "status": 422,
+      "saveServerErrors": false,
+      "expected": "save"
+    },
+    {
+      "status": 425,
+      "saveServerErrors": false,
+      "expected": "release"
+    },
+    {
+      "status": 429,
+      "saveServerErrors": false,
+      "expected": "release"
+    },
+    {
+      "status": 500,
+      "saveServerErrors": false,
+      "expected": "release"
+    },
+    {
+      "status": 502,
+      "saveServerErrors": false,
+      "expected": "release"
+    },
+    {
+      "status": 503,
+      "saveServerErrors": false,
+      "expected": "release"
+    },
+    {
+      "status": 504,
+      "saveServerErrors": false,
+      "expected": "release"
+    },
+    {
+      "status": 408,
+      "saveServerErrors": true,
+      "expected": "release"
+    },
+    {
+      "status": 425,
+      "saveServerErrors": true,
+      "expected": "release"
+    },
+    {
+      "status": 429,
+      "saveServerErrors": true,
+      "expected": "release"
+    },
+    {
+      "status": 500,
+      "saveServerErrors": true,
+      "expected": "save"
+    },
+    {
+      "status": 503,
+      "saveServerErrors": true,
+      "expected": "save"
+    }
+  ],
+  "headers": [
+    {
+      "name": "the default list",
+      "headers": [
+        ["Content-Type", "application/json"],
+        ["Location", "/orders/41"],
+        ["ETag", "\"v1\""],
+        ["X-Request-Id", "r-1"],
+        ["Content-Length", "42"],
+        ["Date", "Fri, 04 Dec 2026 12:00:00 GMT"]
+      ],
+      "saveHeaders": [],
+      "expected": [
+        ["content-type", "application/json"],
+        ["location", "/orders/41"],
+        ["etag", "\"v1\""]
+      ]
+    },
+    {
+      "name": "Set-Cookie is never saved",
+      "headers": [
+        ["Location", "/orders/41"],
+        ["Set-Cookie", "session=abc"]
+      ],
+      "saveHeaders": ["Set-Cookie"],
+      "expected": [["location", "/orders/41"]]
+    },
+    {
+      "name": "a name in saveHeaders, in any case",
+      "headers": [
+        ["X-Request-Id", "r-1"],
+        ["x-total", "3"]
+      ],
+      "saveHeaders": ["x-request-id", "X-Total"],
+      "expected": [
+        ["x-request-id", "r-1"],
+        ["x-total", "3"]
+      ]
+    },
+    {
+      "name": "a repeated header keeps each value in order",
+      "headers": [
+        ["Link", "</a>; rel=\"next\""],
+        ["link", "</b>; rel=\"prev\""]
+      ],
+      "saveHeaders": [],
+      "expected": [
+        ["link", "</a>; rel=\"next\""],
+        ["link", "</b>; rel=\"prev\""]
+      ]
+    },
+    {
+      "name": "the length and the transfer coding are never saved",
+      "headers": [
+        ["Content-Length", "42"],
+        ["Transfer-Encoding", "chunked"]
+      ],
+      "saveHeaders": ["Content-Length", "Transfer-Encoding"],
+      "expected": []
+    },
+    {
+      "name": "every name of the default list",
+      "headers": [
+        ["Content-Type", "v"],
+        ["Content-Language", "v"],
+        ["Location", "v"],
+        ["Etag", "v"],
+        ["Last-Modified", "v"],
+        ["Cache-Control", "v"],
+        ["Link", "v"],
+        ["Content-Language", "en"]
+      ],
+      "saveHeaders": [],
+      "expected": [
+        ["content-type", "v"],
+        ["content-language", "v"],
+        ["location", "v"],
+        ["etag", "v"],
+        ["last-modified", "v"],
+        ["cache-control", "v"],
+        ["link", "v"],
+        ["content-language", "en"]
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "name": "a body at the limit",
+      "bodyBytes": 1048576,
+      "maxResponseBytes": 1048576,
+      "expected": "kept"
+    },
+    {
+      "name": "a body over the limit",
+      "bodyBytes": 1048577,
+      "maxResponseBytes": 1048576,
+      "expected": "empty"
+    },
+    {
+      "name": "an empty body",
+      "bodyBytes": 0,
+      "maxResponseBytes": 1048576,
+      "expected": "kept"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "$comment": "formwright/idempotency-symfony on Symfony, with the doctrine store on Postgres. The app is in php/formwright-idempotency-symfony/conformance/.",
+  "name": "symfony-sql",
+  "url": "http://127.0.0.1:4532",
+  "start": "sh conformance/serve.sh",
+  "cwd": "php/formwright-idempotency-symfony",
+  "env": { "PORT": "4532", "FW_IDEM_STORE": "postgres" },
+  "requires": ["FW_IDEM_POSTGRES_URL"]
+}

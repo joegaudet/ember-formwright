@@ -1,0 +1,5 @@
+.gradle/
+dist/
+build/
+.kotlin/
+*.log

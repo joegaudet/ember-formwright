@@ -1,0 +1,5 @@
+# The database of the rails-sql conformance app. Puma runs 16 threads, so the pool has 20
+# connections.
+production:
+  url: <%= ENV["FW_IDEM_POSTGRES_URL"] %>
+  pool: 20

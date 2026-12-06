@@ -24,6 +24,8 @@ const PAGES = [
   'controls/rich-text.md',
   'going-further/data-layers.md',
   'going-further/changesets.md',
+  'going-further/idempotency.md',
+  'going-further/idempotency-servers.md',
   'going-further/millwork.md',
   'going-further/theming.md',
   'going-further/testing.md',
@@ -58,6 +60,15 @@ module('Acceptance | guide pages', function (hooks) {
       }
     })
   }
+
+  // Each problem of the Idempotency Protocol has the URL of a section of this page as its type.
+  test('going-further/idempotency.md has a section for each problem type', async function (assert) {
+    await visit('/going-further/idempotency.md')
+    await waitFor('.guide-prose h1', { timeout: 15000 })
+    for (const name of ['missing-key', 'invalid-key', 'in-progress', 'key-reused']) {
+      assert.dom(`.guide-prose h3[id="${name}"]`).exists(name)
+    }
+  })
 
   // Shipped READMEs link here; the page moved to the Internationalization section.
   test('going-further/translation.md redirects to its new path', async function (assert) {

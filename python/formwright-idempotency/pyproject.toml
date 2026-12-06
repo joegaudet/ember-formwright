@@ -1,0 +1,82 @@
+[project]
+name = "formwright-idempotency"
+version = "0.1.0"
+description = "Idempotency-Key middleware for Django, FastAPI, Starlette and Flask, with memory, Redis and SQL stores. It follows the Formwright Idempotency Protocol."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Joe Gaudet", email = "joe@joegaudet.com" }]
+requires-python = ">=3.10"
+keywords = ["idempotency", "idempotency-key", "django", "fastapi", "flask", "asgi", "wsgi", "formwright"]
+classifiers = [
+    "Framework :: Django",
+    "Framework :: FastAPI",
+    "Framework :: Flask",
+    "Programming Language :: Python :: 3",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+asgi = []
+wsgi = []
+django = ["django>=4.2"]
+redis = ["redis>=5.0"]
+sqlalchemy = ["sqlalchemy>=2.0"]
+
+[project.urls]
+Homepage = "https://joegaudet.com/ember-formwright/"
+Source = "https://github.com/joegaudet/ember-formwright/tree/main/python/formwright-idempotency"
+
+[dependency-groups]
+dev = [
+    "aiosqlite>=0.20",
+    "alembic>=1.13",
+    "django>=5.1",
+    "django-stubs>=5.1",
+    "fastapi>=0.115",
+    "flask>=3.0",
+    "httpx>=0.27",
+    "httpx2>=2.18; python_version >= '3.11'",
+    "mypy>=1.13",
+    "psycopg[binary,pool]>=3.2",
+    "pytest>=8.3",
+    "python-multipart>=0.0.18",
+    "redis>=5.0",
+    "ruff>=0.8",
+    "sqlalchemy[asyncio]>=2.0",
+    "uvicorn>=0.32",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/formwright_idempotency"]
+
+# The tests, the conformance apps and the FW-2 script stay out of the sdist and the wheel.
+[tool.hatch.build.targets.sdist]
+include = ["src", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# No .pytest_cache folder: the Prettier check of the repository would read its README.md.
+addopts = ["-p", "no:cacheprovider"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+files = ["src"]
+
+[tool.uv]
+# FastAPI 0.165 calls opentelemetry._logs.get_logger with the arguments of opentelemetry-api
+# 1.45; version 1.46 changed them, and each FastAPI request then fails.
+constraint-dependencies = ["opentelemetry-api<1.46"]

@@ -1,0 +1,9 @@
+{
+  "$comment": "formwright/idempotency-laravel on Laravel, with the database store on Postgres. The app is in php/formwright-idempotency-laravel/conformance/.",
+  "name": "laravel-sql",
+  "url": "http://127.0.0.1:4531",
+  "start": "sh conformance/serve.sh",
+  "cwd": "php/formwright-idempotency-laravel",
+  "env": { "PORT": "4531", "FW_IDEM_STORE": "postgres" },
+  "requires": ["FW_IDEM_POSTGRES_URL"]
+}

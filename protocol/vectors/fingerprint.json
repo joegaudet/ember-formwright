@@ -1,0 +1,252 @@
+{
+  "description": "The fingerprint: hex SHA-256 of METHOD LF target LF body. A multipart/form-data body with a boundary and a closing delimiter becomes \"multipart/form-data\" LF, then the hex SHA-256 of each part and LF. \"body\" is UTF-8 text; \"bodyBase64\" is bytes.",
+  "cases": [
+    {
+      "name": "a JSON POST",
+      "method": "POST",
+      "target": "/orders",
+      "contentType": "application/json",
+      "body": "{\"sku\":\"TBL-OAK-180\",\"qty\":1}",
+      "expected": {
+        "canonical": "raw",
+        "fingerprint": "dfcbaa11d2aba8a1a4010867a7293dee95d4277783805ba71c69a625325ec8bb"
+      }
+    },
+    {
+      "name": "the method in lower case",
+      "method": "post",
+      "target": "/orders",
+      "contentType": "application/json",
+      "body": "{\"sku\":\"TBL-OAK-180\",\"qty\":1}",
+      "expected": {
+        "canonical": "raw",
+        "fingerprint": "dfcbaa11d2aba8a1a4010867a7293dee95d4277783805ba71c69a625325ec8bb"
+      }
+    },
+    {
+      "name": "another body",
+      "method": "POST",
+      "target": "/orders",
+      "contentType": "application/json",
+      "body": "{\"sku\":\"TBL-OAK-180\",\"qty\":2}",
+      "expected": {
+        "canonical": "raw",
+        "fingerprint": "1706d78471787ce4bc69782bfaa32bf00022704192ee45523d69737a45467423"
+      }
+    },
+    {
+      "name": "the same JSON with other spaces (raw bytes, so a new fingerprint)",
+      "method": "POST",
+      "target": "/orders",
+      "contentType": "application/json",
+      "body": "{\"sku\": \"TBL-OAK-180\", \"qty\": 1}",
+      "expected": {
+        "canonical": "raw",
+        "fingerprint": "ba758f5f7f95f6dc96fa615d62b30b5dc378fb06aa78d8db2908952dc2b83155"
+      }
+    },
+    {
+      "name": "a PATCH",
+      "method": "PATCH",
+      "target": "/orders/41",
+      "contentType": "application/json",
+      "body": "{\"qty\":2}",
+      "expected": {
+        "canonical": "raw",
+        "fingerprint": "24e6af904647e2c4fb8da4505ad3d8d75ac63987672a44a25327bef6bd8d44ae"
+      }
+    },
+    {
+      "name": "a target with a query string",
+      "method": "POST",
+      "target": "/orders?draft=1",
+      "contentType": "application/json",
+      "body": "{\"sku\":\"TBL-OAK-180\",\"qty\":1}",
+      "expected": {
+        "canonical": "raw",
+        "fingerprint": "9501436c03b7b15dec18e5d82852a9c51165f0c1e7d753b4686f2862e4d771ad"
+      }
+    },
+    {
+      "name": "an empty body",
+      "method": "POST",
+      "target": "/orders",
+      "contentType": null,
+      "body": "",
+      "expected": {
+        "canonical": "raw",
+        "fingerprint": "c021f2191c7a727c5919f4b9a0d8ac0eefaac4d71ab74ad77ebe8d7205b50fa0"
+      }
+    },
+    {
+      "name": "a URL-encoded form",
+      "method": "POST",
+      "target": "/orders",
+      "contentType": "application/x-www-form-urlencoded",
+      "body": "sku=TBL-OAK-180&qty=1",
+      "expected": {
+        "canonical": "raw",
+        "fingerprint": "82987619304c0f8aa62dae3b4ddb1d5dc0312f44f3334cedac47abd7ddd7debc"
+      }
+    },
+    {
+      "name": "UTF-8 text",
+      "method": "POST",
+      "target": "/notes",
+      "contentType": "text/plain; charset=utf-8",
+      "body": "Café ☕",
+      "expected": {
+        "canonical": "raw",
+        "fingerprint": "4f9abb16d04a940ef8fd9758627fdd455198fac8656037b6fe117c224c10ec22"
+      }
+    },
+    {
+      "name": "multipart with one boundary",
+      "method": "POST",
+      "target": "/orders",
+      "contentType": "multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW",
+      "body": "------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"sku\"\r\n\r\nTBL-OAK-180\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"qty\"\r\n\r\n1\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"note\"; filename=\"note.txt\"\r\nContent-Type: text/plain\r\n\r\nLeave at the door.\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW--",
+      "expected": {
+        "canonical": "multipart",
+        "fingerprint": "579c8e85a609a9509305afacfa3ed5c490b10cf9d1c533240d3a9054c2d9f8ed",
+        "partDigests": [
+          "2cd1806ccb5c5c8dd014143e997c95d43154e3d7cd53677d4d511a3327c3179a",
+          "f79ed7fa17afb198cb7415f1c6aacd59b1dfad9359aefd6d6335a0275b0bd299",
+          "2ec284f0b14a0ebe71ca30898bdb6826ad47f8ad81869e62a96f69ace08ba0a6"
+        ]
+      }
+    },
+    {
+      "name": "the same parts with another boundary",
+      "method": "POST",
+      "target": "/orders",
+      "contentType": "multipart/form-data; boundary=----WebKitFormBoundaryQ2N8yUoUuQPf5D7r",
+      "body": "------WebKitFormBoundaryQ2N8yUoUuQPf5D7r\r\nContent-Disposition: form-data; name=\"sku\"\r\n\r\nTBL-OAK-180\r\n------WebKitFormBoundaryQ2N8yUoUuQPf5D7r\r\nContent-Disposition: form-data; name=\"qty\"\r\n\r\n1\r\n------WebKitFormBoundaryQ2N8yUoUuQPf5D7r\r\nContent-Disposition: form-data; name=\"note\"; filename=\"note.txt\"\r\nContent-Type: text/plain\r\n\r\nLeave at the door.\r\n------WebKitFormBoundaryQ2N8yUoUuQPf5D7r--",
+      "expected": {
+        "canonical": "multipart",
+        "fingerprint": "579c8e85a609a9509305afacfa3ed5c490b10cf9d1c533240d3a9054c2d9f8ed",
+        "partDigests": [
+          "2cd1806ccb5c5c8dd014143e997c95d43154e3d7cd53677d4d511a3327c3179a",
+          "f79ed7fa17afb198cb7415f1c6aacd59b1dfad9359aefd6d6335a0275b0bd299",
+          "2ec284f0b14a0ebe71ca30898bdb6826ad47f8ad81869e62a96f69ace08ba0a6"
+        ]
+      }
+    },
+    {
+      "name": "a quoted boundary and a media type in mixed case",
+      "method": "POST",
+      "target": "/orders",
+      "contentType": "Multipart/Form-Data; charset=utf-8; BOUNDARY=\"----WebKitFormBoundaryQ2N8yUoUuQPf5D7r\"",
+      "body": "------WebKitFormBoundaryQ2N8yUoUuQPf5D7r\r\nContent-Disposition: form-data; name=\"sku\"\r\n\r\nTBL-OAK-180\r\n------WebKitFormBoundaryQ2N8yUoUuQPf5D7r\r\nContent-Disposition: form-data; name=\"qty\"\r\n\r\n1\r\n------WebKitFormBoundaryQ2N8yUoUuQPf5D7r\r\nContent-Disposition: form-data; name=\"note\"; filename=\"note.txt\"\r\nContent-Type: text/plain\r\n\r\nLeave at the door.\r\n------WebKitFormBoundaryQ2N8yUoUuQPf5D7r--",
+      "expected": {
+        "canonical": "multipart",
+        "fingerprint": "579c8e85a609a9509305afacfa3ed5c490b10cf9d1c533240d3a9054c2d9f8ed",
+        "partDigests": [
+          "2cd1806ccb5c5c8dd014143e997c95d43154e3d7cd53677d4d511a3327c3179a",
+          "f79ed7fa17afb198cb7415f1c6aacd59b1dfad9359aefd6d6335a0275b0bd299",
+          "2ec284f0b14a0ebe71ca30898bdb6826ad47f8ad81869e62a96f69ace08ba0a6"
+        ]
+      }
+    },
+    {
+      "name": "a preamble, an epilogue and transport padding",
+      "method": "POST",
+      "target": "/orders",
+      "contentType": "multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW",
+      "body": "This is the preamble.\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW  \r\nContent-Disposition: form-data; name=\"sku\"\r\n\r\nTBL-OAK-180\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW  \r\nContent-Disposition: form-data; name=\"qty\"\r\n\r\n1\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW  \r\nContent-Disposition: form-data; name=\"note\"; filename=\"note.txt\"\r\nContent-Type: text/plain\r\n\r\nLeave at the door.\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW--\r\nThe end.\r\n",
+      "expected": {
+        "canonical": "multipart",
+        "fingerprint": "579c8e85a609a9509305afacfa3ed5c490b10cf9d1c533240d3a9054c2d9f8ed",
+        "partDigests": [
+          "2cd1806ccb5c5c8dd014143e997c95d43154e3d7cd53677d4d511a3327c3179a",
+          "f79ed7fa17afb198cb7415f1c6aacd59b1dfad9359aefd6d6335a0275b0bd299",
+          "2ec284f0b14a0ebe71ca30898bdb6826ad47f8ad81869e62a96f69ace08ba0a6"
+        ]
+      }
+    },
+    {
+      "name": "a part with another value",
+      "method": "POST",
+      "target": "/orders",
+      "contentType": "multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW",
+      "body": "------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"sku\"\r\n\r\nTBL-OAK-180\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"qty\"\r\n\r\n2\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"note\"; filename=\"note.txt\"\r\nContent-Type: text/plain\r\n\r\nLeave at the door.\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW--",
+      "expected": {
+        "canonical": "multipart",
+        "fingerprint": "27629be0ed2257767e6069ab9d54b39f95b4a5e9c8943057fa0206d711b13080",
+        "partDigests": [
+          "2cd1806ccb5c5c8dd014143e997c95d43154e3d7cd53677d4d511a3327c3179a",
+          "cb0184b7c39cdea10079e2d261e5959583bb203a4a20b8a78f0e571e7feb13d7",
+          "2ec284f0b14a0ebe71ca30898bdb6826ad47f8ad81869e62a96f69ace08ba0a6"
+        ]
+      }
+    },
+    {
+      "name": "multipart with no parts",
+      "method": "POST",
+      "target": "/orders",
+      "contentType": "multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW",
+      "body": "------WebKitFormBoundary7MA4YWxkTrZu0gW--\r\n",
+      "expected": {
+        "canonical": "multipart",
+        "fingerprint": "ce2fc8e5e1dd14a73913fe94c1a0d8714f9e9f8481c74c3177b0bdaf7aaf1058",
+        "partDigests": []
+      }
+    },
+    {
+      "name": "multipart with no boundary parameter (raw bytes)",
+      "method": "POST",
+      "target": "/orders",
+      "contentType": "multipart/form-data",
+      "body": "------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"sku\"\r\n\r\nTBL-OAK-180\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"qty\"\r\n\r\n1\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"note\"; filename=\"note.txt\"\r\nContent-Type: text/plain\r\n\r\nLeave at the door.\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW--",
+      "expected": {
+        "canonical": "raw",
+        "fingerprint": "b2e3d4873e2cdde08bd44ca237046acefd5af06d05b7dbeb2148bb2b1f8b49cd"
+      }
+    },
+    {
+      "name": "multipart with no closing delimiter (raw bytes)",
+      "method": "POST",
+      "target": "/orders",
+      "contentType": "multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW",
+      "body": "------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"sku\"\r\n\r\nTBL-OAK-180\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"qty\"\r\n\r\n1\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"note\"; filename=\"note.txt\"\r\nContent-Type: text/plain\r\n\r\nLeave at the door.\r\n",
+      "expected": {
+        "canonical": "raw",
+        "fingerprint": "87751fac3b059c907f6db0986adbabce2761387dbdd7b407c12a210c59f1db1d"
+      }
+    },
+    {
+      "name": "multipart whose boundary is not in the body (raw bytes)",
+      "method": "POST",
+      "target": "/orders",
+      "contentType": "multipart/form-data; boundary=nothere",
+      "body": "------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"sku\"\r\n\r\nTBL-OAK-180\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"qty\"\r\n\r\n1\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"note\"; filename=\"note.txt\"\r\nContent-Type: text/plain\r\n\r\nLeave at the door.\r\n------WebKitFormBoundary7MA4YWxkTrZu0gW--",
+      "expected": {
+        "canonical": "raw",
+        "fingerprint": "b2e3d4873e2cdde08bd44ca237046acefd5af06d05b7dbeb2148bb2b1f8b49cd"
+      }
+    },
+    {
+      "name": "a binary body",
+      "method": "POST",
+      "target": "/uploads",
+      "contentType": "application/octet-stream",
+      "bodyBase64": "iVBORw0KGgoAAAANSUhEUgD/",
+      "expected": {
+        "canonical": "raw",
+        "fingerprint": "fffd995561a2dedeff50bf8333ce9a2b5549d9dc02b731531aca8231435952e2"
+      }
+    },
+    {
+      "name": "multipart with a binary file",
+      "method": "POST",
+      "target": "/photos",
+      "contentType": "multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW",
+      "bodyBase64": "LS0tLS0tV2ViS2l0Rm9ybUJvdW5kYXJ5N01BNFlXeGtUclp1MGdXDQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9InBob3RvIjsgZmlsZW5hbWU9ImEucG5nIg0KQ29udGVudC1UeXBlOiBpbWFnZS9wbmcNCg0KiVBORw0KGgoAAAANSUhEUgD/DQotLS0tLS1XZWJLaXRGb3JtQm91bmRhcnk3TUE0WVd4a1RyWnUwZ1ctLQ0K",
+      "expected": {
+        "canonical": "multipart",
+        "fingerprint": "c818c321cfba47a2d5bca870ce22e212c5f2376742aa2574df18493b79aaf09e",
+        "partDigests": ["152a18629723d081606ca863555214fa0d8f40ae891be17a4ac9cb700a144677"]
+      }
+    }
+  ]
+}

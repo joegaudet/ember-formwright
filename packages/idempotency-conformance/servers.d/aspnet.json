@@ -1,0 +1,8 @@
+{
+  "$comment": "Formwright.Idempotency on ASP.NET Core, with the memory store. The app is in dotnet/conformance/Formwright.Idempotency.Conformance. The start command builds the app first, so the timeout is longer. It builds for the target framework in FW_IDEM_DOTNET_FRAMEWORK. The default is net11.0, the newest lane of protocol/support.json. It then uses exec, so that the runner stops the app itself.",
+  "name": "aspnet",
+  "url": "http://127.0.0.1:4351",
+  "start": "f=${FW_IDEM_DOTNET_FRAMEWORK:-net11.0} && dotnet build dotnet/conformance/Formwright.Idempotency.Conformance -c Release -f \"$f\" --nologo -v q --disable-build-servers && exec dotnet \"dotnet/dist/bin/Formwright.Idempotency.Conformance/release_$f/Formwright.Idempotency.Conformance.dll\" 4351 memory",
+  "env": { "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1" },
+  "timeout": 300
+}

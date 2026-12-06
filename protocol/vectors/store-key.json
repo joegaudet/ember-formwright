@@ -1,0 +1,106 @@
+{
+  "description": "The default scope, and the store key: hex SHA-256 of scope LF METHOD LF path LF key (UTF-8). The path has no query string.",
+  "scopes": [
+    {
+      "name": "the user of the framework",
+      "user": "42",
+      "authorization": null,
+      "expected": "user:42"
+    },
+    {
+      "name": "the user wins over the Authorization header",
+      "user": "42",
+      "authorization": "Bearer abc",
+      "expected": "user:42"
+    },
+    {
+      "name": "a hash of the Authorization header",
+      "user": null,
+      "authorization": "Bearer abc",
+      "expected": "authorization:c355dce96c1612880d11940ffdd9014d386c253e0c3652a6cd06a7226f7bd2b6"
+    },
+    {
+      "name": "another Authorization header gives another scope",
+      "user": null,
+      "authorization": "Bearer abd",
+      "expected": "authorization:cd5c9840bc398db07453c25b965f010189c04be720690bcb407866c99a308374"
+    },
+    {
+      "name": "no user and no Authorization header",
+      "user": null,
+      "authorization": null,
+      "expected": "anonymous"
+    },
+    {
+      "name": "an empty Authorization header",
+      "user": null,
+      "authorization": "",
+      "expected": "anonymous"
+    }
+  ],
+  "storeKeys": [
+    {
+      "name": "a POST",
+      "scope": "user:42",
+      "method": "POST",
+      "path": "/orders",
+      "key": "8e03978e-40d5-43e8-bc93-6894a57f9324",
+      "input": "user:42\nPOST\n/orders\n8e03978e-40d5-43e8-bc93-6894a57f9324",
+      "expected": "83ede6f2cc3b1ef1356c2971b23a6d68fbc567a54b54a4cc6b6bce836391f06b"
+    },
+    {
+      "name": "the method in lower case",
+      "scope": "user:42",
+      "method": "post",
+      "path": "/orders",
+      "key": "8e03978e-40d5-43e8-bc93-6894a57f9324",
+      "input": "user:42\nPOST\n/orders\n8e03978e-40d5-43e8-bc93-6894a57f9324",
+      "expected": "83ede6f2cc3b1ef1356c2971b23a6d68fbc567a54b54a4cc6b6bce836391f06b"
+    },
+    {
+      "name": "a PATCH to the same key",
+      "scope": "user:42",
+      "method": "PATCH",
+      "path": "/orders",
+      "key": "8e03978e-40d5-43e8-bc93-6894a57f9324",
+      "input": "user:42\nPATCH\n/orders\n8e03978e-40d5-43e8-bc93-6894a57f9324",
+      "expected": "17618889b705c6ba4dfb96ebb777fb797cc12b91cb8b907e1f5568e5def82297"
+    },
+    {
+      "name": "another path",
+      "scope": "user:42",
+      "method": "POST",
+      "path": "/invoices",
+      "key": "8e03978e-40d5-43e8-bc93-6894a57f9324",
+      "input": "user:42\nPOST\n/invoices\n8e03978e-40d5-43e8-bc93-6894a57f9324",
+      "expected": "ecbd4bdd8efa6625787a886c37f46ddbe753c88408fe024e30e0e9063321cbf5"
+    },
+    {
+      "name": "another user",
+      "scope": "user:43",
+      "method": "POST",
+      "path": "/orders",
+      "key": "8e03978e-40d5-43e8-bc93-6894a57f9324",
+      "input": "user:43\nPOST\n/orders\n8e03978e-40d5-43e8-bc93-6894a57f9324",
+      "expected": "a1a49087905e821d13ec4afac745e3540b53bdc818f74ed6f10a11aa642f9658"
+    },
+    {
+      "name": "the anonymous scope",
+      "scope": "anonymous",
+      "method": "POST",
+      "path": "/orders",
+      "key": "8e03978e-40d5-43e8-bc93-6894a57f9324",
+      "input": "anonymous\nPOST\n/orders\n8e03978e-40d5-43e8-bc93-6894a57f9324",
+      "expected": "2e335e7656bd0e28d99f4cbe9e24dda4eca0a1220778d82db462a8479deb65b9"
+    },
+    {
+      "name": "a path with percent-encoding, as received",
+      "scope": "user:42",
+      "method": "POST",
+      "path": "/caf%C3%A9/orders",
+      "key": "8e03978e-40d5-43e8-bc93-6894a57f9324",
+      "input": "user:42\nPOST\n/caf%C3%A9/orders\n8e03978e-40d5-43e8-bc93-6894a57f9324",
+      "expected": "6945d2aced1be76789003ddae8c04c677d25766ed5a809b9f58aa27e3d13c955"
+    }
+  ]
+}

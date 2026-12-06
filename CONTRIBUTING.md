@@ -21,10 +21,65 @@ pnpm build
 pnpm lint
 pnpm typecheck
 node --test scripts/*.test.mjs
+pnpm test:packages                      # the plain TypeScript packages (node:test)
+pnpm conformance $(node scripts/support-matrix.mjs servers typescript)  # the Node middlewares, over HTTP
 pnpm test                               # test-app, Ember 7.3
 pnpm --filter docs-app test             # every guide example and page
 pnpm --filter ember-classic test        # the classic ember-cli example
 ```
+
+### The Node.js middlewares on each lane
+
+`.github/workflows/idempotency-typescript.yml` runs the build, the tests and the conformance apps
+of the `packages/idempotency*` packages on each lane of `protocol/support.json`:
+
+| Lane     | Node.js | Hono | Express | Koa | Fastify | NestJS | Next.js (API only) |
+| -------- | ------- | ---- | ------- | --- | ------- | ------ | ------------------ |
+| newest   | 26      | 4    | 5       | 3   | 5       | 12     | 16                 |
+| previous | 24      | 3    | 4       | 2   | 4       | 11     | 15                 |
+
+The lockfile has the newest majors. The previous lane installs the older majors in the step
+"Install the frameworks of the lane". No package installs Next.js: the Next.js package uses
+only the Fetch API. The last step, `pnpm exec node scripts/typescript-lane.mjs <lane>`, stops
+the job when Node.js or a framework is not the version of the lane.
+
+`pnpm-workspace.yaml` runs each pnpm script on Node.js 24.11.1 (`useNodeVersion`). The workflow
+removes that line, so pnpm uses the Node.js of the lane. To run the previous lane on your
+computer:
+
+1. Remove the `useNodeVersion` line from `pnpm-workspace.yaml`. Put Node.js 24 first on your
+   `PATH`.
+2. Run `pnpm install`. Then run the commands of the step "Install the frameworks of the lane",
+   with the majors of the lane.
+3. Run `pnpm --filter "./packages/idempotency*" build` and
+   `pnpm --filter "./packages/idempotency*" test`. Then run the conformance apps and
+   `pnpm exec node scripts/typescript-lane.mjs previous`.
+4. Revert `pnpm-workspace.yaml`, `pnpm-lock.yaml` and each `package.json`. Then run
+   `pnpm install --force`. A plain `pnpm install` does not put back each link of
+   `node_modules/.pnpm/node_modules`, and `pnpm typecheck` then fails.
+
+### The idempotency middlewares of other languages
+
+Each language has its own toolchain and its own CI workflow,
+`.github/workflows/idempotency-<language>.yml`. A workflow runs the unit tests and the
+conformance apps of its language on each lane of `protocol/support.json`: the newest and the
+previous major of each framework and language. When you change a package of a language, run its
+gate. The `CI.md` of the package gives the setup, the services and each command.
+
+| Language | Package                                                 | Gate                                                                                 |
+| -------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Ruby     | `ruby/formwright-idempotency`                           | `bundle exec rspec`                                                                  |
+| Python   | `python/formwright-idempotency`                         | `uv run ruff check`, `uv run ruff format --check`, `uv run mypy`, `uv run pytest`    |
+| PHP      | `php/formwright-idempotency`, `-laravel` and `-symfony` | `composer install`, then `vendor/bin/pest`, in each package                          |
+| Java     | `java`                                                  | `./gradlew build`                                                                    |
+| C#       | `dotnet`                                                | `dotnet build dotnet/Formwright.Idempotency.sln`, then `dotnet test` on the solution |
+| Go       | `go/idempotency`                                        | `gofmt -l .`, `go vet ./...`, `go mod tidy -diff`, `go test -race ./...`             |
+
+Then run the conformance apps of the language from the root:
+`pnpm conformance $(node scripts/support-matrix.mjs servers <language>)`. An app that needs
+Redis, PostgreSQL or MySQL runs only when `FW_IDEM_REDIS_URL`, `FW_IDEM_POSTGRES_URL` or
+`FW_IDEM_MYSQL_URL` is set. To add a framework version, change `protocol/support.json`: the
+workflow reads its lanes.
 
 CI also runs the suite against the previous LTS (6.12) by overriding `ember-source` for the
 whole workspace. To do that locally, add `ember-source: ~6.12.0` under `overrides:` in
@@ -59,15 +114,20 @@ A release is cut by pushing a tag. Nothing publishes on merge.
    ```
 
 `release.yml` checks that the tag is on `main` and matches every public package's version,
-publishes whatever is not already on npm through `scripts/publish.mjs` (OIDC trusted publishing
-with provenance; there is no `NPM_TOKEN`), then creates the GitHub release. If a run fails, re-run
-it: it skips what is already published.
+publishes whatever is not already on npm through `scripts/release-kit/publish.mjs` (OIDC trusted
+publishing with provenance; an optional `NPM_TOKEN` secret publishes a package that has no trust setting yet), then creates the GitHub release. If a run
+fails, re-run it: it skips what is already published.
 
-**A brand-new package** cannot publish through OIDC: npm only configures a trusted publisher for
-a name that already exists. Its first release goes out once through `bootstrap-publish.yml` with
-a short-lived token (restore that file from git history if it has been deleted; its header has
-the steps). After that, set `joegaudet/ember-formwright` / `release.yml` as the package's trusted
-publisher on npmjs.com.
+`release.yml` and `scripts/release-kit/` come from the Ember Workbench release kit. Do not edit
+them. Change `release-kit.json`, then run `node scripts/release-kit/release-kit.mjs`. The test
+`scripts/release-kit.test.mjs` fails when they are not current. `scripts/release-kit/README.md`
+has the details.
+
+**A new package** cannot publish through OIDC until its name is on npm: npm sets a trusted
+publisher only for a name that exists. Before the version PR that adds the package merges, claim
+the name from your laptop with `node scripts/release-kit/claim.mjs <name> --yes`. It publishes a
+deprecated 0.0.0 stub with 2FA, and sets `joegaudet/ember-formwright` / `release.yml` as the
+trusted publisher. The tag release then publishes the first real version through OIDC.
 
 The version PR is opened by a GitHub App, not `GITHUB_TOKEN`: GitHub runs no workflows for
 pushes made with `GITHUB_TOKEN`, so the PR would never get its required checks. One App serves
@@ -80,6 +140,41 @@ and the release script opens the version PR as the person releasing. To set the 
 3. Generate a private key, then in this repository (Settings → Secrets and variables → Actions)
    add the variable `RELEASE_APP_CLIENT_ID` (the App's client ID) and the secret
    `RELEASE_APP_PRIVATE_KEY` (the whole `.pem` file).
+
+### The server packages of other languages
+
+**Ruby and Python** publish through `release.yml`, on the `v*` tag of the npm packages.
+`release-kit.json` lists them. On each `v*` tag, `release.yml` builds the gem and the PyPI package.
+It publishes only a version that the registry does not have. So change the version in the files
+of the package before the tag:
+
+- Ruby: `ruby/formwright-idempotency/lib/formwright/idempotency/version.rb`
+- Python: `python/formwright-idempotency/pyproject.toml`
+
+The trusted publisher on RubyGems.org and on PyPI names `joegaudet/ember-formwright`,
+`release.yml` and the environment `release`. `scripts/release-kit/README.md` gives the forms.
+
+**PHP, Java, C# and Go** release on a tag of their own, through `release-servers.yml`. The kit does
+not cover their registries. Change the version in the files of the package first. PHP and Go have
+no version file: the tag is the version.
+
+| Language | Tag                     | Version file                   | Registry      |
+| -------- | ----------------------- | ------------------------------ | ------------- |
+| PHP      | `php/v0.1.0`            | none                           | Packagist     |
+| Java     | `java/v0.1.0`           | `java/build.gradle.kts`        | Maven Central |
+| C#       | `dotnet/v0.1.0`         | `dotnet/Directory.Build.props` | NuGet         |
+| Go       | `go/idempotency/v0.1.0` | none                           | Go proxy      |
+
+```bash
+git switch main && git pull
+git tag -a java/v0.1.0 -m java/v0.1.0
+git push origin java/v0.1.0
+```
+
+The workflow checks that the tag is on `main` and matches the version file. Then it publishes the
+package of that language. The header of `release-servers.yml` gives the setting of each registry:
+the trusted publisher, the secrets and the variables. Packagist reads a package from the root of
+a repository, so the workflow pushes each PHP package to its own repository first.
 
 ## The guide
 

@@ -1,0 +1,55 @@
+{
+  "description": "The problem responses (RFC 9457). The title and the detail of missing-key, key-reused and in-progress are the text of the examples in section 2.7 of draft-ietf-httpapi-idempotency-key-header-09. The handler does not run.",
+  "headers": {
+    "Content-Type": "application/problem+json",
+    "Content-Language": "en"
+  },
+  "problems": [
+    {
+      "name": "missing-key",
+      "status": 400,
+      "headers": {},
+      "body": {
+        "type": "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md#missing-key",
+        "title": "Idempotency-Key is missing",
+        "status": 400,
+        "detail": "This operation is idempotent and it requires correct usage of Idempotency Key."
+      }
+    },
+    {
+      "name": "invalid-key",
+      "status": 400,
+      "headers": {},
+      "body": {
+        "type": "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md#invalid-key",
+        "title": "Idempotency-Key is not valid",
+        "status": 400,
+        "detail": "An Idempotency-Key is a string of 16 to 255 characters from A-Z, a-z, 0-9, \".\", \"_\", \":\" and \"-\"."
+      }
+    },
+    {
+      "name": "in-progress",
+      "status": 409,
+      "headers": {
+        "Retry-After": "1"
+      },
+      "body": {
+        "type": "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md#in-progress",
+        "title": "A request is outstanding for this Idempotency-Key",
+        "status": 409,
+        "detail": "A request with the same Idempotency-Key for the same operation is being processed or is outstanding."
+      }
+    },
+    {
+      "name": "key-reused",
+      "status": 422,
+      "headers": {},
+      "body": {
+        "type": "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md#key-reused",
+        "title": "Idempotency-Key is already used",
+        "status": 422,
+        "detail": "This operation is idempotent and it requires correct usage of Idempotency Key. Idempotency Key must not be reused across different payloads of this operation."
+      }
+    }
+  ]
+}

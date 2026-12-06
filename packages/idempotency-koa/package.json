@@ -1,0 +1,59 @@
+{
+  "name": "@ember-formwright/idempotency-koa",
+  "version": "4.0.0",
+  "description": "Run each POST and PATCH of a Koa app one time, with the Idempotency-Key header.",
+  "keywords": [
+    "idempotency",
+    "idempotency-key",
+    "koa",
+    "middleware",
+    "formwright"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/ember-formwright.git",
+    "directory": "packages/idempotency-koa"
+  },
+  "homepage": "https://joegaudet.com/ember-formwright/",
+  "bugs": "https://github.com/joegaudet/ember-formwright/issues",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test \"tests/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@koa/bodyparser": "^6.1.0",
+    "@types/koa": "^3.0.3",
+    "@types/node": "^26.6.5",
+    "koa": "^3.3.0",
+    "typescript": "~6.0.3"
+  },
+  "peerDependencies": {
+    "koa": "^2.16.0 || ^3.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@ember-formwright/idempotency": "workspace:^",
+    "@sindresorhus/is": "^8.1.0"
+  }
+}

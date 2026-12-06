@@ -1,5 +1,11 @@
 # @ember-formwright/test-support
 
+## 4.0.1
+
+### Patch Changes
+
+- 4123c2f: Publish through OIDC trusted publishing only, with the Ember Workbench release kit. Each version from this release on has npm provenance.
+
 ## 4.0.0
 
 ### Major Changes

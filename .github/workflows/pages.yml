@@ -40,11 +40,10 @@ permissions:
   id-token: write
 
 jobs:
-  deploy:
+  # The build and the deploy are two jobs. In one job, the deploy step asked for the artifact
+  # too soon after the upload and did not find it, and a second run uploaded a second artifact.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -65,6 +64,12 @@ jobs:
         run: |
           tag=$(git describe --tags --abbrev=0 --match 'v*')
           git checkout "$tag" -- ':(glob)packages/*/src/**'
+          # A file that a released package got after the tag would build against the sources of
+          # the tag, and fail. Remove it, so each released package is as it was at the tag.
+          for pkg in $(git ls-tree -d --name-only "$tag" packages/); do
+            comm -13 <(git ls-tree -r --name-only "$tag" -- "$pkg/src" | sort) \
+              <(git ls-files -- "$pkg/src" | sort) | xargs -r rm --
+          done
           # "Defined in" links point at the release's lines (packages mode only reads
           # gitRevision from packageOptions). CI gates the docs on main; this renders what
           # shipped, so a warning doesn't block a deploy.
@@ -85,5 +90,21 @@ jobs:
           # Markdown map for agents.
           npx -y @skillsaw/cli@0.5 publish tree --assets files --out _site/docs
       - uses: actions/upload-pages-artifact@v5
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
+      # Pages can refuse a deployment for a short time ("Deployment failed, try again later").
+      # Wait, then try one more time, so that a push publishes with no re-run by hand.
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5

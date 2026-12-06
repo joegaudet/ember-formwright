@@ -1,0 +1,61 @@
+{
+  "name": "formwright/idempotency",
+  "description": "The Idempotency-Key header for PHP: an engine on PSR-7, a PSR-15 middleware, and memory, Redis and SQL stores.",
+  "type": "library",
+  "license": "MIT",
+  "homepage": "https://joegaudet.com/ember-formwright/",
+  "keywords": [
+    "idempotency",
+    "idempotency-key",
+    "psr-7",
+    "psr-15",
+    "middleware",
+    "redis",
+    "pdo"
+  ],
+  "authors": [
+    {
+      "name": "Joe Gaudet",
+      "email": "joe@joegaudet.com"
+    }
+  ],
+  "require": {
+    "php": "^8.2",
+    "psr/http-factory": "^1.0",
+    "psr/http-message": "^1.1 || ^2.0",
+    "psr/http-server-handler": "^1.0",
+    "psr/http-server-middleware": "^1.0",
+    "psr/log": "^2.0 || ^3.0"
+  },
+  "require-dev": {
+    "ext-pcntl": "*",
+    "ext-pdo_sqlite": "*",
+    "nyholm/psr7": "^1.8",
+    "pestphp/pest": "^4.0 || ^5.0",
+    "predis/predis": "^2.2 || ^3.0",
+    "symfony/http-foundation": "^7.0 || ^8.0"
+  },
+  "suggest": {
+    "ext-redis": "For RedisStore with phpredis.",
+    "predis/predis": "For RedisStore with Predis, when phpredis is not installed.",
+    "ext-pdo": "For PdoStore on Postgres, MySQL or SQLite.",
+    "symfony/http-foundation": "For the HttpFoundation adapter that the Laravel and Symfony packages use."
+  },
+  "autoload": {
+    "psr-4": {
+      "Formwright\\Idempotency\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Formwright\\Idempotency\\Tests\\": "tests/"
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "pestphp/pest-plugin": true
+    },
+    "sort-packages": true
+  },
+  "minimum-stability": "stable"
+}

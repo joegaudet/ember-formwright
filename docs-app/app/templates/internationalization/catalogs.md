@@ -18,7 +18,7 @@ import { messages as datePicker } from '@ember-formwright/power-calendar/message
 
 | Package          | Ids                                                                                                                                            |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ember`          | `formwright.form.submit`, `formwright.form.reset`, `formwright.field.apply`, `formwright.field.cancel`                                         |
+| `ember`          | `formwright.form.submit`, `formwright.form.reset`, `formwright.form.keyReused`, `formwright.field.apply`, `formwright.field.cancel`            |
 | `file-upload`    | `formwright.fileUpload.` `chooseFile`, `chooseFiles`, `dropToAdd`, `orDropHere`, `notAccepted`, `remove`, `retry`, `uploading`, `uploadFailed` |
 | `tiptap`         | `formwright.richText.` `toolbar`, `bold`, `italic`, `strike`, `heading`, `bulletList`, `orderedList`, `blockquote`, `undo`, `redo`             |
 | `power-calendar` | `formwright.datePicker.trigger` (the trigger's name, `{label}: {value}`)                                                                       |

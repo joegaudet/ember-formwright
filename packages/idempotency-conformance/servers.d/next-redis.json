@@ -1,0 +1,7 @@
+{
+  "$comment": "@ember-formwright/idempotency-next: Next.js route handlers, with RedisStore on ioredis. The app is in packages/idempotency-next/tests/conformance/next.ts. Each start uses a new random key prefix. The command uses exec, so that the runner stops the app itself.",
+  "name": "next-redis",
+  "url": "http://127.0.0.1:4402",
+  "start": "exec node packages/idempotency-next/tests/conformance/next.ts 4402 ioredis",
+  "requires": ["FW_IDEM_REDIS_URL"]
+}

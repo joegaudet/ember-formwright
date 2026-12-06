@@ -1,0 +1,75 @@
+{
+  "name": "formwright/idempotency-symfony",
+  "description": "The Idempotency-Key header for Symfony: a bundle with an event subscriber, a config tree and a Doctrine migration.",
+  "type": "symfony-bundle",
+  "license": "MIT",
+  "homepage": "https://joegaudet.com/ember-formwright/",
+  "keywords": [
+    "symfony",
+    "bundle",
+    "idempotency",
+    "idempotency-key"
+  ],
+  "authors": [
+    {
+      "name": "Joe Gaudet",
+      "email": "joe@joegaudet.com"
+    }
+  ],
+  "repositories": [
+    {
+      "type": "path",
+      "url": "../formwright-idempotency",
+      "options": {
+        "versions": {
+          "formwright/idempotency": "0.1.0"
+        }
+      }
+    }
+  ],
+  "require": {
+    "php": "^8.2",
+    "formwright/idempotency": "^0.1",
+    "symfony/config": "^7.4 || ^8.0",
+    "symfony/dependency-injection": "^7.4 || ^8.0",
+    "symfony/event-dispatcher": "^7.4 || ^8.0",
+    "symfony/http-foundation": "^7.4 || ^8.0",
+    "symfony/http-kernel": "^7.4 || ^8.0"
+  },
+  "require-dev": {
+    "ext-pdo_sqlite": "*",
+    "doctrine/dbal": "^4.2",
+    "doctrine/doctrine-bundle": "^2.13 || ^3.0",
+    "doctrine/doctrine-migrations-bundle": "^3.4 || ^4.0",
+    "pestphp/pest": "^4.0 || ^5.0",
+    "predis/predis": "^2.2 || ^3.0",
+    "symfony/framework-bundle": "^7.4 || ^8.0",
+    "symfony/security-core": "^7.4 || ^8.0"
+  },
+  "suggest": {
+    "doctrine/doctrine-bundle": "For the doctrine store: the records go in a table of a Doctrine DBAL connection.",
+    "doctrine/doctrine-migrations-bundle": "For the migration of the idempotency_records table.",
+    "ext-redis": "For the redis store.",
+    "predis/predis": "For the redis store, when ext-redis is not installed.",
+    "symfony/security-core": "For the default scope: the user identifier of the security token."
+  },
+  "autoload": {
+    "psr-4": {
+      "Formwright\\Idempotency\\Symfony\\": "src/",
+      "Formwright\\Idempotency\\Symfony\\Migrations\\": "migrations/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Formwright\\Idempotency\\Symfony\\Tests\\": "tests/",
+      "Formwright\\Idempotency\\Symfony\\Conformance\\": "conformance/src/"
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "pestphp/pest-plugin": true
+    },
+    "sort-packages": true
+  },
+  "minimum-stability": "stable"
+}
