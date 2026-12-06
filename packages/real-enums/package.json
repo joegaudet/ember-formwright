@@ -40,7 +40,7 @@
     "@embroider/addon-shim": "^1.10.3"
   },
   "peerDependencies": {
-    "real-enums": ">= 2.0.0"
+    "@real-enums/core": ">= 2.3.0"
   },
   "devDependencies": {
     "@ember/library-tsconfig": "^3.0.0",
@@ -59,7 +59,7 @@
     "main": "addon-main.cjs"
   },
   "peerDependenciesMeta": {
-    "real-enums": {
+    "@real-enums/core": {
       "optional": true
     }
   }
