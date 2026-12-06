@@ -1,0 +1,83 @@
+name: idempotency (java)
+
+# The Java middleware on each lane of protocol/support.json (NFR-5 of the plan): its unit
+# tests, then its conformance apps (packages/idempotency-conformance/servers.d).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Each Monday, and by hand: the same jobs, and --bench measures NFR-1 of the plan on CI
+  # hardware (2 ms with memory, 5 ms with Redis and SQL, at p95).
+  schedule:
+    - cron: '37 5 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: idempotency-java-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lanes:
+    name: lanes
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.support.outputs.matrix }}
+      servers: ${{ steps.support.outputs.servers }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: support
+        run: |
+          echo "matrix=$(node scripts/support-matrix.mjs lanes java)" >> "$GITHUB_OUTPUT"
+          echo "servers=$(node scripts/support-matrix.mjs servers java)" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: java (${{ matrix.lane }}, Java ${{ matrix.java }}, Spring Boot ${{ matrix.springBoot }})
+    needs: lanes
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.lanes.outputs.matrix) }}
+    services:
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fw_idem_java
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      FW_IDEM_REDIS_URL: redis://127.0.0.1:6379
+      FW_IDEM_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/fw_idem_java
+      # Gradle reads the Spring Boot version of the lane from this variable. The start command of
+      # each conformance app runs Gradle again, so the apps also get the version of the lane.
+      ORG_GRADLE_PROJECT_springBootVersion: ${{ matrix.springBoot }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: gradle
+      # setup-java puts the JDK of the lane in JAVA_HOME and on the PATH. Gradle and the apps use it.
+      - run: ./gradlew build --console=plain
+        working-directory: java
+      # The conformance runner is TypeScript, on Node 24.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @ember-formwright/idempotency --filter @ember-formwright/idempotency-conformance build
+      - run: pnpm conformance ${{ needs.lanes.outputs.servers }} ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '--bench' || '' }}
+      # The apps ran on the Spring Boot version of the lane.
+      - run: jar tf java/conformance/dist/libs/formwright-idempotency-conformance.jar | grep -Fx "BOOT-INF/lib/spring-boot-${ORG_GRADLE_PROJECT_springBootVersion}.jar"

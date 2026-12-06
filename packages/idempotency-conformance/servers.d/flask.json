@@ -1,0 +1,8 @@
+{
+  "$comment": "formwright-idempotency on Flask: the threaded development server of Werkzeug and MemoryStore. The app is in python/formwright-idempotency/tests/conformance/flask_app.py.",
+  "name": "flask",
+  "url": "http://127.0.0.1:4323",
+  "cwd": "python/formwright-idempotency",
+  "start": "exec uv run --frozen python -m tests.conformance.flask_app 4323",
+  "timeout": 120
+}

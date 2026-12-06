@@ -1,0 +1,6 @@
+{
+  "$comment": "@ember-formwright/idempotency-express: the middleware on Express 5 in the newest lane and Express 4 in the previous lane. The app is in packages/idempotency-express/tests/conformance/express.ts.",
+  "name": "express",
+  "url": "http://127.0.0.1:4303",
+  "start": "exec node packages/idempotency-express/tests/conformance/express.ts 4303"
+}

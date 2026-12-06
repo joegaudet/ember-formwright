@@ -41,6 +41,65 @@ setDefaultAdapter(warpDriveAdapter)
 | show form errors   | `record.errors.errorsFor('base')` in `<f.Errors />`                                      |
 | save a nested form | when `hasDirtyAttributes`, `isNew` or `isDeleted`                                        |
 
+### Idempotent saves
+
+The adapter gives the key of the form to the save:
+`record.save({ adapterOptions: { idempotencyKey } })`. Send it as the `Idempotency-Key` header,
+so a retry after a lost response does not save the record two times. See
+[Idempotent submits](./idempotency.md).
+
+A legacy adapter (`JSONAPIAdapter` or `RESTAdapter`) sends its own requests. Wrap it with
+`idempotentAdapter`:
+
+```ts
+// app/adapters/application.ts
+import { JSONAPIAdapter } from '@warp-drive/legacy/adapter/json-api'
+import { idempotentAdapter } from '@ember-formwright/warp-drive'
+
+export default class ApplicationAdapter extends idempotentAdapter(JSONAPIAdapter) {}
+```
+
+- A create or an update sends the key. `RESTAdapter` updates with PUT, so add PUT to the
+  `methods` of the middleware.
+- A 409 [in-progress](./idempotency.md#in-progress) problem waits for `Retry-After` and tries
+  again, 3 times at most.
+- A problem of the protocol becomes an `IdempotencyError`, so a
+  [key-reused](./idempotency.md#key-reused) problem shows its message in `<f.Errors>`.
+
+The adapter must build its request in `createRecord` or `updateRecord` before its first
+`await`. The adapters of WarpDrive and ember-data do this.
+
+With the request builders, set the header in `@onSubmit`, and put `idempotencyHandler` in the
+handlers of the store. The handler keeps the header. It retries a 409 and reads the problems
+in the same way as `idempotentAdapter`:
+
+```ts
+// app/services/store.ts
+import { useLegacyStore } from '@warp-drive/legacy'
+import { JSONAPICache } from '@warp-drive/json-api'
+import { idempotencyHandler } from '@ember-formwright/warp-drive'
+
+export default useLegacyStore({
+  linksMode: true,
+  cache: JSONAPICache,
+  handlers: [idempotencyHandler],
+})
+```
+
+```ts
+import { recordIdentifierFor } from '@warp-drive/core'
+import { createRecord, serializeResources } from '@warp-drive/utilities/json-api'
+import type { SaveContext } from '@ember-formwright/ember'
+
+save = async (order: Order, { idempotencyKey }: SaveContext) => {
+  const request = createRecord(order)
+  // A Structured Field string: the key in double quotes.
+  request.headers.set('Idempotency-Key', `"${idempotencyKey}"`)
+  request.body = JSON.stringify(serializeResources(this.store.cache, recordIdentifierFor(order)))
+  await this.store.request(request)
+}
+```
+
 ## Changesets (ember-changeset)
 
 `@ember-formwright/changeset` edits through an ember-changeset changeset, so the model

@@ -1,0 +1,70 @@
+{
+  "name": "formwright/idempotency-laravel",
+  "description": "The Idempotency-Key header for Laravel: a route middleware, a config file and a migration.",
+  "type": "library",
+  "license": "MIT",
+  "homepage": "https://joegaudet.com/ember-formwright/",
+  "keywords": [
+    "laravel",
+    "idempotency",
+    "idempotency-key",
+    "middleware"
+  ],
+  "authors": [
+    {
+      "name": "Joe Gaudet",
+      "email": "joe@joegaudet.com"
+    }
+  ],
+  "repositories": [
+    {
+      "type": "path",
+      "url": "../formwright-idempotency",
+      "options": {
+        "versions": {
+          "formwright/idempotency": "0.1.0"
+        }
+      }
+    }
+  ],
+  "require": {
+    "php": "^8.3",
+    "formwright/idempotency": "^0.1",
+    "illuminate/console": "^12.0 || ^13.0",
+    "illuminate/contracts": "^12.0 || ^13.0",
+    "illuminate/database": "^12.0 || ^13.0",
+    "illuminate/http": "^12.0 || ^13.0",
+    "illuminate/support": "^12.0 || ^13.0"
+  },
+  "require-dev": {
+    "ext-pdo_sqlite": "*",
+    "orchestra/testbench": "^10.0 || ^11.0",
+    "pestphp/pest": "^4.0 || ^5.0",
+    "predis/predis": "^2.2 || ^3.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Formwright\\Idempotency\\Laravel\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Formwright\\Idempotency\\Laravel\\Tests\\": "tests/",
+      "Formwright\\Idempotency\\Laravel\\Conformance\\": "conformance/"
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "Formwright\\Idempotency\\Laravel\\IdempotencyServiceProvider"
+      ]
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "pestphp/pest-plugin": true
+    },
+    "sort-packages": true
+  },
+  "minimum-stability": "stable"
+}

@@ -1,0 +1,6 @@
+{
+  "$comment": "@ember-formwright/idempotency on Hono. The app is in packages/idempotency/tests/conformance/hono.ts.",
+  "name": "hono",
+  "url": "http://127.0.0.1:4301",
+  "start": "node packages/idempotency/tests/conformance/hono.ts 4301"
+}

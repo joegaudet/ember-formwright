@@ -16,6 +16,8 @@
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm --filter test-app test",
+    "conformance": "node packages/idempotency-conformance/src/cli.ts",
+    "test:packages": "pnpm --filter './packages/*' --if-present run test",
     "test:examples": "pnpm --filter './examples/*' run test",
     "demo:build": "pnpm --filter test-app run build:demo",
     "guide:build": "pnpm --filter docs-app run build",

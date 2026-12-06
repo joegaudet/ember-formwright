@@ -1,0 +1,65 @@
+{
+  "name": "@ember-formwright/idempotency-nest",
+  "version": "4.0.0",
+  "description": "Run each POST and PATCH of a NestJS app one time, with the Idempotency-Key header.",
+  "keywords": [
+    "idempotency",
+    "idempotency-key",
+    "nestjs",
+    "interceptor",
+    "formwright"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/ember-formwright.git",
+    "directory": "packages/idempotency-nest"
+  },
+  "homepage": "https://joegaudet.com/ember-formwright/",
+  "bugs": "https://github.com/joegaudet/ember-formwright/issues",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test \"tests/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@fastify/multipart": "^10.1.9",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "@nestjs/platform-fastify": "^12.6.3",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.5",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typescript": "~6.0.3"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^11.2.0 || ^12.0.0",
+    "@nestjs/core": "^11.2.0 || ^12.0.0",
+    "rxjs": "^7.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@ember-formwright/idempotency": "workspace:^"
+  }
+}

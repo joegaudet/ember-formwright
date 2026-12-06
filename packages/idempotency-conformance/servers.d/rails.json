@@ -1,0 +1,9 @@
+{
+  "$comment": "formwright-idempotency (Ruby) on Rails and Puma, with MemoryStore. The app is in ruby/formwright-idempotency/conformance/rails/app.rb. It runs on the gems of BUNDLE_GEMFILE: CI sets it to the Gemfile of the lane, in ruby/formwright-idempotency/gemfiles.",
+  "name": "rails",
+  "url": "http://127.0.0.1:4311",
+  "cwd": "ruby/formwright-idempotency",
+  "start": "bundle exec puma --bind tcp://127.0.0.1:4311 --threads 16:16 --environment production conformance/rails/config.ru",
+  "env": { "RAILS_ENV": "production", "FW_IDEM_STORE": "memory" },
+  "timeout": 120
+}

@@ -1,0 +1,8 @@
+{
+  "$comment": "formwright-idempotency on FastAPI: uvicorn and AsyncMemoryStore. The app is in python/formwright-idempotency/tests/conformance/fastapi_app.py.",
+  "name": "fastapi",
+  "url": "http://127.0.0.1:4322",
+  "cwd": "python/formwright-idempotency",
+  "start": "exec uv run --frozen python -m tests.conformance.fastapi_app 4322",
+  "timeout": 120
+}

@@ -1,0 +1,6 @@
+{
+  "$comment": "@ember-formwright/idempotency-next: Next.js route handlers, served on Node as next start serves them. The app is in packages/idempotency-next/tests/conformance/next.ts.",
+  "name": "next",
+  "url": "http://127.0.0.1:4302",
+  "start": "node packages/idempotency-next/tests/conformance/next.ts 4302"
+}

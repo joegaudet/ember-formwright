@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The table of the JDBC store of formwright-idempotency. expires_at is in epoch milliseconds:
+  the lock expiry while the request runs, and the record expiry after it completes.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!-- Liquibase makes a BLOB an OID in PostgreSQL. The store writes bytes, so use BYTEA. -->
+  <property name="formwright.bytes" value="BYTEA" dbms="postgresql"/>
+  <property name="formwright.bytes" value="BLOB"/>
+
+  <changeSet id="formwright-idempotency-records-1" author="formwright">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <tableExists tableName="idempotency_records"/>
+      </not>
+    </preConditions>
+    <createTable tableName="idempotency_records">
+      <column name="store_key" type="CHAR(64)">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="fingerprint" type="CHAR(64)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="state" type="VARCHAR(16)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="token" type="VARCHAR(64)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="status" type="INT"/>
+      <column name="headers" type="TEXT">
+        <constraints nullable="false"/>
+      </column>
+      <column name="body" type="${formwright.bytes}"/>
+      <column name="expires_at" type="BIGINT">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <createIndex tableName="idempotency_records" indexName="idempotency_records_expires_at">
+      <column name="expires_at"/>
+    </createIndex>
+  </changeSet>
+</databaseChangeLog>

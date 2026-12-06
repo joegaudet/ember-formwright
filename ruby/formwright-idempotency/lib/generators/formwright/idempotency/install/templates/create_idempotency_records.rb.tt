@@ -1,0 +1,24 @@
+# frozen_string_literal: true
+
+# The table of Formwright::Idempotency::ActiveRecordStore: one row for each idempotency record.
+class CreateIdempotencyRecords < ActiveRecord::Migration<%= migration_version %>
+  def change
+    create_table :idempotency_records, id: false do |t|
+      # The hex SHA-256 of the scope, the method, the path and the key.
+      t.column :store_key, "char(64)", null: false, primary_key: true
+      # The hex SHA-256 of the method, the target and the body.
+      t.column :fingerprint, "char(64)", null: false
+      # "in-flight" or "completed".
+      t.string :state, limit: 16, null: false
+      # The token of the claim.
+      t.string :token, limit: 64, null: false
+      # The saved response: the status, the headers (a JSON array of [name, value]) and the body.
+      t.integer :status
+      t.text :headers, null: false
+      t.binary :body
+      # Epoch milliseconds: the lock expiry in flight, the record expiry when completed.
+      t.bigint :expires_at, null: false
+    end
+    add_index :idempotency_records, :expires_at
+  end
+end
