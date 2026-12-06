@@ -143,23 +143,32 @@ and the release script opens the version PR as the person releasing. To set the 
 
 ### The server packages of other languages
 
-Each language releases on its own tag, through `release-servers.yml`. The npm packages keep the
-`v*` tags. Change the version in the files of the package first. PHP and Go have no version
-file: the tag is the version.
+**Ruby and Python** publish through `release.yml`, on the `v*` tag of the npm packages.
+`release-kit.json` lists them. On each `v*` tag, `release.yml` builds the gem and the PyPI package.
+It publishes only a version that the registry does not have. So change the version in the files
+of the package before the tag:
 
-| Language | Tag                     | Version file                                                        | Registry      |
-| -------- | ----------------------- | ------------------------------------------------------------------- | ------------- |
-| Ruby     | `ruby/v0.1.0`           | `ruby/formwright-idempotency/lib/formwright/idempotency/version.rb` | RubyGems      |
-| Python   | `python/v0.1.0`         | `python/formwright-idempotency/pyproject.toml`                      | PyPI          |
-| PHP      | `php/v0.1.0`            | none                                                                | Packagist     |
-| Java     | `java/v0.1.0`           | `java/build.gradle.kts`                                             | Maven Central |
-| C#       | `dotnet/v0.1.0`         | `dotnet/Directory.Build.props`                                      | NuGet         |
-| Go       | `go/idempotency/v0.1.0` | none                                                                | Go proxy      |
+- Ruby: `ruby/formwright-idempotency/lib/formwright/idempotency/version.rb`
+- Python: `python/formwright-idempotency/pyproject.toml`
+
+The trusted publisher on RubyGems.org and on PyPI names `joegaudet/ember-formwright`,
+`release.yml` and the environment `release`. `scripts/release-kit/README.md` gives the forms.
+
+**PHP, Java, C# and Go** release on a tag of their own, through `release-servers.yml`. The kit does
+not cover their registries. Change the version in the files of the package first. PHP and Go have
+no version file: the tag is the version.
+
+| Language | Tag                     | Version file                   | Registry      |
+| -------- | ----------------------- | ------------------------------ | ------------- |
+| PHP      | `php/v0.1.0`            | none                           | Packagist     |
+| Java     | `java/v0.1.0`           | `java/build.gradle.kts`        | Maven Central |
+| C#       | `dotnet/v0.1.0`         | `dotnet/Directory.Build.props` | NuGet         |
+| Go       | `go/idempotency/v0.1.0` | none                           | Go proxy      |
 
 ```bash
 git switch main && git pull
-git tag -a ruby/v0.1.0 -m ruby/v0.1.0
-git push origin ruby/v0.1.0
+git tag -a java/v0.1.0 -m java/v0.1.0
+git push origin java/v0.1.0
 ```
 
 The workflow checks that the tag is on `main` and matches the version file. Then it publishes the
