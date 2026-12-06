@@ -249,10 +249,12 @@ var cases = []testCase{
 	{
 		name: "the ttl starts when the record completes",
 		run: func(t *testing.T, h Harness) {
+			// A ttl from the claim ends before the last claim. A slow runner only adds time
+			// between the steps, so the ttl from the completion has a margin of 1.5 units.
 			key := NewKey()
-			token := mustClaim(t, h, key, fingerprintA, 3*Unit)
-			h.Advance(Unit)
-			complete(t, h, key, token, response(), Unit)
+			token := mustClaim(t, h, key, fingerprintA, 4*Unit)
+			h.Advance(2 * Unit)
+			complete(t, h, key, token, response(), 2*Unit)
 			h.Advance(Unit / 2)
 			expectCompleted(t, claim(t, h, key, fingerprintA, Unit), fingerprintA, response())
 		},

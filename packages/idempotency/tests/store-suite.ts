@@ -191,10 +191,12 @@ export function storeSuite(name: string, options: StoreSuiteOptions): void {
     })
 
     test('the ttl starts when the record completes', async () => {
+      // A ttl from the claim ends before the last claim. A slow runner only adds time between
+      // the steps, so the ttl from the completion has a margin of 1.5 units.
       const key = newKey()
-      const token = assertClaimed(await store.claim(key, FINGERPRINT_A, 3 * UNIT))
-      await backend.advance(UNIT)
-      await store.complete(key, token, response(), UNIT)
+      const token = assertClaimed(await store.claim(key, FINGERPRINT_A, 4 * UNIT))
+      await backend.advance(2 * UNIT)
+      await store.complete(key, token, response(), 2 * UNIT)
       await backend.advance(UNIT / 2)
       assertCompleted(await other.claim(key, FINGERPRINT_A, UNIT), FINGERPRINT_A, response())
     })
