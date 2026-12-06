@@ -477,6 +477,16 @@ export class FormHarness extends ComponentHarness {
     return this.child(`field:${normalizePath(path)}`, Type, () => new Type(this.scope, path))
   }
 
+  /** The harness for a list (`<f.List @for>`), created once per path and item class. */
+  list<T extends FormHarness = FormHarness>(path: string, Type?: HarnessClass<T>): ListHarness<T> {
+    const Item = (Type ?? FormHarness) as HarnessClass<T>
+    return this.child(
+      `list:${normalizePath(path)}`,
+      Item as HarnessClass<unknown>,
+      () => new ListHarness<T>(this, path, Item),
+    ) as ListHarness<T>
+  }
+
   /** The harness for a nested form (`<f.Form @name>`), created once per name and class. */
   form<T extends FormHarness = FormHarness>(name: string, Type?: HarnessClass<T>): T {
     const Class = (Type ?? FormHarness) as HarnessClass<T>
@@ -532,8 +542,97 @@ export class FormHarness extends ComponentHarness {
   }
 }
 
+/**
+ * A list (`<f.List @for="lines">`): its items are nested forms named `lines.0`, `lines.1`...
+ * Declare it with `@list(LineForm)`, where `LineForm` describes the fields of one item.
+ */
+export class ListHarness<T extends FormHarness = FormHarness> extends ComponentHarness {
+  readonly path: string
+  private readonly parent: FormHarness
+  /** Starts with `_`: the `should` proxy wraps each function property, and a class must stay constructible. */
+  private readonly _itemClass: HarnessClass<T>
+
+  constructor(parent: FormHarness, path: string, Item: HarnessClass<T>) {
+    super(ENV)
+    this.parent = parent
+    this.path = normalizePath(path)
+    this._itemClass = Item
+  }
+
+  /** The list's element, looked up on every read. */
+  get element(): Element {
+    return required(
+      this.parent.element.querySelector(`[data-test-fw-list="${this.path}"]`),
+      `list "${this.path}"`,
+    )
+  }
+
+  override get self(): Query {
+    return new ElementQuery(
+      lookup(() => this.element),
+      `list "${this.path}"`,
+    )
+  }
+
+  /**
+   * Any getter of this harness, or any method called with `args`, as a promise, for
+   * `should`: `await list.read('length').should.equal(3)`.
+   */
+  async read<K extends keyof this>(key: K, ...args: unknown[]): Promise<ReadValue<this[K]>> {
+    return read(this, key, args)
+  }
+
+  private get items(): Element[] {
+    const itemName = new RegExp(`^${this.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.\\d+$`)
+    return [...this.element.querySelectorAll('[data-test-fw-form]')].filter(el =>
+      itemName.test(el.getAttribute('data-test-fw-form') ?? ''),
+    )
+  }
+
+  /** The number of items. Not `count`: the Harnessed base class has a `count()` method. */
+  get length(): number {
+    return this.items.length
+  }
+
+  /** The harness of the item at `index`, from 0. */
+  item(index: number): T {
+    return new this._itemClass(`${this.path}.${index}`, this.parent)
+  }
+
+  private button(index: number, role: 'remove' | 'up' | 'down'): Element {
+    const item = required(this.items[index], `item ${index} of list "${this.path}"`)
+    return required(
+      item.querySelector(`[data-test-fw-list-${role}]`),
+      `the ${role} button of item ${index} in list "${this.path}"`,
+    )
+  }
+
+  /** Clicks the add button of the list. */
+  async add(): Promise<void> {
+    await click(
+      required(
+        this.element.querySelector('[data-test-fw-list-add]'),
+        `the add button of list "${this.path}"`,
+      ),
+    )
+  }
+
+  /** Clicks the remove button of the item at `index`. */
+  async remove(index: number): Promise<void> {
+    await click(this.button(index, 'remove'))
+  }
+
+  /** Moves the item at `from` to `to`, one place at a time, with its up or down button. */
+  async move(from: number, to: number): Promise<void> {
+    for (let at = from; at !== to; at += to < from ? -1 : 1) {
+      await click(this.button(at, to < from ? 'up' : 'down'))
+    }
+  }
+}
+
 decorateHost(FieldHarness)
 decorateHost(FormHarness)
+decorateHost(ListHarness)
 
 // ---- decorators ------------------------------------------------------------------------
 
@@ -573,6 +672,19 @@ export function field<T extends FieldHarness>(
   path?: string,
 ): HarnessDecorator<T> {
   return decorator((form, key) => form.field(path ?? key, Type))
+}
+
+/**
+ * Declares a list (`<f.List @for="...">`). The path defaults to the property name, and the
+ * class describes one item:
+ *
+ *   @list(LineForm) declare lines: ListHarness<LineForm>
+ */
+export function list<T extends FormHarness>(
+  Type: HarnessClass<T>,
+  path?: string,
+): HarnessDecorator<ListHarness<T>> {
+  return decorator((form, key) => form.list(path ?? key, Type))
 }
 
 /**
