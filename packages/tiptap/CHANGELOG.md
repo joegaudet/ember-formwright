@@ -1,5 +1,14 @@
 # @ember-formwright/tiptap
 
+## 4.1.0
+
+### Patch Changes
+
+- Updated dependencies [af82ccc]
+- Updated dependencies [1ca327e]
+  - @ember-formwright/ember@4.1.0
+  - @ember-formwright/test-support@4.1.0
+
 ## 4.0.1
 
 ### Patch Changes

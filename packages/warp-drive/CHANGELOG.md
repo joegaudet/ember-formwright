@@ -1,5 +1,17 @@
 # @ember-formwright/warp-drive
 
+## 4.1.0
+
+### Minor Changes
+
+- 1ca327e: Send the Idempotency-Key of a form save. `warpDriveAdapter` gives the key to `record.save({ adapterOptions: { idempotencyKey } })`. `idempotentAdapter(JSONAPIAdapter)` makes a legacy adapter send it as the `Idempotency-Key` header. `idempotencyHandler` is a request handler for the request builders: it keeps the header that `@onSubmit` sets. Both retry a 409 `in-progress` after `Retry-After`, 3 times at most, and throw each problem of the protocol as an `IdempotencyError`, so a 422 `key-reused` shows its message in `<f.Errors>`.
+
+### Patch Changes
+
+- Updated dependencies [af82ccc]
+- Updated dependencies [1ca327e]
+  - @ember-formwright/ember@4.1.0
+
 ## 4.0.1
 
 ### Patch Changes

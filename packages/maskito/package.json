@@ -1,6 +1,6 @@
 {
   "name": "@ember-formwright/maskito",
-  "version": "4.0.1",
+  "version": "4.1.0",
   "description": "Masked inputs for Formwright, powered by Maskito.",
   "keywords": [
     "ember-addon",
