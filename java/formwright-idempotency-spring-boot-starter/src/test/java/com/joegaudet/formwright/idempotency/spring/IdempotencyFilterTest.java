@@ -17,7 +17,10 @@ import com.joegaudet.formwright.idempotency.IdempotencyEngine;
 import com.joegaudet.formwright.idempotency.IdempotencyEvent;
 import com.joegaudet.formwright.idempotency.MemoryStore;
 import com.joegaudet.formwright.idempotency.Scopes;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -74,6 +77,18 @@ class IdempotencyFilterTest {
     String large() {
       calls.incrementAndGet();
       return "x".repeat(2_000);
+    }
+
+    Runnable afterStream = () -> {};
+
+    @PostMapping("/stream")
+    void stream(HttpServletResponse response) throws IOException {
+      calls.incrementAndGet();
+      response.setStatus(201);
+      response.setHeader("Location", "/orders/streamed");
+      response.getOutputStream().write("x".repeat(2_000).getBytes(UTF_8));
+      response.getOutputStream().flush();
+      afterStream.run();
     }
 
     @PostMapping("/form")
@@ -245,6 +260,24 @@ class IdempotencyFilterTest {
     mvc.perform(form).andExpect(content().string("1:TBL-OAK-180:1"));
     mvc.perform(form).andExpect(content().string("1:TBL-OAK-180:1"))
         .andExpect(header().string("Idempotent-Replayed", "true"));
+  }
+
+  @Test
+  void aBodyOverTheLimitIsSavedBeforeItGoesToTheClient() throws Exception {
+    MockMvc custom = mvc(EngineOptions.builder(store).maxResponseBytes(1_024));
+    List<IdempotencyEvent.Type> whenSent = new ArrayList<>();
+    orders.afterStream = () -> events.forEach(event -> whenSent.add(event.type()));
+    String key = newKey();
+    custom.perform(post("/stream").header("Idempotency-Key", key)).andExpect(status().isCreated())
+        .andExpect(content().string("x".repeat(2_000)));
+    assertThat(whenSent).containsExactly(IdempotencyEvent.Type.CLAIMED, IdempotencyEvent.Type.SAVED);
+    custom.perform(post("/stream").header("Idempotency-Key", key)).andExpect(status().isCreated())
+        .andExpect(header().string("Idempotent-Replayed", "true"))
+        .andExpect(header().string("Location", "/orders/streamed"))
+        .andExpect(content().string(""));
+    assertThat(orders.calls).hasValue(1);
+    assertThat(events).extracting(IdempotencyEvent::type).containsExactly(
+        IdempotencyEvent.Type.CLAIMED, IdempotencyEvent.Type.SAVED, IdempotencyEvent.Type.REPLAYED);
   }
 
   @Test

@@ -25,6 +25,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.springframework.beans.factory.BeanFactoryUtils;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.core.annotation.AnnotationAwareOrderComparator;
@@ -58,7 +59,8 @@ public final class IdempotencyFilter implements Filter {
   private static final String PENDING = IdempotencyFilter.class.getName() + ".pending";
 
   /** A claim whose handler did not finish yet, and the response that keeps its body. */
-  private record Pending(Ticket ticket, CapturingResponse capture) {}
+  /** A claim in a dispatch. {@code saved} is shared by each capture of the claim. */
+  private record Pending(Ticket ticket, CapturingResponse capture, AtomicBoolean saved) {}
 
   /** The handler mappings of the app, and whether one handler has {@link Idempotent}. */
   private record Handlers(List<HandlerMapping> mappings, boolean anyMarked) {}
@@ -136,7 +138,7 @@ public final class IdempotencyFilter implements Filter {
 
   private void run(Ticket ticket, HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws IOException, ServletException {
-    Pending pending = new Pending(ticket, new CapturingResponse(response, engine.options().maxResponseBytes()));
+    Pending pending = pending(ticket, response, new AtomicBoolean());
     request.setAttribute(PENDING, pending);
     dispatch(request, pending.capture(), chain);
     afterDispatch(request, pending, false);
@@ -149,13 +151,20 @@ public final class IdempotencyFilter implements Filter {
       return;
     }
     if (error) {
-      pending = new Pending(pending.ticket(), new CapturingResponse(response, engine.options().maxResponseBytes()));
+      pending = pending(pending.ticket(), response, pending.saved());
       request.setAttribute(PENDING, pending);
       dispatch(request, pending.capture(), chain);
     } else {
       dispatch(request, response, chain);
     }
     afterDispatch(request, pending, error);
+  }
+
+  /** A body over the limit saves the record before its first byte goes to the client. */
+  private Pending pending(Ticket ticket, HttpServletResponse response, AtomicBoolean saved) {
+    CapturingResponse capture = new CapturingResponse(response, engine.options().maxResponseBytes(),
+        record -> save(ticket, saved, record));
+    return new Pending(ticket, capture, saved);
   }
 
   private void dispatch(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
@@ -190,7 +199,13 @@ public final class IdempotencyFilter implements Filter {
   private void finish(Pending pending) {
     CapturingResponse capture = pending.capture();
     byte[] body = capture.overLimit() || capture.errorSent() ? new byte[0] : capture.body();
-    engine.finish(pending.ticket(), new SavedResponse(capture.getStatus(), capture.headers(), body));
+    save(pending.ticket(), pending.saved(), new SavedResponse(capture.getStatus(), capture.headers(), body));
+  }
+
+  private void save(Ticket ticket, AtomicBoolean saved, SavedResponse record) {
+    if (saved.compareAndSet(false, true)) {
+      engine.finish(ticket, record);
+    }
   }
 
   /**

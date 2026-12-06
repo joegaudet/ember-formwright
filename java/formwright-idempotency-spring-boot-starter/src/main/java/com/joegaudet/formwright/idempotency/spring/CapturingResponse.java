@@ -1,6 +1,7 @@
 package com.joegaudet.formwright.idempotency.spring;
 
 import com.joegaudet.formwright.idempotency.Header;
+import com.joegaudet.formwright.idempotency.SavedResponse;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.WriteListener;
 import jakarta.servlet.http.HttpServletResponse;
@@ -13,19 +14,22 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * A response that keeps the body of the handler in a buffer, so that the middleware saves the
  * record before the client gets the response. A retry that comes after the response then gets the
  * replay, not a 409.
  *
- * <p>A body over the limit ({@code maxResponseBytes}) is not saved, so the wrapper then sends the
- * buffer and each next byte to the client at once. The status and the headers go to the wrapped
- * response; the middleware reads them from it.
+ * <p>A body over the limit ({@code maxResponseBytes}) is not saved. The wrapper gives the record
+ * of the status and the headers to the hook first, then sends the buffer and each next byte to the
+ * client at once. So the record is saved before the client can get the end of the response. The
+ * status and the headers go to the wrapped response; the middleware reads them from it.
  */
 final class CapturingResponse extends HttpServletResponseWrapper {
 
   private final long limit;
+  private final Consumer<SavedResponse> beforeSend;
   private final ByteArrayOutputStream buffer = new ByteArrayOutputStream();
   private final CapturingStream stream = new CapturingStream();
   private PrintWriter writer;
@@ -34,8 +38,17 @@ final class CapturingResponse extends HttpServletResponseWrapper {
   private long total;
 
   CapturingResponse(HttpServletResponse response, long limit) {
+    this(response, limit, record -> {});
+  }
+
+  /**
+   * @param beforeSend gets the record of a body over the limit: the status, the headers and no
+   *     body. It runs one time, before the first byte goes to the client.
+   */
+  CapturingResponse(HttpServletResponse response, long limit, Consumer<SavedResponse> beforeSend) {
     super(response);
     this.limit = limit;
+    this.beforeSend = beforeSend;
   }
 
   /** The bytes in the buffer: the whole body, when it is not over the limit. */
@@ -173,6 +186,7 @@ final class CapturingResponse extends HttpServletResponseWrapper {
         buffer.write(bytes, offset, length);
         return;
       }
+      beforeSend.accept(new SavedResponse(getStatus(), headers(), new byte[0]));
       overLimit = true;
       ServletOutputStream out = getResponse().getOutputStream();
       buffer.writeTo(out);

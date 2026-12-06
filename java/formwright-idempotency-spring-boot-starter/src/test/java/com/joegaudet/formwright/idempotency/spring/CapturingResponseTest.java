@@ -4,7 +4,10 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.joegaudet.formwright.idempotency.Header;
+import com.joegaudet.formwright.idempotency.SavedResponse;
 import java.io.PrintWriter;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletResponse;
 
@@ -52,6 +55,43 @@ class CapturingResponseTest {
     assertThat(raw.getContentAsString()).isEqualTo("0123456789abcd");
     response.copyToResponse();
     assertThat(raw.getContentAsString()).isEqualTo("0123456789abcd");
+  }
+
+  @Test
+  void theHookGetsTheRecordBeforeTheFirstByteOverTheLimitGoesToTheClient() throws Exception {
+    List<Integer> sentBefore = new ArrayList<>();
+    List<SavedResponse> records = new ArrayList<>();
+    CapturingResponse response = new CapturingResponse(raw, 10, record -> {
+      sentBefore.add(raw.getContentAsByteArray().length);
+      records.add(record);
+    });
+    response.setStatus(201);
+    response.setHeader("Location", "/orders/7");
+    response.getOutputStream().write("0123456789".getBytes(UTF_8));
+    assertThat(records).isEmpty();
+    response.getOutputStream().write("abc".getBytes(UTF_8));
+    response.getOutputStream().write('d');
+    assertThat(sentBefore).containsExactly(0);
+    assertThat(records).singleElement().satisfies(record -> {
+      assertThat(record.status()).isEqualTo(201);
+      assertThat(record.headers()).contains(new Header("Location", "/orders/7"));
+      assertThat(record.body()).isEmpty();
+    });
+    assertThat(raw.getContentAsString()).isEqualTo("0123456789abcd");
+  }
+
+  @Test
+  void theHookOfAWriterOverTheLimitSendsEachByteOneTime() throws Exception {
+    List<Integer> sentBefore = new ArrayList<>();
+    CapturingResponse response =
+        new CapturingResponse(raw, 10, record -> sentBefore.add(raw.getContentAsByteArray().length));
+    PrintWriter writer = response.getWriter();
+    writer.print("0123456789abcd");
+    writer.flush();
+    writer.print("efg");
+    writer.flush();
+    assertThat(sentBefore).containsExactly(0);
+    assertThat(raw.getContentAsString()).isEqualTo("0123456789abcdefg");
   }
 
   @Test
