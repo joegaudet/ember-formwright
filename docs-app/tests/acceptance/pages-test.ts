@@ -25,6 +25,7 @@ const PAGES = [
   'going-further/data-layers.md',
   'going-further/changesets.md',
   'going-further/idempotency.md',
+  'going-further/idempotency-servers.md',
   'going-further/millwork.md',
   'going-further/theming.md',
   'going-further/testing.md',

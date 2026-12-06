@@ -34,12 +34,26 @@ import { Form } from '@ember-formwright/ember'
 - `@ember-formwright/maskito`: masked inputs and a phone number input
 - `@ember-formwright/file-upload`: file inputs and drop zones
 - `@ember-formwright/tiptap`: a rich-text control
+- `@ember-formwright/idempotency`: the server part of idempotent submits. A middleware for Hono
+  and the Fetch API runs each POST and PATCH with an `Idempotency-Key` one time, with memory,
+  Redis and SQL stores
+- `@ember-formwright/idempotency-next`, `-express`, `-koa`, `-fastify` and `-nest`: the same
+  middleware for Next.js, Express, Koa, Fastify and NestJS
+- `@ember-formwright/idempotency-conformance`: the HTTP test suite that each idempotency
+  middleware passes
+
+The same middleware is also ready for Ruby (Rails, Rack), Python (Django, FastAPI, Flask), PHP
+(Laravel, Symfony), Java (Spring Boot), C# (ASP.NET Core) and Go (net/http, Gin, Echo).
 
 ## Docs
 
 - [Site](https://joegaudet.com/ember-formwright/): overview and live demo
 - [Guide](https://joegaudet.com/ember-formwright/guide/): every argument, control and hook, each
   with a live example
+- [Idempotent submits](https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md):
+  the `Idempotency-Key` of each save
+- [Idempotency middlewares](https://joegaudet.com/ember-formwright/guide/going-further/idempotency-servers.md):
+  the server setup in each language
 - [API reference](https://joegaudet.com/ember-formwright/api/): every export of every package,
   from the latest release
 - [llms-full.txt](https://joegaudet.com/ember-formwright/api/llms-full.txt): this file followed

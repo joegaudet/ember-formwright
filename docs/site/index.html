@@ -64,6 +64,7 @@
           <li><a href="guide/">Guide</a></li>
           <li class="wide-only"><a href="api/">API</a></li>
           <li class="wide-only"><a href="#states">States</a></li>
+          <li class="wide-only roomy-only"><a href="#idempotency">Retries</a></li>
           <li class="wide-only roomy-only"><a href="#testing">Testing</a></li>
           <li class="wide-only roomy-only"><a href="#controls">Controls</a></li>
           <li class="wide-only roomy-only"><a href="#adapters">Adapters</a></li>
@@ -207,7 +208,7 @@
               Each save gets an <code>Idempotency-Key</code>. With a server middleware, a retry
               after a lost response saves one time.
             </p>
-            <p><a href="guide/going-further/idempotency.md">Idempotent submits</a></p>
+            <p><a href="#idempotency">Idempotent submits</a></p>
           </article>
           <article>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -538,6 +539,125 @@ export const UserValidations = {
 &lt;/Form&gt;</code></pre>
       </section>
 
+      <section id="idempotency">
+        <p class="eyebrow">Idempotent submits</p>
+        <h2>
+          A retry saves one time<a
+            class="section-link"
+            href="#idempotency"
+            aria-label="Link to “A retry saves one time”"
+            >#</a
+          >
+        </h2>
+        <p>
+          A save is a POST or a PATCH. When the network loses the response, the user submits again.
+          Then the server can save two orders or take two payments. Formwright gives each save an
+          <code>Idempotency-Key</code>, and a retry of the same data sends the same key. A
+          middleware on your server runs the first request one time and saves its response. A retry
+          gets the saved response, and the handler does not run again.
+        </p>
+        <div class="grid">
+          <article>
+            <header><strong>In the form</strong></header>
+            <pre><code class="language-typescript">import { idempotencyHeaders, type SaveContext } from '@ember-formwright/ember'
+
+// The form gives each save its key. A retry gets the same key.
+save = async (order: Order, { idempotencyKey }: SaveContext) =&gt; {
+  await fetch('/api/orders', {
+    method: 'POST',
+    headers: { ...idempotencyHeaders(idempotencyKey) },
+    body: JSON.stringify(order),
+  })
+}</code></pre>
+          </article>
+          <article>
+            <header><strong>On the server</strong></header>
+            <pre><code class="language-typescript">import express from 'express'
+import { createClient } from 'redis'
+import { RedisStore } from '@ember-formwright/idempotency'
+import { idempotency } from '@ember-formwright/idempotency-express'
+
+const redis = await createClient().connect()
+const app = express()
+// After the session, before the body parsers
+app.use(idempotency({ store: new RedisStore(redis) }))
+app.use(express.json())</code></pre>
+          </article>
+        </div>
+        <p>
+          With WarpDrive or ember-data, <code>warpDriveAdapter</code> sends the key for you. A
+          changed field, a reset or a successful save gives the next save a new key. When a key
+          comes back with different data, <code>&lt;f.Errors&gt;</code> asks the user to submit
+          again.
+        </p>
+        <p>
+          The middleware is ready for seven languages. Each one passes the same conformance suite of
+          38 HTTP cases. CI tests each one on the two newest major versions of its framework and of
+          its language. Each one has a memory store for tests, a Redis store and a SQL store.
+        </p>
+        <div class="overflow-auto">
+          <table class="striped">
+            <thead>
+              <tr>
+                <th scope="col">Language</th>
+                <th scope="col">Frameworks</th>
+                <th scope="col">Package</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">TypeScript</th>
+                <td>Hono, Next.js, Express, Koa, Fastify, NestJS, Bun, Deno, Cloudflare Workers</td>
+                <td>
+                  <code>@ember-formwright/idempotency</code>, and <code>idempotency-next</code>,
+                  <code>-express</code>, <code>-koa</code>, <code>-fastify</code> and
+                  <code>-nest</code>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Ruby</th>
+                <td>Rails, and each Rack app: Sinatra, Hanami, Roda</td>
+                <td>gem <code>formwright-idempotency</code></td>
+              </tr>
+              <tr>
+                <th scope="row">Python</th>
+                <td>Django, FastAPI, Starlette, Flask</td>
+                <td>PyPI <code>formwright-idempotency</code></td>
+              </tr>
+              <tr>
+                <th scope="row">PHP</th>
+                <td>Laravel, Symfony</td>
+                <td>
+                  Packagist <code>formwright/idempotency-laravel</code> and
+                  <code>formwright/idempotency-symfony</code>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Java</th>
+                <td>Spring Boot</td>
+                <td>Maven <code>formwright-idempotency-spring-boot-starter</code></td>
+              </tr>
+              <tr>
+                <th scope="row">C#</th>
+                <td>ASP.NET Core</td>
+                <td>NuGet <code>Formwright.Idempotency</code></td>
+              </tr>
+              <tr>
+                <th scope="row">Go</th>
+                <td>net/http, Gin, Echo</td>
+                <td><code>github.com/joegaudet/ember-formwright/go/idempotency</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <a href="guide/going-further/idempotency.md" role="button"
+            >Read about idempotent submits</a
+          >&nbsp; Then <a href="guide/going-further/idempotency-servers.md">set up your server</a>
+          in a few lines.
+        </p>
+      </section>
+
       <section id="testing">
         <p class="eyebrow">Testing</p>
         <h2>
@@ -853,76 +973,6 @@ registerTiptapControl() // @control="rich-text"</code></pre>
               <tr>
                 <th scope="row"><code>@ember-formwright/test-support</code></th>
                 <td>The form harnesses above, with drivers you can extend for custom controls.</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@ember-formwright/idempotency</code></th>
-                <td>
-                  The server part of idempotent submits. Its middleware for Hono and the Fetch API
-                  (Bun, Deno and Workers) runs each POST and PATCH with an
-                  <code>Idempotency-Key</code> one time. A retry gets the first response again. It
-                  has a Redis store and a SQL store for PostgreSQL and MySQL.
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@ember-formwright/idempotency-next</code></th>
-                <td>The same middleware for the route handlers of Next.js.</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@ember-formwright/idempotency-express</code></th>
-                <td>The same middleware for Express.</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@ember-formwright/idempotency-koa</code></th>
-                <td>The same middleware for Koa.</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@ember-formwright/idempotency-fastify</code></th>
-                <td>The same middleware as a Fastify plugin.</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@ember-formwright/idempotency-nest</code></th>
-                <td>
-                  The same middleware as a NestJS module, with an
-                  <code>@Idempotent()</code> decorator.
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">gem <code>formwright-idempotency</code></th>
-                <td>
-                  The same middleware for Rails and each Rack app, with a Redis store and an Active
-                  Record store.
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">PyPI <code>formwright-idempotency</code></th>
-                <td>
-                  The same middleware for Django, FastAPI, Starlette and Flask, with Redis,
-                  SQLAlchemy and Django stores.
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Packagist <code>formwright/idempotency</code></th>
-                <td>The same middleware for Laravel and Symfony, with Redis and SQL stores.</td>
-              </tr>
-              <tr>
-                <th scope="row">Maven <code>formwright-idempotency-spring-boot-starter</code></th>
-                <td>The same middleware for Spring Boot, with Redis and JDBC stores.</td>
-              </tr>
-              <tr>
-                <th scope="row">NuGet <code>Formwright.Idempotency</code></th>
-                <td>
-                  The same middleware for ASP.NET Core, with Redis and Entity Framework Core stores.
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Go <code>go/idempotency</code></th>
-                <td>The same middleware for net/http, Gin and Echo, with Redis and SQL stores.</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@ember-formwright/idempotency-conformance</code></th>
-                <td>
-                  The HTTP test suite that each idempotency middleware passes, in each language.
-                </td>
               </tr>
             </tbody>
           </table>
