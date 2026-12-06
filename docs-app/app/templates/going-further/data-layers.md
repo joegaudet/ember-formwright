@@ -41,6 +41,52 @@ setDefaultAdapter(warpDriveAdapter)
 | show form errors   | `record.errors.errorsFor('base')` in `<f.Errors />`                                      |
 | save a nested form | when `hasDirtyAttributes`, `isNew` or `isDeleted`                                        |
 
+### Field errors from the server
+
+The server sends field errors as a 422 JSON:API error document. Each error points at its
+attribute with `source.pointer`. WarpDrive puts the errors on the record. The field of that
+attribute shows the `detail`. An error with the pointer `/data` goes to `base`, and
+`<f.Errors />` shows it.
+
+```json
+{
+  "errors": [
+    {
+      "status": "422",
+      "detail": "must not be blank",
+      "source": { "pointer": "/data/attributes/sku" }
+    }
+  ]
+}
+```
+
+A FastAPI server gets these errors from
+[millwork-fastapi](https://github.com/joegaudet/millwork/tree/main/python/millwork-fastapi). It
+is a thin layer on fastapi-jsonapi and its SQLAlchemy data layer. A Pydantic validator of an
+attribute gives a 422 with `source.pointer`. Add the resources, then the
+[idempotency middleware](./idempotency-servers.md#fastapi-and-starlette):
+
+```python
+from millwork_fastapi import ApplicationBuilder  # first: before fastapi_jsonapi
+
+builder = ApplicationBuilder(app)
+builder.add_resource(
+    path="/orders",
+    tags=["orders"],
+    resource_type="order",
+    view=AppView,
+    model=Order,
+    schema=OrderSchema,
+)
+builder.initialize()
+app.add_middleware(IdempotencyMiddleware, store=AsyncSQLAlchemyStore(engine))
+```
+
+The middleware saves the 422 too. A retry with the same key gets the same errors. A change of the
+field drops the key, so the fixed save sends a new key. The
+[formwright-idempotency README](https://github.com/joegaudet/ember-formwright/tree/main/python/formwright-idempotency#jsonapi-for-warpdrive)
+has the full setup.
+
 ### Idempotent saves
 
 The adapter gives the key of the form to the save:

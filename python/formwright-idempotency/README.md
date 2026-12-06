@@ -71,6 +71,67 @@ An exception of a route deletes the record, also with `save_server_errors`. Fast
 `HTTPException` into a response first, so the middleware saves a 4xx `HTTPException` as a
 response.
 
+### JSON:API for WarpDrive
+
+[millwork-fastapi](https://github.com/joegaudet/millwork/tree/main/python/millwork-fastapi) gives
+a FastAPI app the JSON:API routes that WarpDrive reads and writes. It is a thin layer on
+fastapi-jsonapi and its SQLAlchemy data layer. A bad attribute gets a 422 JSON:API error
+document. Each error has `source.pointer`:
+
+```json
+{
+  "errors": [
+    {
+      "status": "422",
+      "code": "value_error",
+      "title": "Invalid attribute",
+      "detail": "Value error, must not be blank",
+      "source": { "pointer": "/data/attributes/sku" }
+    }
+  ],
+  "jsonapi": { "version": "1.0" }
+}
+```
+
+WarpDrive puts these errors on the record. Formwright shows each error on its field, with
+`record.errors.errorsFor(path)`. Add the resources with the `ApplicationBuilder` of
+millwork-fastapi. Then add the middleware:
+
+```python
+from millwork_fastapi import ApplicationBuilder  # first: before fastapi_jsonapi
+
+# isort: split
+
+from fastapi import FastAPI
+
+from formwright_idempotency.asgi import IdempotencyMiddleware
+from formwright_idempotency.stores import AsyncSQLAlchemyStore
+
+app = FastAPI()
+builder = ApplicationBuilder(app)
+builder.add_resource(
+    path="/orders",
+    tags=["orders"],
+    resource_type="order",
+    view=AppView,  # a View with a session, as in the README of millwork-fastapi
+    model=Order,  # the SQLAlchemy model
+    schema=OrderSchema,  # the Pydantic schema
+)
+builder.initialize()
+app.add_middleware(IdempotencyMiddleware, store=AsyncSQLAlchemyStore(engine))
+```
+
+- Put each rule of an attribute in a Pydantic validator, such as `AfterValidator`.
+  fastapi-jsonapi does not keep the `Field` constraints.
+- The middleware saves the 422 as it saves each other response. A retry with the same key gets
+  the same document.
+- The user then changes the field, and the form drops its key. So the fixed body goes with a new
+  key. The old key with the fixed body gets 422 `key-reused`.
+- millwork-fastapi needs Python 3.11 or later. It is not on PyPI yet. Install it from Git, as its
+  README shows.
+
+`tests/test_asgi_millwork.py` runs this setup on SQLite and PostgreSQL.
+
 ## Flask
 
 Add the extension. Use a blocking store: `MemoryStore` for one process with threads,
