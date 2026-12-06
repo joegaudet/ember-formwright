@@ -1,0 +1,327 @@
+{
+  "issues": {},
+  "items": {
+    "prd/2026-12-04-idempotency-protocol#WI-1": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-2",
+        "DEC-3",
+        "DEC-4"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "FR-2",
+        "FR-3",
+        "FR-4",
+        "FR-5",
+        "FR-6",
+        "FR-7",
+        "FR-8",
+        "FR-9",
+        "NFR-1",
+        "NFR-2"
+      ],
+      "title": "Version 1, the vectors and the TypeScript engine"
+    },
+    "prd/2026-12-04-idempotency-protocol#WI-2": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-10",
+        "NFR-1"
+      ],
+      "title": "The conformance app contract"
+    },
+    "prd/2026-12-04-idempotent-submits#WI-1": {
+      "adrs": [],
+      "decisions": [
+        "DEC-3",
+        "DEC-5",
+        "DEC-6",
+        "DEC-7"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-6",
+        "FR-7",
+        "FR-8",
+        "FR-9",
+        "FR-10",
+        "FR-11",
+        "FR-12",
+        "FR-13",
+        "FR-14",
+        "NFR-2"
+      ],
+      "title": "Protocol page, vectors and the TypeScript engine"
+    },
+    "prd/2026-12-04-idempotent-submits#WI-10": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4",
+        "DEC-6",
+        "DEC-7",
+        "DEC-8"
+      ],
+      "depends": [
+        "WI-7"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-14",
+        "FR-15"
+      ],
+      "title": "PHP: Laravel and Symfony, and three stores"
+    },
+    "prd/2026-12-04-idempotent-submits#WI-11": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4",
+        "DEC-6",
+        "DEC-7",
+        "DEC-8"
+      ],
+      "depends": [
+        "WI-7"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-14",
+        "FR-15"
+      ],
+      "title": "Java: Spring Boot starter and three stores"
+    },
+    "prd/2026-12-04-idempotent-submits#WI-12": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4",
+        "DEC-6",
+        "DEC-7",
+        "DEC-8"
+      ],
+      "depends": [
+        "WI-7"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-14",
+        "FR-15"
+      ],
+      "title": "C#: ASP.NET Core middleware and three stores"
+    },
+    "prd/2026-12-04-idempotent-submits#WI-13": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4",
+        "DEC-6",
+        "DEC-7",
+        "DEC-8"
+      ],
+      "depends": [
+        "WI-7"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-14",
+        "FR-15"
+      ],
+      "title": "Go: net/http, Gin and Echo, and three stores"
+    },
+    "prd/2026-12-04-idempotent-submits#WI-14": {
+      "adrs": [],
+      "decisions": [
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-8",
+        "WI-9",
+        "WI-10",
+        "WI-11",
+        "WI-12",
+        "WI-13"
+      ],
+      "issue": null,
+      "reqs": [
+        "NFR-5"
+      ],
+      "title": "Release to RubyGems, PyPI, Packagist, Maven Central, NuGet and Go"
+    },
+    "prd/2026-12-04-idempotent-submits#WI-2": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4",
+        "DEC-6",
+        "DEC-8"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-15"
+      ],
+      "title": "Conformance suite, and the Hono and Next.js middlewares"
+    },
+    "prd/2026-12-04-idempotent-submits#WI-3": {
+      "adrs": [],
+      "decisions": [
+        "DEC-2",
+        "DEC-9"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "FR-2",
+        "FR-3",
+        "FR-5",
+        "NFR-3",
+        "NFR-4"
+      ],
+      "title": "The key of a form, and the save context"
+    },
+    "prd/2026-12-04-idempotent-submits#WI-4": {
+      "adrs": [],
+      "decisions": [
+        "DEC-9"
+      ],
+      "depends": [
+        "WI-3"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-4",
+        "FR-5"
+      ],
+      "title": "WarpDrive request handler"
+    },
+    "prd/2026-12-04-idempotent-submits#WI-5": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4",
+        "DEC-6",
+        "DEC-8"
+      ],
+      "depends": [
+        "WI-2"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-15"
+      ],
+      "title": "Express, Koa, Fastify and NestJS middlewares"
+    },
+    "prd/2026-12-04-idempotent-submits#WI-6": {
+      "adrs": [],
+      "decisions": [
+        "DEC-7"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-14",
+        "NFR-1"
+      ],
+      "title": "Node Redis and SQL stores"
+    },
+    "prd/2026-12-04-idempotent-submits#WI-7": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4",
+        "DEC-6",
+        "DEC-8"
+      ],
+      "depends": [
+        "WI-2"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-15",
+        "NFR-5"
+      ],
+      "title": "The gate and CI for seven toolchains"
+    },
+    "prd/2026-12-04-idempotent-submits#WI-8": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4",
+        "DEC-6",
+        "DEC-7",
+        "DEC-8"
+      ],
+      "depends": [
+        "WI-7"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-14",
+        "FR-15"
+      ],
+      "title": "Ruby: Rack middleware, Rails Railtie and three stores"
+    },
+    "prd/2026-12-04-idempotent-submits#WI-9": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4",
+        "DEC-6",
+        "DEC-7",
+        "DEC-8"
+      ],
+      "depends": [
+        "WI-7"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-14",
+        "FR-15"
+      ],
+      "title": "Python: Django, FastAPI and Flask, and three stores"
+    }
+  },
+  "pages": {
+    "prd/2026-10-14-formwright-plan": {
+      "kind": "prd",
+      "onePager": null,
+      "path": "docs/prd/2026-10-14-formwright-plan/index.html",
+      "title": "Formwright — modernization plan for ember-foxy-forms",
+      "tracker": null
+    },
+    "prd/2026-12-04-idempotency-protocol": {
+      "kind": "prd",
+      "onePager": null,
+      "path": "docs/prd/2026-12-04-idempotency-protocol/index.html",
+      "title": "Idempotency Protocol",
+      "tracker": null
+    },
+    "prd/2026-12-04-idempotent-submits": {
+      "kind": "prd",
+      "onePager": null,
+      "path": "docs/prd/2026-12-04-idempotent-submits/index.html",
+      "title": "Idempotent Submits",
+      "tracker": null
+    }
+  },
+  "tracker": null,
+  "version": 1
+}
