@@ -154,5 +154,10 @@ app.use('*', idempotency({ store: new MemoryStore(), scope: c => c.get('user')?.
   with ioredis or node-redis, or `SqlStore` with pg or mysql2. The README of each package gives
   its stores.
 - **Methods.** The middleware protects POST and PATCH. Add methods with the `methods` option.
+- **Large bodies.** The middleware keeps the body in memory to make its hash. A body over
+  `maxBodyBytes` (10 MiB) passes with no protection, and the middleware reports a `too-large`
+  event. A form with a 10 MiB file sends a body a little larger than 10 MiB. If a form uploads
+  large files, set `maxBodyBytes` higher. The README of each package gives the name of the
+  option in its language.
 - **Errors.** A 5xx response or an exception does not save a record, so a retry runs the
   handler again.

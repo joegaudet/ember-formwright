@@ -85,6 +85,24 @@ describe('the CI jobs', () => {
       assert.match(workflow, /fromJSON\(needs\.lanes\.outputs\.matrix\)/)
       assert.match(workflow, new RegExp(`support-matrix\\.mjs servers ${language}\\b`))
     })
+
+    // NFR-1 of the plan: a weekly run on CI hardware measures the added time of each app.
+    it(`${language}: a weekly run measures NFR-1 with --bench`, () => {
+      const workflow = read(`.github/workflows/idempotency-${language}.yml`)
+      assert.match(workflow, /^ {2}schedule:\n {4}- cron: '\d+ \d+ \* \* \d'$/m)
+      assert.match(workflow, /^ {2}workflow_dispatch:$/m)
+      assert.match(
+        workflow,
+        /pnpm conformance \$\{\{ needs\.lanes\.outputs\.servers \}\} \$\{\{ \(github\.event_name == 'schedule' \|\| github\.event_name == 'workflow_dispatch'\) && '--bench' \|\| '' \}\}/,
+      )
+      // A weekly run must not stop a run of a push to main, and the reverse.
+      assert.match(
+        workflow,
+        new RegExp(
+          `group: idempotency-${language}-\\$\\{\\{ github\\.ref \\}\\}-\\$\\{\\{ github\\.event_name \\}\\}`,
+        ),
+      )
+    })
   }
 
   it('the static job starts no conformance app: each language job starts its own', () => {

@@ -6,9 +6,14 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Each Monday, and by hand: the same jobs, and --bench measures NFR-1 of the plan on CI
+  # hardware (2 ms with memory, 5 ms with Redis and SQL, at p95).
+  schedule:
+    - cron: '29 5 * * 1'
+  workflow_dispatch:
 
 concurrency:
-  group: idempotency-php-${{ github.ref }}
+  group: idempotency-php-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:
@@ -96,4 +101,4 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @ember-formwright/idempotency --filter @ember-formwright/idempotency-conformance build
-      - run: pnpm conformance ${{ needs.lanes.outputs.servers }}
+      - run: pnpm conformance ${{ needs.lanes.outputs.servers }} ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '--bench' || '' }}
