@@ -1,0 +1,184 @@
+import { module, test } from 'qunit'
+import { setupRenderingTest } from 'test-app/tests/helpers'
+import { render } from '@ember/test-helpers'
+import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { Form, type ControlSignature } from '@ember-formwright/ember'
+import { SchemaFields, SchemaForm } from '@ember-formwright/json-schema'
+import { SchemaFormHarness } from '@ember-formwright/test-support'
+import type { TOC } from '@ember/component/template-only'
+
+const signup = {
+  $schema: 'https://json-schema.org/draft/2020-12/schema',
+  type: 'object',
+  required: ['name', 'email', 'plan'],
+  properties: {
+    name: { type: 'string', minLength: 2 },
+    email: { type: 'string', format: 'email' },
+    plan: { enum: ['starter', 'team', 'enterprise'] },
+    active: { type: 'boolean', default: true },
+    startsOn: { type: 'string', format: 'date', 'x-formwright': { label: 'Start date' } },
+    notes: { type: 'string', maxLength: 500 },
+    address: { $ref: '#/$defs/Address' },
+    lines: { type: 'array', items: { $ref: '#/$defs/Line' } },
+  },
+  $defs: {
+    Address: {
+      type: 'object',
+      properties: { street: { type: 'string' }, city: { type: 'string' } },
+    },
+    Line: {
+      type: 'object',
+      required: ['sku'],
+      properties: {
+        sku: { type: 'string', minLength: 3 },
+        quantity: { type: 'integer', minimum: 1 },
+      },
+    },
+  },
+}
+
+const MapPicker: TOC<ControlSignature<unknown>> = <template>
+  <div data-test-map-picker>A map picker</div>
+</template>
+
+module('Integration | SchemaForm', function (hooks) {
+  setupRenderingTest(hooks)
+
+  test('it renders a field for each property, with the control of its type', async function (assert) {
+    const model = { name: 'Ada', email: 'ada@example.com', plan: 'team', lines: [] }
+
+    await render(<template><SchemaForm @schema={{signup}} @model={{model}} /></template>)
+
+    const ui = new SchemaFormHarness()
+    assert.strictEqual(ui.field('name').label, 'Name')
+    assert.strictEqual(ui.field('startsOn').label, 'Start date')
+    assert.strictEqual(ui.field('plan').type, 'radio', 'an enum of 3 gives a radio group')
+    assert.strictEqual(ui.field('active').type, 'checkbox', 'core has no switch, so checkbox wins')
+    assert.strictEqual(
+      ui.field('startsOn').type,
+      'date-picker',
+      'the test app registers date-picker (power-calendar), so it wins over date',
+    )
+    assert.strictEqual(ui.field('notes').type, 'textarea')
+    assert.dom('[data-test-fw-form="address"] legend').hasText('Address')
+    assert.strictEqual(ui.field('address.city').label, 'City')
+    assert.dom('[data-test-fw-list="lines"]').exists()
+    assert.dom('[data-test-fw-field="name"] .fw-required').exists('name is required')
+    assert.dom('[data-test-fw-field="notes"] .fw-required').doesNotExist()
+    await a11yAudit()
+  })
+
+  test('the schema validates on submit, and a valid form saves', async function (assert) {
+    const model = { name: 'A', email: 'ada@', plan: 'team', lines: [] }
+    let saved: unknown
+    const save = (value: unknown) => {
+      saved = value
+    }
+
+    await render(
+      <template><SchemaForm @schema={{signup}} @model={{model}} @onSubmit={{save}} /></template>,
+    )
+
+    const ui = new SchemaFormHarness()
+    await ui.submit()
+    assert.strictEqual(saved, undefined)
+    assert.deepEqual(ui.errorsAt('name'), ['Enter 2 characters or more'])
+    assert.deepEqual(ui.errorsAt('email'), ['Enter a valid email address'])
+
+    await ui.field('name').fillIn('Ada')
+    await ui.field('email').fillIn('ada@example.com')
+    await ui.submit()
+    assert.strictEqual(saved, model)
+  })
+
+  test('with no @model, it makes one from the schema defaults', async function (assert) {
+    let saved: Record<string, unknown> | undefined
+    const save = (value: Record<string, unknown>) => {
+      saved = value
+    }
+
+    await render(<template><SchemaForm @schema={{signup}} @onSubmit={{save}} /></template>)
+
+    const ui = new SchemaFormHarness()
+    assert.true(ui.field('active').value, 'the default of active is true')
+    await ui.field('name').fillIn('Ada')
+    await ui.field('email').fillIn('ada@example.com')
+    await ui.field('plan').select('team')
+    await ui.submit()
+    assert.strictEqual(saved?.['plan'], 'team', 'the enum value is stored, not the option')
+    assert.true(saved?.['active'])
+    assert.deepEqual(saved?.['lines'], [])
+  })
+
+  test('a list of objects edits its items, and item errors show on their fields', async function (assert) {
+    const model = {
+      name: 'Ada',
+      email: 'ada@example.com',
+      plan: 'team',
+      lines: [{ sku: 'AB', quantity: 1 }],
+    }
+
+    await render(<template><SchemaForm @schema={{signup}} @model={{model}} /></template>)
+
+    const ui = new SchemaFormHarness()
+    await ui.submit()
+    assert.deepEqual(ui.errorsAt('lines.0.sku'), ['Enter 3 characters or more'])
+    await ui.list('lines').add()
+    assert.strictEqual(model.lines.length, 2)
+  })
+
+  test('a block field replaces the field at its path, and a wrong path warns', async function (assert) {
+    const model = { name: 'Ada', email: 'ada@example.com', plan: 'team', lines: [] }
+    const warnings: string[] = []
+    const warn = console.warn
+    console.warn = (message: string) => warnings.push(message)
+
+    await render(
+      <template>
+        <SchemaForm @schema={{signup}} @model={{model}} as |s|>
+          <s.Field @for="address" @label="Address" @control={{MapPicker}} />
+          <s.Field @for="adress" @label="Typo" />
+        </SchemaForm>
+      </template>,
+    )
+
+    assert.dom('[data-test-map-picker]').exists()
+    assert.dom('[data-test-fw-form="address"]').doesNotExist('the generated fieldset is gone')
+    assert.dom('[data-test-fw-field="address"]').exists()
+    console.warn = warn
+    assert.true(
+      warnings.some(w => w.includes("no property 'adress'")),
+      'a path that the schema does not have warns',
+    )
+  })
+
+  test('@hints hide a field and change its label', async function (assert) {
+    const model = { name: 'Ada', email: 'ada@example.com', plan: 'team', lines: [] }
+    const hints = { notes: { hidden: true }, email: { label: 'Work email' } }
+
+    await render(
+      <template><SchemaForm @schema={{signup}} @model={{model}} @hints={{hints}} /></template>,
+    )
+
+    const ui = new SchemaFormHarness()
+    assert.dom('[data-test-fw-field="notes"]').doesNotExist()
+    assert.strictEqual(ui.field('email').label, 'Work email')
+  })
+
+  test('SchemaFields renders the fields inside a form that the app owns', async function (assert) {
+    const model = { name: '', email: '', plan: 'team', lines: [] }
+
+    await render(
+      <template>
+        <Form @model={{model}} @name="app" as |f|>
+          <SchemaFields @form={{f}} @schema={{signup}} />
+          <f.Submit>Save</f.Submit>
+        </Form>
+      </template>,
+    )
+
+    const ui = new SchemaFormHarness('app')
+    assert.strictEqual(ui.field('email').label, 'Email')
+    assert.dom('[data-test-fw-form="app"] [data-test-fw-submit]').hasText('Save')
+  })
+})
