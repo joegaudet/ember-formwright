@@ -295,3 +295,38 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* f.List. Each item puts its fields in one row that wraps, and its buttons at the end of the row. */
+.fw-list {
+  display: grid;
+  gap: var(--fw-gap);
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.fw-list-item.fw-form--nested {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--fw-gap) 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--fw-border);
+  border-radius: 0;
+  padding: 0 0 var(--fw-field-gap);
+}
+
+.fw-list-item > .fw-field {
+  flex: 1 1 10rem;
+}
+
+/* The buttons line up with the controls, below the labels, also when a field shows an error. */
+.fw-list-button {
+  margin-top: calc(1lh + var(--fw-gap));
+  padding: 0.5rem 0.7rem;
+}
+
+.fw-list-add {
+  justify-self: start;
+}
