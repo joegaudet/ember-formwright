@@ -150,6 +150,12 @@ the hooks.
 
 ## real-enums
 
+```bash
+npm install @ember-formwright/real-enums @real-enums/core
+```
+
+Import `Enum` from `@real-enums/core` (version 2.3.0 or later).
+
 [real-enums](https://joegaudet.com/real-enums/) classes work as options with no change. Each
 member has a `value` (the key) and a `label`. `@ember-formwright/real-enums` adds filters,
 raw-string storage and labels for inline display.

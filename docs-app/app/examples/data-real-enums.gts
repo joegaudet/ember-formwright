@@ -1,28 +1,15 @@
+import { Enum } from '@real-enums/core'
 import { tracked } from '@glimmer/tracking'
 import type { TOC } from '@ember/component/template-only'
 import { array } from '@ember/helper'
 import { Form } from '@ember-formwright/ember'
 import { enumOptions, enumValue } from '@ember-formwright/real-enums'
 
-// Stands in for `import { Enum } from 'real-enums'` until real-enums 2 is on npm:
-// the same shape, a String subclass with `values`, `value` and `label`.
-class Enum extends String {
-  constructor(readonly value: string) {
-    super(value)
-  }
-  get label() {
-    return this.value.charAt(0).toUpperCase() + this.value.slice(1)
-  }
-  static get values(): any[] {
-    return Object.values(this).filter(member => member instanceof this)
-  }
-}
-
 export class OrderState extends Enum {
-  static Pending = new OrderState('pending')
-  static Shipped = new OrderState('shipped')
-  static Delivered = new OrderState('delivered')
-  static Cancelled = new OrderState('cancelled')
+  static Pending = OrderState.of('pending')
+  static Shipped = OrderState.of('shipped')
+  static Delivered = OrderState.of('delivered')
+  static Cancelled = OrderState.of('cancelled')
 }
 
 export class Order {

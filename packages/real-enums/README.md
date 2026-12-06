@@ -3,7 +3,7 @@
 Use [real-enums](https://joegaudet.com/real-enums/) classes as Formwright options.
 
 ```bash
-npm install @ember-formwright/ember @ember-formwright/real-enums real-enums
+npm install @ember-formwright/ember @ember-formwright/real-enums @real-enums/core
 ```
 
 Formwright's controls already understand enum members as options (key `value`, text `label`).
@@ -25,5 +25,5 @@ import { enumOptions, enumValue, enumLabel } from '@ember-formwright/real-enums'
 <f.Field @for="state" @format={{enumLabel OrderState}} />
 ```
 
-Requires real-enums 2 (an optional peer: the helpers only read `Enum.values`, `value` and
-`label`).
+Requires `@real-enums/core >= 2.3.0` (an optional peer: the helpers only read `Enum.values`,
+`value` and `label`). Import `Enum` from `@real-enums/core`.
