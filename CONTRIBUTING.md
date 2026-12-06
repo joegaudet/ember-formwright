@@ -227,6 +227,6 @@ To preview the site with the reference, assembled the way Pages deploys it:
 
 ```bash
 pnpm build && pnpm docs:api && rm -rf _site && cp -R docs/site _site && cp -R docs/api _site/api
-npx @skillsaw/cli@0.5 publish tree --assets files --out _site/docs
+npx @skillsaw/cli@0.6 publish tree --assets files --out _site/docs
 python3 -m http.server 8766 --directory _site
 ```
