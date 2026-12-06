@@ -1,3 +1,4 @@
+import { Enum } from '@real-enums/core'
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { render } from '@ember/test-helpers'
@@ -12,28 +13,10 @@ import { lookupValidator } from 'validated-changeset'
 import { enumOptions, enumValue, enumLabel } from '@ember-formwright/real-enums'
 import { registerMaskedControl } from '@ember-formwright/maskito'
 
-/** Mirrors real-enums 2's Enum: a String subclass with `values`, `value` and `label`. */
-class Enum extends String {
-  readonly value: string
-  constructor(value: string) {
-    super(value)
-    this.value = value
-  }
-  get id() {
-    return this
-  }
-  get label() {
-    return this.value.charAt(0).toUpperCase() + this.value.slice(1)
-  }
-  static get values(): any[] {
-    return Object.values(this).filter(member => member instanceof this)
-  }
-}
-
 class OrderState extends Enum {
-  static Pending = new OrderState('pending')
-  static Shipped = new OrderState('shipped')
-  static Cancelled = new OrderState('cancelled')
+  static Pending = OrderState.of('pending')
+  static Shipped = OrderState.of('shipped')
+  static Cancelled = OrderState.of('cancelled')
 }
 
 /** Just enough of an ember-data record for the adapter's contract. */
