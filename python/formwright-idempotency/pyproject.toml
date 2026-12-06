@@ -85,7 +85,7 @@ files = ["src"]
 
 [tool.uv.sources]
 # millwork-fastapi is not on PyPI yet.
-millwork-fastapi = { git = "https://github.com/joegaudet/millwork", subdirectory = "python/millwork-fastapi", rev = "728bc90de793dc0d662295adc1a4649f7bc22476" }
+millwork-fastapi = { git = "https://github.com/joegaudet/millwork", subdirectory = "python/millwork-fastapi", rev = "6638bdcf317b4564c1267cd43237d589e6009909" }
 
 [tool.uv]
 # FastAPI 0.165 calls opentelemetry._logs.get_logger with the arguments of opentelemetry-api
