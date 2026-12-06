@@ -1,5 +1,20 @@
 # @ember-formwright/ember
 
+## 4.1.0
+
+### Minor Changes
+
+- 1ca327e: Give each save an Idempotency-Key. `@onSubmit` and `ModelAdapter.save` get a second argument, `{ idempotencyKey }`. A retry of the same data gets the same key, and a change, a reset or a success drops it. Each form of a tree has its own key. `f.state.idempotencyKey` reads the kept key. `idempotencyHeaders(key)` gives the header for `fetch`. `IdempotencyError.from(response)` reads a problem of the Idempotency Protocol. A 422 key-reused problem drops the key and shows `formwright.form.keyReused` in `<f.Errors>`. The key is made only when a save reads it, with `crypto.randomUUID` (HTTPS or `localhost`). A save with one parameter works as before.
+
+### Patch Changes
+
+- af82ccc: Accept Switchyard 0.8 and Harnessed 0.11. An app on these versions now gets one copy of each.
+
+  - `@ember-formwright/ember` accepts `@switchyard-ts/core` and `@switchyard-ts/ember` at `>=0.1.0 <0.9.0`. Before, it accepted only `^0.1.0`.
+  - `@ember-formwright/test-support` accepts `@harnessed-ts/core` at `^0.10.0 || ^0.11.0`.
+
+  The ranges keep the old versions, so an app on Switchyard 0.1 or Harnessed 0.10 continues to work. The gate passes with Switchyard 0.8.0 and Harnessed 0.11.0, with no change to the code. The maintainer can change the ranges to accept only the new versions.
+
 ## 4.0.1
 
 ### Patch Changes

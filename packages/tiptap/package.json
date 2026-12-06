@@ -1,6 +1,6 @@
 {
   "name": "@ember-formwright/tiptap",
-  "version": "4.0.1",
+  "version": "4.1.0",
   "description": "A rich-text control for Formwright, powered by Tiptap.",
   "keywords": [
     "ember-addon",

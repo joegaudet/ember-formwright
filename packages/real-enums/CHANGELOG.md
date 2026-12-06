@@ -1,5 +1,11 @@
 # @ember-formwright/real-enums
 
+## 4.1.0
+
+### Patch Changes
+
+- af05723: Use the published `@real-enums/core >= 2.3.0` package for the optional enum peer, and correct the installation instructions.
+
 ## 4.0.1
 
 ### Patch Changes

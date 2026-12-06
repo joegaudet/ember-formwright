@@ -1,6 +1,6 @@
 {
   "name": "@ember-formwright/test-support",
-  "version": "4.0.1",
+  "version": "4.1.0",
   "description": "Form harnesses and normalized data-test selectors for testing Formwright forms.",
   "keywords": [
     "ember-addon",
