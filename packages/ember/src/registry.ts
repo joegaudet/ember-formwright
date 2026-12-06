@@ -159,6 +159,11 @@ export function isGroupControl(name: string): boolean {
   return groups.has(name)
 }
 
+/** Whether a control is registered under `name`. Unlike `lookupControl`, it never throws. */
+export function hasControl(name: string): boolean {
+  return controls.has(name)
+}
+
 export function lookupControl(name: string): ControlComponent {
   const control = controls.get(name)
   if (!control) {

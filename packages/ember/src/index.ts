@@ -18,6 +18,7 @@ export { default as Errors } from './components/errors.gts'
 export {
   registerControl,
   lookupControl,
+  hasControl,
   type ControlComponent,
   type ControlName,
   type ControlValue,
