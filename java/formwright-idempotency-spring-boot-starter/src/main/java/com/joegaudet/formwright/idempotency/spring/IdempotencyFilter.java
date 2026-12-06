@@ -58,8 +58,10 @@ public final class IdempotencyFilter implements Filter {
 
   private static final String PENDING = IdempotencyFilter.class.getName() + ".pending";
 
-  /** A claim whose handler did not finish yet, and the response that keeps its body. */
-  /** A claim in a dispatch. {@code saved} is shared by each capture of the claim. */
+  /**
+   * A claim whose handler did not finish yet, and the response that keeps its body. Each capture of
+   * the claim shares {@code saved}, so the record is saved one time.
+   */
   private record Pending(Ticket ticket, CapturingResponse capture, AtomicBoolean saved) {}
 
   /** The handler mappings of the app, and whether one handler has {@link Idempotent}. */
