@@ -4,6 +4,10 @@
 
 With ``FW_IDEM_STORE=redis``, the store is :class:`AsyncRedisStore` on ``FW_IDEM_REDIS_URL``,
 with a key prefix of its own. The app deletes its keys when it stops.
+
+With ``FW_IDEM_STORE=sql``, the store is :class:`AsyncSQLAlchemyStore` in the database
+``fw_idem_python`` on the server of ``FW_IDEM_POSTGRES_URL``. The app creates the database when
+it is missing. It uses a table of its own, and drops the table when it stops.
 """
 
 from __future__ import annotations
@@ -19,9 +23,12 @@ from fastapi import FastAPI, Request, Response
 from starlette.types import Scope
 
 from formwright_idempotency.asgi import IdempotencyMiddleware, request_target
-from formwright_idempotency.stores import AsyncMemoryStore, AsyncRedisStore
+from formwright_idempotency.stores import AsyncMemoryStore, AsyncRedisStore, AsyncSQLAlchemyStore
 
-from .common import METHODS, Handler, Reply, no_event, port, profile
+from .common import METHODS, Handler, Reply, no_event, port, postgres_url, profile
+
+Store = AsyncMemoryStore | AsyncRedisStore | AsyncSQLAlchemyStore
+Step = Callable[[], Awaitable[None]]
 
 
 def x_user(scope: Scope) -> str | None:
@@ -33,10 +40,32 @@ async def _nothing() -> None:
     return None
 
 
-def make_store() -> tuple[AsyncMemoryStore | AsyncRedisStore, Callable[[], Awaitable[None]]]:
-    """The store of ``FW_IDEM_STORE``, and a function that removes its records."""
-    if os.environ.get("FW_IDEM_STORE") != "redis":
-        return AsyncMemoryStore(), _nothing
+def _sql_store() -> tuple[Store, Step, Step]:
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    from formwright_idempotency.stores.sqlalchemy import idempotency_records_table
+
+    url = postgres_url()._replace(scheme="postgresql+psycopg").geturl()
+    engine = create_async_engine(url, pool_size=8, max_overflow=24)
+    table = idempotency_records_table(name=f"idempotency_records_{uuid.uuid4().hex[:12]}")
+    store = AsyncSQLAlchemyStore(engine, table=table)
+
+    async def remove() -> None:
+        async with engine.begin() as connection:
+            await connection.run_sync(lambda sync: table.drop(sync, checkfirst=True))
+        await engine.dispose()
+
+    return store, store.create_table, remove
+
+
+def make_store() -> tuple[Store, Step, Step]:
+    """The store of ``FW_IDEM_STORE``, a function that makes its table, and a function that
+    removes its records."""
+    kind = os.environ.get("FW_IDEM_STORE")
+    if kind == "sql":
+        return _sql_store()
+    if kind != "redis":
+        return AsyncMemoryStore(), _nothing, _nothing
     from redis.asyncio import Redis
 
     prefix = f"fw-idem-python-conformance:{uuid.uuid4().hex}:"
@@ -48,7 +77,7 @@ def make_store() -> tuple[AsyncMemoryStore | AsyncRedisStore, Callable[[], Await
             await client.delete(*keys)
         await client.aclose()
 
-    return AsyncRedisStore(client, prefix=prefix), remove
+    return AsyncRedisStore(client, prefix=prefix), _nothing, remove
 
 
 def to_response(reply: Reply) -> Response:
@@ -57,10 +86,11 @@ def to_response(reply: Reply) -> Response:
 
 def create_app() -> FastAPI:
     handler = Handler()
-    store, remove = make_store()
+    store, prepare, remove = make_store()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        await prepare()
         yield
         await remove()
 

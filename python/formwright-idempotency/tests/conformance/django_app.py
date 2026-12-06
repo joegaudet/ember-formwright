@@ -12,7 +12,6 @@ from __future__ import annotations
 import os
 import time
 from typing import Any
-from urllib.parse import urlsplit
 
 import django
 from django.conf import settings
@@ -23,10 +22,7 @@ from django.views.decorators.csrf import csrf_exempt
 from formwright_idempotency.django.middleware import request_target
 from formwright_idempotency.stores import MemoryStore
 
-from .common import Handler, Reply, no_event, port, profile
-
-DATABASE = "fw_idem_python"
-"""The database of the SQL variant. The Python apps own it."""
+from .common import DATABASE, Handler, Reply, no_event, port, postgres_url, profile
 
 handler = Handler()
 
@@ -66,8 +62,8 @@ urlpatterns = [re_path(r"", conformance)]
 
 
 def _postgres() -> dict[str, Any]:
-    url = urlsplit(os.environ["FW_IDEM_POSTGRES_URL"])
-    database: dict[str, Any] = {
+    url = postgres_url()
+    return {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": DATABASE,
         "USER": url.username or "",
@@ -76,14 +72,6 @@ def _postgres() -> dict[str, Any]:
         "PORT": str(url.port or ""),
         "OPTIONS": {"pool": {"min_size": 2, "max_size": 16}},
     }
-    import psycopg
-
-    server = url._replace(path="/postgres").geturl()
-    with psycopg.connect(server, autocommit=True) as connection:
-        found = connection.execute("SELECT 1 FROM pg_database WHERE datname = %s", [DATABASE])
-        if found.fetchone() is None:
-            connection.execute(f'CREATE DATABASE "{DATABASE}"')
-    return database
 
 
 def configure() -> None:

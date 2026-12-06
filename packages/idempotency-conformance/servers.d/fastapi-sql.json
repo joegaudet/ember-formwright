@@ -1,0 +1,10 @@
+{
+  "$comment": "formwright-idempotency on FastAPI with AsyncSQLAlchemyStore on PostgreSQL. The app uses the database fw_idem_python on the server of FW_IDEM_POSTGRES_URL, and creates it when it is missing. It uses a table of its own, and drops the table when it stops.",
+  "name": "fastapi-sql",
+  "url": "http://127.0.0.1:4522",
+  "cwd": "python/formwright-idempotency",
+  "start": "exec uv run --frozen python -m tests.conformance.fastapi_app 4522",
+  "env": { "FW_IDEM_STORE": "sql" },
+  "requires": ["FW_IDEM_POSTGRES_URL"],
+  "timeout": 120
+}

@@ -13,7 +13,7 @@ import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
-from urllib.parse import parse_qs
+from urllib.parse import SplitResult, parse_qs, urlsplit
 
 from formwright_idempotency import IdempotencyEvent
 
@@ -35,6 +35,10 @@ PROFILES: dict[str, dict[str, Any]] = {
 METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 """The methods of the catch-all route of each app."""
 
+DATABASE = "fw_idem_python"
+"""The database of the SQL apps, on the server of ``FW_IDEM_POSTGRES_URL``. The Python apps own
+it."""
+
 
 def profile() -> dict[str, Any]:
     """The options of the profile in ``FW_IDEM_PROFILE``. The default is ``default``."""
@@ -47,6 +51,20 @@ def profile() -> dict[str, Any]:
 def port(default: int) -> int:
     """The port in the first argument."""
     return int(sys.argv[1]) if len(sys.argv) > 1 else default
+
+
+def postgres_url() -> SplitResult:
+    """The URL of :data:`DATABASE` on the server of ``FW_IDEM_POSTGRES_URL``. The database is
+    created when it is missing."""
+    import psycopg
+
+    url = urlsplit(os.environ["FW_IDEM_POSTGRES_URL"])
+    server = url._replace(path="/postgres").geturl()
+    with psycopg.connect(server, autocommit=True) as connection:
+        found = connection.execute("SELECT 1 FROM pg_database WHERE datname = %s", [DATABASE])
+        if found.fetchone() is None:
+            connection.execute(f'CREATE DATABASE "{DATABASE}"')
+    return url._replace(path=f"/{DATABASE}")
 
 
 def no_event(event: IdempotencyEvent) -> None:

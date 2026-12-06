@@ -93,13 +93,14 @@ pnpm conformance $(node scripts/support-matrix.mjs servers python)
 ```
 
 The `servers` of the `python` block of `protocol/support.json` give the apps: `django` (4321),
-`fastapi` (4322), `flask` (4323), `fastapi-redis` (4422) and `django-sql` (4521). Each app must
-pass 38 of 38 cases.
+`fastapi` (4322), `flask` (4323), `fastapi-redis` (4422), `django-sql` (4521) and `fastapi-sql`
+(4522). Each app must pass 38 of 38 cases.
 
 Each app starts with `uv run --frozen` in `python/formwright-idempotency`. So step 3 must come
-first, and `UV_NO_SYNC=1` must be set. `django-sql` uses the database `fw_idem_python` on the
-server of `FW_IDEM_POSTGRES_URL`, and makes it when it is missing. `fastapi-redis` uses a key
-prefix of its own, and deletes its keys when it stops.
+first, and `UV_NO_SYNC=1` must be set. `django-sql` and `fastapi-sql` use the database
+`fw_idem_python` on the server of `FW_IDEM_POSTGRES_URL`, and make it when it is missing.
+`fastapi-sql` uses `AsyncSQLAlchemyStore` with a table of its own, and drops the table when it
+stops. `fastapi-redis` uses a key prefix of its own, and deletes its keys when it stops.
 
 ## 6. Check the versions of the lane
 

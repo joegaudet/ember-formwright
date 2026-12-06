@@ -56,7 +56,7 @@
     "python": {
       "$comment": "FastAPI has no major above 0, so its previous lane is the oldest version in pyproject.toml.",
       "toolchain": "python",
-      "servers": ["django", "fastapi", "flask", "fastapi-redis", "django-sql"],
+      "servers": ["django", "fastapi", "flask", "fastapi-redis", "django-sql", "fastapi-sql"],
       "lanes": {
         "newest": {
           "python": "3.14",

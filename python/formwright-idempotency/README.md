@@ -231,7 +231,7 @@ repository:
 | `newest`   | 3.14   | 6.1    | 0.165   | 3.1   |
 | `previous` | 3.13   | 5.2    | 0.115   | 2.3   |
 
-Each lane runs ruff, mypy, pytest with Redis and PostgreSQL, and the five conformance apps. The
+Each lane runs ruff, mypy, pytest with Redis and PostgreSQL, and the six conformance apps. The
 package installs on Python 3.10 and Django 4.2 or later, but CI does not test versions older
 than the previous lane.
 
