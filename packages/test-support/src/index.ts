@@ -71,15 +71,23 @@ const hook = (name: string, value?: string) =>
 export class PartHarness extends ComponentHarness {
   private readonly scope: () => Element
   private readonly selector: string
+  private readonly find?: () => Element
 
-  constructor(scope: () => Element, selector: string) {
+  /**
+   * @param scope the element to look in
+   * @param selector the CSS selector of the element, also its description in errors
+   * @param find finds the element itself, when one selector cannot
+   */
+  constructor(scope: () => Element, selector: string, find?: () => Element) {
     super(ENV)
     this.scope = scope
     this.selector = selector
+    this.find = find
   }
 
   /** The element, looked up on every read. */
   get element(): HTMLElement {
+    if (this.find) return this.find() as HTMLElement
     return required(this.scope().querySelector<HTMLElement>(this.selector), this.selector)
   }
 
@@ -336,6 +344,11 @@ export class FieldHarness extends ComponentHarness {
     return new PartHarness(() => this.element, '[popover]')
   }
 
+  /** Clicks the control, for a custom control that is a button. */
+  async clickControl(): Promise<void> {
+    await click(this.control)
+  }
+
   /** Whether one option of a select, radio or checkbox group is disabled. */
   async isOptionDisabled(key: string): Promise<boolean> {
     const option = this.option(key) as HTMLInputElement
@@ -439,6 +452,11 @@ export class SelectHarness extends FieldHarness {
     return [...this.element.querySelectorAll('[data-test-fw-option]')].map(o =>
       o.getAttribute('data-test-fw-option')!,
     )
+  }
+
+  /** The text of the selected option, or of the placeholder. */
+  get selectedText(): string | undefined {
+    return (this.control as HTMLSelectElement).selectedOptions[0]?.textContent?.trim()
   }
 
   async select(key: string): Promise<void> {
@@ -616,6 +634,13 @@ export class FormHarness extends ComponentHarness {
     return own(this.element, 'legend')[0]?.textContent?.trim()
   }
 
+  /** The path of each field in the form, nested forms too, in the order of the page. */
+  get fieldPaths(): string[] {
+    return [...this.element.querySelectorAll('[data-test-fw-field]')].map(el =>
+      el.getAttribute('data-test-fw-field')!,
+    )
+  }
+
   /** Form-level errors rendered by `<f.Errors />`. */
   get errors(): string[] {
     return own(this.element, '[data-test-fw-errors] [data-test-fw-error]')
@@ -723,6 +748,20 @@ export class ListHarness<T extends FormHarness = FormHarness> extends ComponentH
     )
   }
 
+  /** The add button of the list, as a harness. */
+  get addButton(): PartHarness {
+    return new PartHarness(() => this.element, '[data-test-fw-list-add]')
+  }
+
+  /** The remove, up or down button of the item at `index`, as a harness. */
+  itemButton(index: number, role: 'remove' | 'up' | 'down'): PartHarness {
+    return new PartHarness(
+      () => this.element,
+      `[data-test-fw-list-${role}]`,
+      () => this.button(index, role),
+    )
+  }
+
   /** Clicks the add button of the list. */
   async add(): Promise<void> {
     await click(
@@ -827,6 +866,30 @@ export class SchemaFormHarness extends FormHarness {
       ? this.locate(`${parts.join('.')}.${last}.x`)
       : [this as FormHarness]
     return form === this ? super.list(last, Type) : form.list(last, Type)
+  }
+
+  /** The branch picker of the `oneOf` or `anyOf` at `path`. */
+  private branchPicker(path: string): Element {
+    return required(
+      this.element.querySelector(`[data-test-fw-branch="${normalizePath(path)}"]`),
+      `branch picker "${path}"`,
+    )
+  }
+
+  /** The index of the branch that the picker at `path` shows, or null. */
+  async selectedBranch(path: string): Promise<number | null> {
+    const radio = this.branchPicker(path).querySelector<HTMLInputElement>('input:checked')
+    return radio ? Number(radio.value) : null
+  }
+
+  /** Picks the branch at `index` with the picker at `path`. */
+  async selectBranch(path: string, index: number): Promise<void> {
+    await click(
+      required(
+        this.branchPicker(path).querySelector(`input[value="${index}"]`),
+        `branch ${index} of "${path}"`,
+      ),
+    )
   }
 
   /** The errors that the field at `path` shows. */

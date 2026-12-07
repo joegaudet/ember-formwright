@@ -89,6 +89,16 @@ export class DatePickerHarness extends FieldHarness {
     )
   }
 
+  /** Whether the calendar marks `date` as selected, or in the selected range. */
+  isDaySelected(date: string): boolean {
+    return Boolean(this.day(date)?.classList.contains('ember-power-calendar-day--selected'))
+  }
+
+  /** Whether `date` is the start of the selected range of a `date-range` field. */
+  isRangeStart(date: string): boolean {
+    return Boolean(this.day(date)?.classList.contains('ember-power-calendar-day--range-start'))
+  }
+
   /** Whether `date` can't be chosen (before `@min`, after `@max`, or in `@disabledDates`). */
   async isDayDisabled(date: string): Promise<boolean> {
     await this.goTo(date)
