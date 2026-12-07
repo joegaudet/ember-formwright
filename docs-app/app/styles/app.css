@@ -587,10 +587,12 @@ html {
   font-variant-ligatures: none;
 }
 
-/* The copy button of a code sample of the prose (heading-anchors.ts). */
+/* The copy button of a code sample of the prose (heading-anchors.ts). It has its own row at
+   the top right, so it does not cover a long line of code on a phone. */
 .code-copy {
-  float: right;
-  margin: -0.35rem -0.4rem 0 0.5rem;
+  display: flex;
+  width: max-content;
+  margin: -0.35rem -0.4rem 0.35rem auto;
   font-family: var(--g-font);
   font-variant-ligatures: normal;
 }
