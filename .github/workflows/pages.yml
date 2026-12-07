@@ -58,11 +58,16 @@ jobs:
       - run: pnpm demo:build
       - run: pnpm guide:build
       - run: pnpm stories:build
-      # shortcut: only src comes from the tag, so a package added since the last release shows
-      # up early; build the whole tag in a worktree if that starts to matter.
+      # shortcut: only src comes from the tag; build the whole tag in a worktree if that starts
+      # to matter.
       - name: Use the latest release's sources for the API reference
         run: |
           tag=$(git describe --tags --abbrev=0 --match 'v*')
+          # A package that the tag does not have is not released. Leave it out of the reference:
+          # its sources need the core of main, not the core of the tag.
+          for pkg in packages/*/; do
+            git cat-file -e "$tag:${pkg%/}" 2>/dev/null || rm -rf "$pkg"
+          done
           git checkout "$tag" -- ':(glob)packages/*/src/**'
           # A file that a released package got after the tag would build against the sources of
           # the tag, and fail. Remove it, so each released package is as it was at the tag.
