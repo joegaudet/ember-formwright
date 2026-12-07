@@ -1,5 +1,13 @@
 import { isFunction, isObject } from '@sindresorhus/is'
-import { blur, click, fillIn, find, select as selectOption, settled } from '@ember/test-helpers'
+import {
+  blur,
+  click,
+  fillIn,
+  find,
+  getRootElement,
+  select as selectOption,
+  settled,
+} from '@ember/test-helpers'
 import { ComponentHarness, Harness, testId, type EnvConfig, type Query } from '@harnessed-ts/core'
 import { ElementQuery } from './element-query.js'
 
@@ -49,6 +57,73 @@ export function normalizePath(path: string): string {
 }
 
 class NotFound extends Error {}
+
+/** The selector of a `data-test-<name>` hook, with a value or any value. */
+const hook = (name: string, value?: string) =>
+  value === undefined ? `[data-test-${name}]` : `[data-test-${name}="${CSS.escape(value)}"]`
+
+/**
+ * One element of the page or of a form, for the markup that has no harness of its own: a
+ * button, a status text, a popover. Its methods have a `should`:
+ * `await part.attribute('aria-label').should.equal('Apply')`, and `part.should.readAs()` and
+ * `part.should.be.absent()` assert on the element.
+ */
+export class PartHarness extends ComponentHarness {
+  private readonly scope: () => Element
+  private readonly selector: string
+
+  constructor(scope: () => Element, selector: string) {
+    super(ENV)
+    this.scope = scope
+    this.selector = selector
+  }
+
+  /** The element, looked up on every read. */
+  get element(): HTMLElement {
+    return required(this.scope().querySelector<HTMLElement>(this.selector), this.selector)
+  }
+
+  override get self(): Query {
+    return new ElementQuery(
+      lookup(() => this.element),
+      this.selector,
+    )
+  }
+
+  /** The text, with the white space collapsed. */
+  async text(): Promise<string> {
+    return this.element.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+  }
+
+  async attribute(name: string): Promise<string | null> {
+    return this.element.getAttribute(name)
+  }
+
+  async hasClass(name: string): Promise<boolean> {
+    return this.element.classList.contains(name)
+  }
+
+  /** The tag name in lower case, for example `button`. */
+  async tagName(): Promise<string> {
+    return this.element.tagName.toLowerCase()
+  }
+
+  async isFocused(): Promise<boolean> {
+    return document.activeElement === this.element
+  }
+
+  async isDisabled(): Promise<boolean> {
+    return (this.element as HTMLButtonElement).disabled === true
+  }
+
+  async click(): Promise<void> {
+    await click(this.element)
+  }
+}
+
+export function testElement(name: string, value?: string): PartHarness {
+  return new PartHarness(() => getRootElement() as Element, hook(name, value))
+}
 
 function required<T>(value: T | null | undefined, description: string): T {
   if (value === null || value === undefined) {
@@ -236,6 +311,14 @@ export class FieldHarness extends ComponentHarness {
   /** One attribute of the control, e.g. `type`, `maxlength` or `aria-invalid`. */
   async controlAttribute(name: string): Promise<string | null> {
     return this.control.getAttribute(name)
+  }
+
+  /**
+   * A part of the field by its `data-test-fw-<name>` hook, as a harness:
+   * `await field.part('commit').should.not.be.absent()`.
+   */
+  part(name: string, value?: string): PartHarness {
+    return new PartHarness(() => this.element, hook(`fw-${name}`, value))
   }
 
   /** Whether one option of a select, radio or checkbox group is disabled. */
@@ -500,6 +583,14 @@ export class FormHarness extends ComponentHarness {
     return byClass.get(Type) as T
   }
 
+  /**
+   * A part of the form by its `data-test-fw-<name>` hook, as a harness:
+   * `await form.part('submit').should.readAs('Save')`.
+   */
+  part(name: string, value?: string): PartHarness {
+    return new PartHarness(this.scope, hook(`fw-${name}`, value))
+  }
+
   /** Form-level errors rendered by `<f.Errors />`. */
   get errors(): string[] {
     return own(this.element, '[data-test-fw-errors] [data-test-fw-error]')
@@ -723,6 +814,7 @@ decorateHost(FieldHarness)
 decorateHost(FormHarness)
 decorateHost(ListHarness)
 decorateHost(SchemaFormHarness)
+decorateHost(PartHarness)
 
 // ---- decorators ------------------------------------------------------------------------
 

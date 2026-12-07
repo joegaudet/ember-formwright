@@ -11,6 +11,7 @@ import {
   RadioHarness,
   field,
   form,
+  testElement,
 } from '@ember-formwright/test-support'
 
 class CompanyForm extends FormHarness {
@@ -125,6 +126,32 @@ module('Integration | test-support on Harnessed', function (hooks) {
     await extra.email.read('hasLegend').should.be.false()
     await extra.toppings.isOptionDisabled('olives').should.be.true()
     await extra.toppings.isOptionDisabled('basil').should.be.false()
+  })
+
+  test('part() finds a data-test-fw part of a form or a field, and testElement() a part of the page', async function () {
+    const model = { name: 'Ada' }
+    await render(
+      <template>
+        <Form @model={{model}} @name="parts" @requireConfirm={{true}} as |f|>
+          <f.Field @for="name" @label="Name" />
+          <f.Submit />
+        </Form>
+        <output data-test-probe="a" class="probe on">Probe</output>
+      </template>,
+    )
+    const parts = new FormHarness('parts')
+    const name = parts.field('name', InputHarness)
+    await parts.part('submit').should.readAs('Submit')
+    await name.part('label').should.readAs(/Name/)
+    await name.part('commit').should.be.absent()
+    await name.fillIn('Grace')
+    await name.part('commit').should.not.be.absent()
+    await name.part('commit').attribute('aria-label').should.equal('Apply')
+    await testElement('probe').should.readAs('Probe')
+    await testElement('probe', 'a').hasClass('on').should.be.true()
+    await testElement('probe', 'b').should.be.absent()
+    await testElement('probe').isFocused().should.be.false()
+    await testElement('probe').tagName().should.equal('output')
   })
 
   test('read() calls a method with its arguments', async function () {
