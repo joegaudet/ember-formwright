@@ -19,8 +19,8 @@ import { Form } from '@ember-formwright/ember'
 
 ## Packages
 
-- `@ember-formwright/ember`: the `Form`, `Field` and `Button` components, the built-in controls,
-  and the registries for controls, layouts and model adapters
+- `@ember-formwright/ember`: the `Form`, `Field`, `List` and `Button` components, the built-in
+  controls, and the registries for controls, layouts and model adapters
 - `@ember-formwright/test-support`: form harnesses and normalized `data-test` selectors
 - `@ember-formwright/layouts`: horizontal, compact and checkbox-after field layouts, and an
   Actions bar
@@ -28,6 +28,9 @@ import { Form } from '@ember-formwright/ember'
 - `@ember-formwright/changeset`: a model adapter and validator for ember-changeset
 - `@ember-formwright/millwork`: a model adapter for Millwork shapes: nested paths, dirty state and
   rollback
+- `@ember-formwright/json-schema`: `SchemaForm` and `SchemaFields` make a form from a JSON Schema
+  (2020-12 or draft-07), with its logic (`if`/`then`/`else`, dependents, `oneOf` and `anyOf`), and
+  `jsonSchema()` is a JSON Schema validator for any form
 - `@ember-formwright/real-enums`: real-enums classes as select, radio and checkbox options
 - `@ember-formwright/power-select`: searchable, async and multiple selects
 - `@ember-formwright/power-calendar`: date and date-range pickers
@@ -54,6 +57,8 @@ The same middleware is also ready for Ruby (Rails, Rack), Python (Django, FastAP
   the `Idempotency-Key` of each save
 - [Idempotency middlewares](https://joegaudet.com/ember-formwright/guide/going-further/idempotency-servers.md):
   the server setup in each language
+- [Schema forms](https://joegaudet.com/ember-formwright/guide/schema-forms/overview.md): a form
+  from a JSON Schema
 - [API reference](https://joegaudet.com/ember-formwright/api/): every export of every package,
   from the latest release
 - [llms-full.txt](https://joegaudet.com/ember-formwright/api/llms-full.txt): this file followed

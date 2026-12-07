@@ -96,6 +96,9 @@ importers:
       '@ember-formwright/idempotency':
         specifier: workspace:*
         version: link:../packages/idempotency
+      '@ember-formwright/json-schema':
+        specifier: workspace:*
+        version: link:../packages/json-schema
       '@ember-formwright/layouts':
         specifier: workspace:*
         version: link:../packages/layouts

@@ -14,14 +14,17 @@ import { messages } from '@ember-formwright/ember/messages'
 import { messages as fileUpload } from '@ember-formwright/file-upload/messages'
 import { messages as richText } from '@ember-formwright/tiptap/messages'
 import { messages as datePicker } from '@ember-formwright/power-calendar/messages'
+import { messages as jsonSchema } from '@ember-formwright/json-schema/messages'
 ```
 
 | Package          | Ids                                                                                                                                            |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ember`          | `formwright.form.submit`, `formwright.form.reset`, `formwright.form.keyReused`, `formwright.field.apply`, `formwright.field.cancel`            |
+| `ember` (lists)  | `formwright.list.` `add`, `remove`, `removeText`, `up`, `down`                                                                                 |
 | `file-upload`    | `formwright.fileUpload.` `chooseFile`, `chooseFiles`, `dropToAdd`, `orDropHere`, `notAccepted`, `remove`, `retry`, `uploading`, `uploadFailed` |
 | `tiptap`         | `formwright.richText.` `toolbar`, `bold`, `italic`, `strike`, `heading`, `bulletList`, `orderedList`, `blockquote`, `undo`, `redo`             |
 | `power-calendar` | `formwright.datePicker.trigger` (the trigger's name, `{label}: {value}`)                                                                       |
+| `json-schema`    | `formwright.jsonSchema.` one id for each keyword (`required`, `minLength`, `format.email` and more), `branch`, `invalid`                       |
 
 The other packages (maskito, power-select, layouts, warp-drive, changeset, real-enums,
 test-support) render no strings of their own.

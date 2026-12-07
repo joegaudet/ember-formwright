@@ -61,6 +61,7 @@
           <li class="wide-only roomy-only"><a href="#why">Why</a></li>
           <li class="wide-only roomy-only"><a href="#types">Types</a></li>
           <li><a href="#validation">Validation</a></li>
+          <li class="wide-only roomy-only"><a href="#schema-forms">Schemas</a></li>
           <li><a href="guide/">Guide</a></li>
           <li class="wide-only"><a href="api/">API</a></li>
           <li class="wide-only"><a href="#states">States</a></li>
@@ -399,6 +400,72 @@ const validator = (user: User) =&gt; ({
   }),
   ...(user.banned &amp;&amp; { '': ['This account is locked'] }),
 })</code></pre>
+        </div>
+      </section>
+
+      <section id="schema-forms">
+        <p class="eyebrow">Schema forms</p>
+        <h2>
+          A whole form from a JSON Schema<a
+            class="section-link"
+            href="#schema-forms"
+            aria-label="Link to “A whole form from a JSON Schema”"
+            >#</a
+          >
+        </h2>
+        <p>
+          Give <code>&lt;SchemaForm&gt;</code> a JSON Schema from your API, OpenAPI or
+          <a href="https://joegaudet.com/millwork/">Millwork</a>. It renders a field for each
+          property, a nested form for each object and a list for each array of objects. The schema
+          is also the validator. It runs with no <code>eval</code>, so it works under a strict
+          Content Security Policy.
+        </p>
+        <p>
+          The form follows the logic of the schema:
+          <code>if</code>/<code>then</code>/<code>else</code>, <code>dependentRequired</code>,
+          <code>dependentSchemas</code>, and a branch picker for <code>oneOf</code> and
+          <code>anyOf</code>. Hints under <code>x-formwright</code> set labels, order and controls.
+          A block field replaces one generated field. With Joinery registered, each field uses the
+          Joinery control.
+        </p>
+        <div class="grid">
+          <pre><code class="language-typescript">const checkout = {
+  type: 'object',
+  required: ['country'],
+  properties: {
+    country: { enum: ['US', 'CA'] },
+    zip: { type: 'string', title: 'ZIP code' },
+    gift: { type: 'boolean' },
+  },
+  if: { properties: { country: { const: 'US' } } },
+  then: { required: ['zip'] },
+  dependentSchemas: {
+    gift: { properties: { message: { type: 'string' } } },
+  },
+}</code></pre>
+          <pre><code class="language-handlebars">&lt;SchemaForm
+  @schema={{checkout}}
+  @model={{@order}}
+  @onSubmit={{@save}}
+as |s|&gt;
+  {{! replace one field, keep the rest }}
+  &lt;s.Field @for="zip" @label="ZIP code"
+    @hint="Five digits." /&gt;
+&lt;/SchemaForm&gt;</code></pre>
+        </div>
+        <p>
+          Try it below: pick a plan, a country and a payment type. Then read
+          <a href="guide/schema-forms/overview.md">Schema forms</a> in the guide.
+        </p>
+        <div class="demo-window full">
+          <div class="chrome" aria-hidden="true">
+            <i></i><i></i><i></i><span>A checkout form from one JSON Schema</span>
+          </div>
+          <iframe
+            src="stories/?jig-canvas&amp;story=Formwright%2FSchema%20forms%2FLogic"
+            title="A schema form, live"
+            loading="lazy"
+          ></iframe>
         </div>
       </section>
 
@@ -916,6 +983,14 @@ registerTiptapControl() // @control="rich-text"</code></pre>
                   <a href="https://joegaudet.com/millwork/">Millwork</a> shapes: nested paths such
                   as <code>items.0.sku</code> and dirty state from <code>isDirty</code>. Reset calls
                   <code>rollback()</code>, one nested shape at a time.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row"><code>@ember-formwright/json-schema</code></th>
+                <td>
+                  <code>SchemaForm</code> and <code>SchemaFields</code>: a form from a JSON Schema,
+                  with its logic. <code>jsonSchema()</code>: a JSON Schema validator for any form,
+                  with no <code>eval</code>.
                 </td>
               </tr>
               <tr>
