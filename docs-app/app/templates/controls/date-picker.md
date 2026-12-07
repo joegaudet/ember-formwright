@@ -47,7 +47,7 @@ Both read a `Date` or a string that starts with `YYYY-MM-DD`. To change how they
 
 | Argument                 |                                                                                        |
 | ------------------------ | -------------------------------------------------------------------------------------- |
-| `@storeDate`             | Store `Date`s (at local midnight), not ISO strings, for example for `@attr('date')`    |
+| `@storeDate`             | Store `Date`s (at local midnight) in place of ISO strings, as for `@attr('date')`      |
 | `@dateFormat`            | `Intl.DateTimeFormat` options for the trigger. Default `{ dateStyle: 'medium' }`       |
 | `@disabledDates`         | Days that the user cannot choose: dates, or weekday names (`'Sat'`, `'Sun'`)           |
 | `@startOfWeek`           | 0 (Sunday) to 6. Default: the locale's                                                 |

@@ -90,7 +90,7 @@ Each issue has a path such as `['items', 0, 'sku']`. The form shows it on the fi
 
 <div class="callout">
 
-`shapeSchema(Address)` from `@millwork-ts/core` checks raw JSON, not a shape. The generated
+`shapeSchema(Address)` from `@millwork-ts/core` checks raw JSON. It does not check a shape. The generated
 validators also accept a shape. To use `shapeSchema` on a shape, give it `rawOf(model)`.
 
 </div>
