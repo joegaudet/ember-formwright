@@ -1,5 +1,5 @@
 import { isArray, isNumber, isPlainObject, isString } from '@sindresorhus/is'
-import { warn } from '@ember/debug'
+import { isDevelopingApp, macroCondition } from '@embroider/macros'
 import { hasControl } from '@ember-formwright/ember'
 
 /** A JSON Schema object, as the walker reads it. */
@@ -188,17 +188,16 @@ export function controlsFor(schema: SchemaObject, hint: FieldHint = {}): string[
   return stringControls(schema, hint)
 }
 
+/** A warning in development builds only. */
+export function devWarn(message: string): void {
+  if (macroCondition(isDevelopingApp())) console.warn(message)
+}
+
 /** The first control name that is registered. With none, `input`, and a warning in development. */
 export function pickControl(names: readonly string[]): string {
   const name = names.find(hasControl)
   if (name) return name
-  warn(
-    `Formwright: no control is registered for ${names.join(', ')}; the field uses "input"`,
-    false,
-    {
-      id: 'formwright.json-schema.no-control',
-    },
-  )
+  devWarn(`Formwright: no control is registered for ${names.join(', ')}; the field uses "input"`)
   return 'input'
 }
 

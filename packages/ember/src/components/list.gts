@@ -71,6 +71,8 @@ const Empty: TOC<EmptySignature> = <template>{{#if @isEmpty}}{{yield}}{{/if}}</t
 export interface ListItem<I extends object> {
   Field: BoundField<I>
   Form: NestedForm
+  /** A list inside the item. */
+  List: BoundList<I>
   Errors: WithBoundArgs<typeof Errors, 'errors'>
   state: FormState<I>
   /** The position of the item, from 0. */
@@ -103,6 +105,7 @@ const Items: TOC<ItemsSignature> = <template>
         (hash
           Field=item.Field
           Form=item.Form
+          List=item.List
           Errors=item.Errors
           state=item.state
           index=index

@@ -630,9 +630,99 @@ export class ListHarness<T extends FormHarness = FormHarness> extends ComponentH
   }
 }
 
+/**
+ * The harness of a field of a schema form, whatever its control: the members of the harness of
+ * that control (`fillIn` for an input, `select` for a select, `check` for a checkbox...).
+ */
+export interface AutoFieldHarness extends FieldHarness {
+  readonly value: any
+  fillIn(text: string | number): Promise<void>
+  select(key: string | string[]): Promise<void>
+  check(): Promise<void>
+  uncheck(): Promise<void>
+  toggle(key?: string): Promise<void>
+}
+
+/** The harness class for each control type (data-test-fw-type). */
+const HARNESS_FOR: Record<string, HarnessClass<FieldHarness>> = {
+  number: NumberHarness,
+  range: NumberHarness,
+  currency: CurrencyHarness,
+  select: SelectHarness,
+  'native-select': SelectHarness,
+  radio: RadioHarness,
+  checkbox: CheckboxHarness,
+  switch: CheckboxHarness,
+  'checkbox-group': CheckboxGroupHarness,
+}
+
+const harnessFor = (type: string): HarnessClass<FieldHarness> =>
+  HARNESS_FOR[type] ?? (InputHarness.controls.includes(type) ? InputHarness : FieldHarness)
+
+/**
+ * Goes from `form` into the nested forms and list items that `parts` name: `address.city` goes
+ * into the nested form `address`, `lines.0.sku` into item 0 of the list `lines`.
+ */
+function locateField(form: FormHarness, parts: string[]): [FormHarness, string] {
+  const [part, next] = parts
+  if (parts.length < 2 || part === undefined || next === undefined) return [form, parts.join('.')]
+  if (/^\d+$/.test(next) && form.element.querySelector(`[data-test-fw-list="${part}"]`)) {
+    return locateField(form.list(part).item(Number(next)), parts.slice(2))
+  }
+  if (form.element.querySelector(selectors.form(part))) {
+    return locateField(form.form(part), parts.slice(1))
+  }
+  return [form, parts.join('.')]
+}
+
+/**
+ * A form from `<SchemaForm>`, or a form with `<SchemaFields>`. It finds a field by its path from
+ * the root: `address.city` goes into the nested form `address`, and `lines.0.sku` into item 0 of
+ * the list `lines`. It picks the harness of the field's control.
+ */
+export class SchemaFormHarness extends FormHarness {
+  /** The form that holds the field at `path`, and the path of the field in that form. */
+  private locate(path: string): [FormHarness, string] {
+    return locateField(this, normalizePath(path).split('.'))
+  }
+
+  /** The harness of the field at `path`. With no class, the class of its control type. */
+  override field<T extends FieldHarness = AutoFieldHarness>(
+    path: string,
+    Type?: HarnessClass<T>,
+  ): T {
+    const [form, rest] = this.locate(path)
+    if (form !== this) {
+      const Class = Type ?? (harnessFor(form.field(rest, FieldHarness).type) as HarnessClass<T>)
+      return form.field(rest, Class)
+    }
+    const Class = Type ?? (harnessFor(super.field(rest, FieldHarness).type) as HarnessClass<T>)
+    return super.field(rest, Class)
+  }
+
+  /** The list at `path`: `lines`, or `order.lines` in a nested form. */
+  override list<T extends FormHarness = FormHarness>(
+    path: string,
+    Type?: HarnessClass<T>,
+  ): ListHarness<T> {
+    const parts = normalizePath(path).split('.')
+    const last = parts.pop()!
+    const [form] = parts.length
+      ? this.locate(`${parts.join('.')}.${last}.x`)
+      : [this as FormHarness]
+    return form === this ? super.list(last, Type) : form.list(last, Type)
+  }
+
+  /** The errors that the field at `path` shows. */
+  errorsAt(path: string): string[] {
+    return this.field(path, FieldHarness).errors
+  }
+}
+
 decorateHost(FieldHarness)
 decorateHost(FormHarness)
 decorateHost(ListHarness)
+decorateHost(SchemaFormHarness)
 
 // ---- decorators ------------------------------------------------------------------------
 
