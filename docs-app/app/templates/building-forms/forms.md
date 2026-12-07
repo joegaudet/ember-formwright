@@ -58,7 +58,7 @@ own status on its fieldset. It shares its root's `submitting` and `invalid`.
 
 ### Asking the status: `is` and `isNot`
 
-`f.state.status` is a `FormStatus`, a [real-enums](https://joegaudet.com/real-enums/) enum, not
+`f.state.status` is a `FormStatus`, a [real-enums](https://ember-workbench.dev/real-enums/) enum, not
 a string. Do not compare strings. Ask the status a question:
 
 ```hbs
@@ -80,7 +80,7 @@ enum itself as text. `status.label` is `Dirty`, and `FormStatus.values` lists al
 
 ### Events
 
-A [Switchyard](https://joegaudet.com/switchyard/) state machine with two parallel regions runs
+A [Switchyard](https://ember-workbench.dev/switchyard/) state machine with two parallel regions runs
 under the status. `submission` moves a submit through `idle`, `validating` and `saving`.
 `validity` records whether a submit failed validation. The form sends these events to the
 machine:

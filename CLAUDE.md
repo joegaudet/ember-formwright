@@ -19,7 +19,7 @@ See "The guide" in CONTRIBUTING.md.
 
 The plan is a skillsaw PRD page: `docs/prd/2026-10-14-formwright-plan/index.html`. The HTML is
 the source. `docs/index.html` is the knowledge base of the skillsaw pages, on the site at
-https://joegaudet.com/ember-formwright/docs/index.html. Do not write a new plan or ADR in
+https://ember-workbench.dev/formwright/docs/index.html. Do not write a new plan or ADR in
 Markdown.
 
 - A new plan: `npx @skillsaw/cli prd new <slug> --title "<Title>" --owner "<Owner>"`. A new

@@ -36,4 +36,4 @@ The key of the form goes to the save as `adapterOptions.idempotencyKey`. Send it
 
 Both retry a 409 `in-progress` after `Retry-After`, 3 times at most. Both throw each problem of
 the protocol as an `IdempotencyError`. See
-[Idempotent saves](https://joegaudet.com/ember-formwright/guide/going-further/data-layers.md#idempotent-saves).
+[Idempotent saves](https://ember-workbench.dev/formwright/guide/going-further/data-layers.md#idempotent-saves).

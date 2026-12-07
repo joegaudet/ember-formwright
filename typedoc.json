@@ -28,12 +28,12 @@
   ],
   "plugin": ["typedoc-plugin-markdown", "./scripts/typedoc-site.mjs"],
   "readme": "none",
-  "hostedBaseUrl": "https://joegaudet.com/ember-formwright/api/",
+  "hostedBaseUrl": "https://ember-workbench.dev/formwright/api/",
   "customCss": "docs/api.css",
   "favicon": "docs/site/favicon.svg",
   "navigationLinks": {
-    "Home": "https://joegaudet.com/ember-formwright/",
-    "Guide": "https://joegaudet.com/ember-formwright/guide/",
+    "Home": "https://ember-workbench.dev/formwright/",
+    "Guide": "https://ember-workbench.dev/formwright/guide/",
     "GitHub": "https://github.com/joegaudet/ember-formwright"
   },
   "excludeInternal": true,

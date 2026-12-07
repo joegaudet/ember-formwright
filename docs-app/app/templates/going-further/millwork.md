@@ -1,6 +1,6 @@
 # Millwork
 
-With [Millwork](https://joegaudet.com/millwork/), a form edits a shape. A shape is a nested
+With [Millwork](https://ember-workbench.dev/millwork/), a form edits a shape. A shape is a nested
 structure that records each change by path and rolls back by path. `@ember-formwright/millwork`
 gives the adapter. The form reads and writes nested paths, shows the dirty state of the shape,
 and resets it with `rollback()`.
@@ -67,7 +67,7 @@ new shape, for example with `Order.fromRaw(saved)`.
 one validator for each type in an API contract:
 
 1. Generate the validators with `millwork-codegen`. See the
-   [codegen guide](https://joegaudet.com/millwork/codegen/).
+   [codegen guide](https://ember-workbench.dev/millwork/codegen/).
 2. Pass the validator of the type to `@validator`:
 
    ```gts

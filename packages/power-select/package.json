@@ -1,6 +1,6 @@
 {
   "name": "@ember-formwright/power-select",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "description": "Searchable, async and multiple selects for Formwright, powered by ember-power-select.",
   "keywords": [
     "ember-addon",
@@ -17,7 +17,7 @@
     "url": "git+https://github.com/joegaudet/ember-formwright.git",
     "directory": "packages/power-select"
   },
-  "homepage": "https://joegaudet.com/ember-formwright/",
+  "homepage": "https://ember-workbench.dev/formwright/",
   "bugs": "https://github.com/joegaudet/ember-formwright/issues",
   "exports": {
     ".": {

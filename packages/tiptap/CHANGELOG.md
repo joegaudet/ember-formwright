@@ -1,5 +1,17 @@
 # @ember-formwright/tiptap
 
+## 4.2.0
+
+### Patch Changes
+
+- 0a9039c: The homepage and the docs links are now on https://ember-workbench.dev/.
+- Updated dependencies [0a9039c]
+- Updated dependencies [e2b93de]
+- Updated dependencies [b77da3a]
+- Updated dependencies [87f319d]
+  - @ember-formwright/ember@4.2.0
+  - @ember-formwright/test-support@4.2.0
+
 ## 4.1.0
 
 ### Patch Changes

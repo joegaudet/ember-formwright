@@ -11,7 +11,7 @@
     <Company>Ember Workbench</Company>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/joegaudet/ember-formwright</RepositoryUrl>
-    <PackageProjectUrl>https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md</PackageProjectUrl>
+    <PackageProjectUrl>https://ember-workbench.dev/formwright/guide/going-further/idempotency.md</PackageProjectUrl>
   </PropertyGroup>
   <!--
     The target frameworks of each project: the two lanes of protocol/support.json (NFR-5 of the

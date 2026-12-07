@@ -2,11 +2,11 @@
 
 ## From Formwright 2.x to 3.0
 
-3.0 runs forms and fields on [Switchyard](https://joegaudet.com/switchyard/) state machines.
+3.0 runs forms and fields on [Switchyard](https://ember-workbench.dev/switchyard/) state machines.
 Forms behave as before; what changes is the type of `f.state.status`.
 
 - **`f.state.status` is a `FormStatus`, not a string.** It is a
-  [real-enums](https://joegaudet.com/real-enums/) enum member. Rendering it and `data-status`
+  [real-enums](https://ember-workbench.dev/real-enums/) enum member. Rendering it and `data-status`
   are unchanged, but a strict comparison with a string is now always false:
 
   ```ts

@@ -9,4 +9,4 @@ Each Formwright component and control has a story here. Pick a story in the side
 its controls. The Actions panel logs each callback, and the Accessibility panel checks the story
 with axe-core.
 
-The [guide](https://joegaudet.com/ember-formwright/guide/) shows how to build forms with Formwright.
+The [guide](https://ember-workbench.dev/formwright/guide/) shows how to build forms with Formwright.

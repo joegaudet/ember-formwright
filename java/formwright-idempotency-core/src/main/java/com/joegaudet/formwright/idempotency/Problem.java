@@ -26,7 +26,7 @@ public enum Problem {
       "This operation is idempotent and it requires correct usage of Idempotency Key. Idempotency Key must not be reused across different payloads of this operation.");
 
   /** The base of each problem type: the guide page. */
-  public static final String TYPE_BASE = "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md";
+  public static final String TYPE_BASE = "https://ember-workbench.dev/formwright/guide/going-further/idempotency.md";
 
   private final String id;
   private final int status;

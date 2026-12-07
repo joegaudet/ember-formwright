@@ -100,7 +100,7 @@ Make one new key for each operation, for example a UUID, and send the same key i
 | A body over `MaxBodyBytes`                         | The handler runs with no protection (event `too-large`). |
 
 Each problem is an RFC 9457 `application/problem+json` body with `Content-Language: en`. Its
-`type` is `https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md#<name>`.
+`type` is `https://ember-workbench.dev/formwright/guide/going-further/idempotency.md#<name>`.
 
 A `5xx`, a `408`, a `425` and a `429` release the key, so that a retry runs the handler again.
 An exception in the handler also releases the key, and then goes on to the framework. Each
