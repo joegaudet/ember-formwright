@@ -1,4 +1,5 @@
 import { module, test } from 'qunit'
+import { testElement } from '@ember-formwright/test-support'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { render, click, settled, waitUntil } from '@ember/test-helpers'
 import type { TOC } from '@ember/component/template-only'
@@ -80,16 +81,16 @@ module('Integration | state machines', function (hooks) {
     )
 
     assert.strictEqual(state.status, FormStatus.Clean)
-    assert.dom('[data-test-is]').hasText('clean')
-    assert.dom('[data-test-is-not]').hasText('')
+    await testElement('is').should.readAs('clean')
+    await testElement('is-not').should.readAs('')
 
     await ui.name.fillIn('')
     assert.strictEqual(state.status, FormStatus.Dirty)
-    assert.dom('[data-test-is-not]').hasText('unsaved')
+    await testElement('is-not').should.readAs('unsaved')
 
     await ui.submit()
     assert.strictEqual(state.status, FormStatus.Invalid)
-    assert.dom('[data-test-is]').hasText('invalid')
+    await testElement('is').should.readAs('invalid')
 
     await ui.name.fillIn('Grace')
     assert.strictEqual(state.status, FormStatus.Dirty, 'fixing the error leaves it dirty')
@@ -97,7 +98,7 @@ module('Integration | state machines', function (hooks) {
     void click('[data-test-fw-submit]')
     await waitUntil(() => state.status.isSubmitting)
     assert.strictEqual(state.status, FormStatus.Submitting)
-    assert.dom('[data-test-is]').hasText('submitting')
+    await testElement('is').should.readAs('submitting')
     assert.dom('form').hasAttribute('data-status', 'submitting', 'data-status keeps the value')
     finish()
     await settled()
@@ -128,19 +129,19 @@ module('Integration | state machines', function (hooks) {
 
     await ui.name.fillIn('')
     await ui.submit()
-    assert.dom('[data-test-status]').hasText('invalid')
+    await testElement('status').should.readAs('invalid')
     await ui.name.fillIn('Grace')
     await ui.submit()
-    assert.dom('[data-test-status]').hasText('dirty', 'the save failed')
+    await testElement('status').should.readAs('dirty') // the save failed
 
     await ui.name.fillIn('')
-    assert.dom('[data-test-status]').hasText('invalid', 'still revalidating on change')
+    await testElement('status').should.readAs('invalid') // still revalidating on change
 
     fail = false
     await ui.name.fillIn('Hopper')
     await ui.submit()
     await ui.name.fillIn('')
-    assert.dom('[data-test-status]').hasText('dirty', 'saved: no longer revalidating')
+    await testElement('status').should.readAs('dirty') // saved: no longer revalidating
   })
 
   test('a field with requireConfirm goes idle → pending → idle', async function (assert) {
@@ -155,23 +156,23 @@ module('Integration | state machines', function (hooks) {
       </template>,
     )
 
-    assert.dom('[data-test-field-status]').hasText('idle')
-    assert.dom('[data-test-field-is-not]').hasText('')
+    await testElement('field-status').should.readAs('idle')
+    await testElement('field-is-not').should.readAs('')
     await ui.name.fillIn('Grace')
-    assert.dom('[data-test-field-status]').hasText('pending')
-    assert.dom('[data-test-field-is]').hasText('pending')
-    assert.dom('[data-test-field-is-not]').hasText('busy')
+    await testElement('field-status').should.readAs('pending')
+    await testElement('field-is').should.readAs('pending')
+    await testElement('field-is-not').should.readAs('busy')
     await ui.name.commit()
-    assert.dom('[data-test-field-status]').hasText('idle')
+    await testElement('field-status').should.readAs('idle')
     assert.strictEqual(user.name, 'Grace')
 
     await ui.name.fillIn('Hopper')
     await ui.name.cancel()
-    assert.dom('[data-test-field-status]').hasText('idle', 'cancel')
+    await testElement('field-status').should.readAs('idle') // cancel
 
     await ui.name.fillIn('Hopper')
     await ui.reset()
-    assert.dom('[data-test-field-status]').hasText('idle', 'a reset discards the pending value')
+    await testElement('field-status').should.readAs('idle') // a reset discards the pending value
     assert.strictEqual(FieldStatus.Idle.value, 'idle')
   })
 
@@ -186,13 +187,13 @@ module('Integration | state machines', function (hooks) {
       </template>,
     )
 
-    assert.dom('[data-test-field-status]').hasText('idle')
+    await testElement('field-status').should.readAs('idle')
     await ui.name.edit()
-    assert.dom('[data-test-field-status]').hasText('editing')
+    await testElement('field-status').should.readAs('editing')
     await ui.name.fillIn('Grace')
-    assert.dom('[data-test-field-status]').hasText('editing', 'still in the inline editor')
+    await testElement('field-status').should.readAs('editing') // still in the inline editor
     await ui.name.commit()
-    assert.dom('[data-test-field-status]').hasText('idle')
+    await testElement('field-status').should.readAs('idle')
     assert.strictEqual(user.name, 'Grace')
   })
 

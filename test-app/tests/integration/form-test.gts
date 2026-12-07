@@ -1,6 +1,7 @@
 import { module, test } from 'qunit'
+import { FormHarness, InputHarness, testElement } from '@ember-formwright/test-support'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render, click, settled, focus, triggerKeyEvent } from '@ember/test-helpers'
+import { render, settled, focus, triggerKeyEvent } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { z } from 'zod'
@@ -34,13 +35,13 @@ module('Integration | Form', function (hooks) {
       </template>,
     )
 
-    assert.dom('form[data-test-fw-form="signup"]').exists()
-    assert.dom('[data-test-fw-field="name"] [data-test-fw-label]').hasText('Name')
+    await new FormHarness('signup').should.not.be.absent()
+    await ui.name.read('label').should.equal('Name')
     assert.strictEqual(ui.name.value, 'Ada')
 
     await ui.email.fillIn('ada@example.com')
     assert.strictEqual(user.email, 'ada@example.com', 'POJO model updated')
-    assert.dom('[data-test-fw-field="email"] input').hasAttribute('type', 'email')
+    await ui.email.controlAttribute('type').should.equal('email')
   })
 
   test('labels, hints and errors are wired for assistive tech', async function (assert) {
@@ -56,20 +57,18 @@ module('Integration | Form', function (hooks) {
       </template>,
     )
 
-    const input = '[data-test-fw-field="email"] input'
-    const id = document.querySelector(input)!.id
-    assert.dom(`label[for="${id}"]`).exists('label points at the control')
-    assert.dom(input).hasAttribute('required')
-    assert.dom(input).doesNotHaveAttribute('aria-invalid')
+    const id = await ui.email.controlAttribute('id')
+    await ui.email.part('label').attribute('for').should.equal(id) // label points at the control
+    await ui.email.controlAttribute('required').should.not.be.null()
+    await ui.email.controlAttribute('aria-invalid').should.be.null()
 
     await ui.submit()
 
     assert.deepEqual(ui.email.errors, ['Email is required'])
-    assert.dom(input).hasAttribute('aria-invalid', 'true')
-    const describedBy = document.querySelector(input)!.getAttribute('aria-describedby')!.split(' ')
-    assert.strictEqual(describedBy.length, 2, 'hint and errors both describe the control')
-    for (const ref of describedBy) assert.dom(`#${ref}`).exists()
-    assert.dom(input).isFocused('first invalid control is focused')
+    await ui.email.controlAttribute('aria-invalid').should.equal('true')
+    // The hint and the errors both describe the control.
+    await ui.email.read('descriptions').should.eql(['We never share it', 'Email is required'])
+    await ui.email.read('isFocused').should.be.true() // first invalid control is focused
 
     await a11yAudit()
     assert.ok(true, 'axe passes with errors showing')
@@ -201,7 +200,7 @@ module('Integration | Form', function (hooks) {
       </template>,
     )
 
-    await click('[data-test-fw-submit]')
+    await ui.part('submit').click()
     assert.true(submitted)
   })
 
@@ -219,13 +218,14 @@ module('Integration | Form', function (hooks) {
       </template>,
     )
 
-    click('[data-test-fw-submit]')
+    void ui.part('submit').click()
     await new Promise(r => setTimeout(r, 10))
-    assert.dom('[data-test-fw-submit]').hasAttribute('aria-busy', 'true').hasText('Save')
-    assert.dom('form').hasAttribute('data-submitting')
+    await ui.part('submit').attribute('aria-busy').should.equal('true')
+    await ui.part('submit').should.readAs('Save')
+    await ui.attribute('data-submitting').should.not.be.null()
     finish()
     await settled()
-    assert.dom('[data-test-fw-submit]').doesNotHaveAttribute('aria-busy')
+    await ui.part('submit').attribute('aria-busy').should.be.null()
   })
 
   test('dirty tracking and reset', async function (assert) {
@@ -241,15 +241,15 @@ module('Integration | Form', function (hooks) {
       </template>,
     )
 
-    assert.dom('[data-test-dirty]').hasText('clean')
+    await testElement('dirty').should.readAs('clean')
     await ui.name.fillIn('Grace')
     assert.strictEqual(user.name, 'Grace')
-    assert.dom('[data-test-dirty]').hasText('dirty')
-    assert.dom('[data-test-fw-field="name"]').hasAttribute('data-dirty')
+    await testElement('dirty').should.readAs('dirty')
+    await testElement('fw-field', 'name').attribute('data-dirty').should.not.be.null()
 
     await ui.reset()
     assert.strictEqual(user.name, 'Ada')
-    assert.dom('[data-test-dirty]').hasText('clean')
+    await testElement('dirty').should.readAs('clean')
   })
 
   test('a successful submit becomes the new clean baseline', async function (assert) {
@@ -267,7 +267,7 @@ module('Integration | Form', function (hooks) {
 
     await ui.name.fillIn('Grace')
     await ui.submit()
-    assert.dom('[data-test-dirty]').hasText('clean')
+    await testElement('dirty').should.readAs('clean')
     await ui.reset()
     assert.strictEqual(user.name, 'Grace')
   })
@@ -289,31 +289,31 @@ module('Integration | Form', function (hooks) {
       </template>,
     )
 
-    assert.dom('[data-test-status]').hasText('clean')
-    assert.dom('form').hasAttribute('data-status', 'clean')
+    await testElement('status').should.readAs('clean')
+    await ui.attribute('data-status').should.equal('clean')
     assert.strictEqual(ui.status, 'clean')
 
     await ui.name.fillIn('')
-    assert.dom('[data-test-status]').hasText('dirty')
+    await testElement('status').should.readAs('dirty')
 
     await ui.submit()
-    assert.dom('[data-test-status]').hasText('invalid', 'a failed validation')
-    assert.dom('form').hasAttribute('data-status', 'invalid')
+    await testElement('status').should.readAs('invalid') // a failed validation
+    await ui.attribute('data-status').should.equal('invalid')
     assert.strictEqual(ui.status, 'invalid')
 
     await ui.name.fillIn('Grace')
-    assert.dom('[data-test-status]').hasText('dirty', 'fixing the error leaves it dirty')
+    await testElement('status').should.readAs('dirty') // fixing the error leaves it dirty
 
-    click('[data-test-fw-submit]')
+    void ui.part('submit').click()
     await new Promise(r => setTimeout(r, 10))
-    assert.dom('[data-test-status]').hasText('submitting')
+    await testElement('status').should.readAs('submitting')
     finish()
     await settled()
-    assert.dom('[data-test-status]').hasText('clean', 'saved: the new baseline')
+    await testElement('status').should.readAs('clean') // saved: the new baseline
 
     await ui.name.fillIn('Hopper')
     await ui.reset()
-    assert.dom('[data-test-status]').hasText('clean', 'reset returns to clean')
+    await testElement('status').should.readAs('clean') // reset returns to clean
   })
 
   test('a failed save leaves the form dirty', async function (assert) {
@@ -332,7 +332,7 @@ module('Integration | Form', function (hooks) {
 
     await ui.name.fillIn('Grace')
     await ui.submit()
-    assert.dom('[data-test-status]').hasText('dirty')
+    await testElement('status').should.readAs('dirty')
   })
 
   test('a nested form reports its own status on its fieldset', async function (assert) {
@@ -350,12 +350,12 @@ module('Integration | Form', function (hooks) {
     )
 
     await ui.name.fillIn('Grace')
-    assert.dom('fieldset').hasAttribute('data-status', 'clean', 'the nested form has no changes')
+    await ui.address.attribute('data-status').should.equal('clean') // the nested form has no changes
     assert.strictEqual(ui.address.status, 'clean')
     assert.strictEqual(ui.status, 'dirty')
 
     await ui.address.city.fillIn('Delft')
-    assert.dom('fieldset').hasAttribute('data-status', 'dirty')
+    await ui.address.attribute('data-status').should.equal('dirty')
   })
 
   test('onChange reports each committed value', async function (assert) {
@@ -390,7 +390,7 @@ module('Integration | Form', function (hooks) {
     )
 
     assert.true(ui.name.isDisabled)
-    assert.dom('[data-test-fw-form="ro"] input').hasAttribute('readonly')
+    await new FormHarness('ro').field('name', InputHarness).controlAttribute('readonly').should.not.be.null()
   })
 
   test('autoSubmit submits after every change', async function (assert) {
@@ -422,7 +422,7 @@ module('Integration | Form', function (hooks) {
     )
 
     const name = ui.name
-    assert.dom('[data-test-fw-commit]').doesNotExist('nothing to confirm yet')
+    await testElement('fw-commit').should.be.absent() // nothing to confirm yet
     await name.fillIn('Grace')
     assert.strictEqual(user.name, 'Ada', 'not committed yet')
     await name.commit()
@@ -446,18 +446,18 @@ module('Integration | Form', function (hooks) {
       </template>,
     )
 
-    assert.dom('[data-test-fw-field="name"] [data-test-fw-display]').hasText('Ada')
-    assert.dom('[data-test-fw-field="email"] [data-test-fw-display]').hasText('Add an email')
-    assert.dom('[data-test-fw-field="name"] input').doesNotExist()
+    await ui.name.read('displayText').should.equal('Ada')
+    await ui.email.read('displayText').should.equal('Add an email')
+    await ui.name.read('hasControl').should.be.false()
 
     const name = ui.name
     await name.edit()
-    assert.dom('[data-test-fw-field="name"] input').isFocused()
+    await name.read('isFocused').should.be.true()
     await name.fillIn('Grace')
     await name.commit()
     assert.strictEqual(user.name, 'Grace')
-    assert.dom('[data-test-fw-field="name"] [data-test-fw-display]').hasText('Grace')
-    assert.dom('[data-test-fw-field="name"] input').doesNotExist()
+    await name.read('displayText').should.equal('Grace')
+    await name.read('hasControl').should.be.false()
   })
 
   test('inline editing in a callout uses a native popover; Escape cancels', async function (assert) {
@@ -473,7 +473,7 @@ module('Integration | Form', function (hooks) {
 
     const name = ui.name
     await name.edit()
-    const popover = document.querySelector<HTMLElement>('[data-test-fw-field="name"] [popover]')!
+    const popover = name.popover.element
     assert.ok(popover, 'renders a popover element')
     assert.true(popover.matches(':popover-open'), 'popover is open')
 
@@ -482,7 +482,7 @@ module('Integration | Form', function (hooks) {
     popover.hidePopover()
     await settled()
     assert.strictEqual(user.name, 'Ada', 'escape cancels')
-    assert.dom('[data-test-fw-field="name"] [popover]').doesNotExist()
+    await name.popover.should.be.absent()
   })
 
   test('a custom formatter controls the displayed value', async function (assert) {
@@ -497,7 +497,7 @@ module('Integration | Form', function (hooks) {
       </template>,
     )
 
-    assert.dom('[data-test-fw-display]').hasText('36 years')
+    await testElement('fw-display').should.readAs('36 years')
   })
 
   test('the block form yields a pre-wired Control for extra args and custom layout', async function (assert) {
@@ -516,9 +516,9 @@ module('Integration | Form', function (hooks) {
 
     await ui.bio.fillIn('Hello')
     assert.strictEqual(model.bio, 'Hello')
-    assert.dom('textarea').hasAttribute('maxlength', '20')
-    assert.dom('[data-test-fw-count]').hasText('5 / 20')
-    assert.dom('[data-test-yielded-id]').hasText(document.querySelector('textarea')!.id)
+    await ui.bio.controlAttribute('maxlength').should.equal('20')
+    await ui.bio.read('characterCount').should.equal('5 / 20')
+    await testElement('yielded-id').should.readAs(ui.bio.control.id)
   })
 
   test('nested forms render as fieldsets and submit after their parent', async function (assert) {
@@ -550,10 +550,9 @@ module('Integration | Form', function (hooks) {
       </template>,
     )
 
-    assert.dom('form fieldset[data-test-fw-form="address"] legend').hasText('Address')
-    assert
-      .dom('[data-test-fw-form="address"] [data-test-fw-field="city"]')
-      .hasAttribute('data-test-fw-path', 'user.address.city')
+    assert.strictEqual(ui.address.element.tagName, 'FIELDSET')
+    await ui.address.read('legend').should.equal('Address')
+    await ui.address.city.attribute('data-test-fw-path').should.equal('user.address.city')
 
     const city = ui.address.city
     await city.fillIn('Lisbon')
@@ -619,6 +618,6 @@ module('Integration | Form', function (hooks) {
       </template>,
     )
     await focus(ui.name.control)
-    assert.dom('[data-test-fw-field="name"] input').isFocused()
+    await ui.name.read('isFocused').should.be.true()
   })
 })
