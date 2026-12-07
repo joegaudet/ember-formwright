@@ -1,185 +1,172 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { click, render } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
 import { CommitFlow } from 'docs-app/components/commit-flow'
-
-const lane = (name: string) => `[data-test-flow-lane="${name}"] [data-test-flow-value]`
-const caption = '[data-test-flow-caption]'
-const status = '[data-test-flow-status]'
-const current = '[data-test-flow-state][aria-current="step"]'
-const next = () => click('[data-test-flow-next]')
-const choose = async (...settings: string[]) => {
-  for (const setting of settings) await click(`[${setting}]`)
-}
+import { CommitFlowHarness } from 'docs-app/tests/harnesses/commit-flow'
 
 module('Integration | CommitFlow', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('starts on the default data layer, in a form, clean', async function (assert) {
+  let flow: CommitFlowHarness
+  hooks.beforeEach(async function () {
     await render(<template><CommitFlow /></template>)
+    flow = new CommitFlowHarness()
+  })
 
-    assert.dom('[data-test-flow-layer="default"]').hasAttribute('aria-pressed', 'true')
-    assert.dom('[data-test-flow-mode="form"]').hasAttribute('aria-pressed', 'true')
-    assert.dom(current).hasText('Clean')
-    assert.dom(status).includesText("status: 'clean'")
-    assert.dom('[data-test-flow-lane="draft"]').doesNotExist('no draft outside inline mode')
-    assert.dom('[data-test-flow-lane="pending"]').includesText('Model')
-    assert.dom(lane('pending')).hasText('Ada', 'by default the model itself holds the value')
-    assert.dom('[data-test-flow-lane="saved"]').includesText('Baseline')
-    assert.dom('[data-test-flow-back]').isDisabled()
+  test('starts on the default data layer, in a form, clean', async function () {
+    await flow.setting('layer', 'default').attribute('aria-pressed').should.equal('true')
+    await flow.setting('mode', 'form').attribute('aria-pressed').should.equal('true')
+    await flow.current.should.readAs('Clean')
+    await flow.status.text().should.include("status: 'clean'")
+    await flow.lane('draft').should.be.absent() // no draft outside inline mode
+    await flow.lane('pending').text().should.include('Model')
+    await flow.laneValue('pending').should.readAs('Ada') // by default the model itself holds the value
+    await flow.lane('saved').text().should.include('Baseline')
+    await flow.backButton.isDisabled().should.be.true()
     await a11yAudit()
   })
 
-  test('default commit: dirty, submitting, then clean on a new baseline', async function (assert) {
-    await render(<template><CommitFlow /></template>)
+  test('default commit: dirty, submitting, then clean on a new baseline', async function () {
+    await flow.next()
+    await flow.current.should.readAs('Dirty')
+    await flow.status.text().should.include('isDirty: true')
+    await flow.laneValue('pending').should.readAs('Grace')
+    await flow.caption.text().should.include("set(model, 'name', 'Grace')")
 
-    await next()
-    assert.dom(current).hasText('Dirty')
-    assert.dom(status).includesText('isDirty: true')
-    assert.dom(lane('pending')).hasText('Grace')
-    assert.dom(caption).includesText("set(model, 'name', 'Grace')")
+    await flow.next()
+    await flow.current.should.readAs('Submitting')
+    await flow.ui('submit').hasClass('is-pressed').should.be.true()
+    await flow.ui('submit').should.readAs('Saving…')
+    await flow.caption.text().should.include('model.save()')
 
-    await next()
-    assert.dom(current).hasText('Submitting')
-    assert.dom('[data-test-flow-ui-submit]').hasClass('is-pressed').hasText('Saving…')
-    assert.dom(caption).includesText('model.save()')
-
-    await next()
-    assert.dom(current).hasText('Clean')
-    assert.dom(lane('saved')).hasText('Grace')
-    assert.dom(caption).includesText('new baseline')
-    assert.dom('[data-test-flow-next]').isDisabled('the last step')
+    await flow.next()
+    await flow.current.should.readAs('Clean')
+    await flow.laneValue('saved').should.readAs('Grace')
+    await flow.caption.text().should.include('new baseline')
+    await flow.nextButton.isDisabled().should.be.true() // the last step
   })
 
-  test('default roll back: Reset writes the baseline back', async function (assert) {
-    await render(<template><CommitFlow /></template>)
-    await choose('data-test-flow-scenario="rollback"')
+  test('default roll back: Reset writes the baseline back', async function () {
+    await flow.choose(['scenario', 'rollback'])
 
-    await next()
-    await next()
-    assert.dom(current).hasText('Clean')
-    assert.dom(caption).includesText('baseline')
-    assert.dom(lane('field')).hasText('Ada')
-    assert.dom(lane('pending')).hasText('Ada', 'the baseline is back on the model')
+    await flow.next()
+    await flow.next()
+    await flow.current.should.readAs('Clean')
+    await flow.caption.text().should.include('baseline')
+    await flow.laneValue('field').should.readAs('Ada')
+    await flow.laneValue('pending').should.readAs('Ada') // the baseline is back on the model
   })
 
-  test('WarpDrive invalid submit: invalid, fixed, then saved', async function (assert) {
-    await render(<template><CommitFlow /></template>)
-    await choose('data-test-flow-layer="warp-drive"', 'data-test-flow-scenario="invalid"')
+  test('WarpDrive invalid submit: invalid, fixed, then saved', async function () {
+    await flow.choose(['layer', 'warp-drive'], ['scenario', 'invalid'])
 
-    await next()
-    assert.dom(current).hasText('Dirty')
-    assert.dom(caption).includesText("record.name = ''")
+    await flow.next()
+    await flow.current.should.readAs('Dirty')
+    await flow.caption.text().should.include("record.name = ''")
 
-    await next()
-    assert.dom(current).hasText('Invalid')
-    assert.dom(status).includesText('isValid: false')
-    assert.dom('[data-test-flow-ui-error]').hasText('Name is required')
-    assert.dom(lane('saved')).hasText('Ada', 'nothing reached the server')
+    await flow.next()
+    await flow.current.should.readAs('Invalid')
+    await flow.status.text().should.include('isValid: false')
+    await flow.ui('error').should.readAs('Name is required')
+    await flow.laneValue('saved').should.readAs('Ada') // nothing reached the server
 
-    await next()
-    assert.dom(current).hasText('Dirty', 'fixing the error leaves it dirty')
-    assert.dom('[data-test-flow-ui-error]').doesNotExist()
-    assert.dom(caption).includesText('re-validates')
+    await flow.next()
+    await flow.current.should.readAs('Dirty') // fixing the error leaves it dirty
+    await flow.ui('error').should.be.absent()
+    await flow.caption.text().should.include('re-validates')
 
-    await next()
-    assert.dom(current).hasText('Submitting')
-    assert.dom(caption).includesText('record.save()')
+    await flow.next()
+    await flow.current.should.readAs('Submitting')
+    await flow.caption.text().should.include('record.save()')
 
-    await next()
-    assert.dom(current).hasText('Clean')
-    assert.dom(lane('saved')).hasText('Grace')
+    await flow.next()
+    await flow.current.should.readAs('Clean')
+    await flow.laneValue('saved').should.readAs('Grace')
   })
 
-  test('a failed save, with each data layer', async function (assert) {
-    await render(<template><CommitFlow /></template>)
-    await choose('data-test-flow-layer="changeset"', 'data-test-flow-scenario="failed"')
+  test('a failed save, with each data layer', async function () {
+    await flow.choose(['layer', 'changeset'], ['scenario', 'failed'])
 
-    await next()
-    await next()
-    await next()
-    assert.dom(current).hasText('Dirty', 'a failed save stays dirty')
-    assert.dom(lane('pending')).hasText('Grace', 'the edit stays in the changeset')
-    assert.dom(lane('saved')).hasText('Ada', 'the model is put back')
-    assert.dom(caption).includesText('puts Ada back on the model')
+    await flow.next()
+    await flow.next()
+    await flow.next()
+    await flow.current.should.readAs('Dirty') // a failed save stays dirty
+    await flow.laneValue('pending').should.readAs('Grace') // the edit stays in the changeset
+    await flow.laneValue('saved').should.readAs('Ada') // the model is put back
+    await flow.caption.text().should.include('puts Ada back on the model')
 
-    await choose('data-test-flow-layer="warp-drive"')
-    await next()
-    await next()
-    await next()
-    assert
-      .dom('[data-test-flow-ui-error]')
-      .hasText('Name is taken', 'server errors show on the field')
-    assert.dom(caption).includesText('record.errors')
+    await flow.choose(['layer', 'warp-drive'])
+    await flow.next()
+    await flow.next()
+    await flow.next()
+    await flow.ui('error').should.readAs('Name is taken') // server errors show on the field
+    await flow.caption.text().should.include('record.errors')
 
-    await choose('data-test-flow-layer="default"')
-    await next()
-    await next()
-    await next()
-    assert.dom(lane('pending')).hasText('Grace', 'the model still holds the edit')
-    assert.dom(lane('saved')).hasText('Ada', 'the baseline has not moved')
+    await flow.choose(['layer', 'default'])
+    await flow.next()
+    await flow.next()
+    await flow.next()
+    await flow.laneValue('pending').should.readAs('Grace') // the model still holds the edit
+    await flow.laneValue('saved').should.readAs('Ada') // the baseline has not moved
   })
 
-  test('inline with ember-changeset: a draft is still clean, commit makes it dirty', async function (assert) {
-    await render(<template><CommitFlow /></template>)
-    await choose('data-test-flow-mode="inline"', 'data-test-flow-layer="changeset"')
-    assert.dom('[data-test-flow-ui-display]').hasText('Ada')
-    assert.dom('[data-test-flow-ui-input]').doesNotExist('not editing yet')
+  test('inline with ember-changeset: a draft is still clean, commit makes it dirty', async function () {
+    await flow.choose(['mode', 'inline'], ['layer', 'changeset'])
+    await flow.ui('display').should.readAs('Ada')
+    await flow.ui('input').should.be.absent() // not editing yet
 
-    await next()
-    assert.dom(current).hasText('Clean', 'nothing has reached the changeset')
-    assert.dom(lane('draft')).hasText('Grace')
-    assert.dom(lane('pending')).doesNotExist()
-    assert.dom('[data-test-flow-ui-input]').hasText('Grace')
-    assert.dom('[data-test-flow-ui-commit]').exists()
+    await flow.next()
+    await flow.current.should.readAs('Clean') // nothing has reached the changeset
+    await flow.laneValue('draft').should.readAs('Grace')
+    await flow.laneValue('pending').should.be.absent()
+    await flow.ui('input').should.readAs('Grace')
+    await flow.ui('commit').should.not.be.absent()
 
-    await next()
-    assert.dom(current).hasText('Dirty')
-    assert.dom(lane('pending')).hasText('Grace')
-    assert.dom(caption).includesText("changeset.set('name', 'Grace')")
-    assert.dom('[data-test-flow-ui-pressed]').hasText('✓')
+    await flow.next()
+    await flow.current.should.readAs('Dirty')
+    await flow.laneValue('pending').should.readAs('Grace')
+    await flow.caption.text().should.include("changeset.set('name', 'Grace')")
+    await flow.ui('pressed').should.readAs('✓')
 
-    await next()
-    assert.dom(current).hasText('Submitting')
-    assert.dom(caption).includesText('changeset.save()')
+    await flow.next()
+    await flow.current.should.readAs('Submitting')
+    await flow.caption.text().should.include('changeset.save()')
 
-    await next()
-    assert.dom(current).hasText('Clean')
-    assert.dom(lane('saved')).hasText('Grace')
+    await flow.next()
+    await flow.current.should.readAs('Clean')
+    await flow.laneValue('saved').should.readAs('Grace')
   })
 
-  test('inline roll back: Cancel drops a draft, Reset rolls back a commit', async function (assert) {
-    await render(<template><CommitFlow /></template>)
-    await choose('data-test-flow-mode="inline"', 'data-test-flow-layer="changeset"')
-    await choose('data-test-flow-scenario="rollback"')
+  test('inline roll back: Cancel drops a draft, Reset rolls back a commit', async function () {
+    await flow.choose(['mode', 'inline'], ['layer', 'changeset'])
+    await flow.choose(['scenario', 'rollback'])
 
-    await next()
-    await next()
-    assert.dom(current).hasText('Clean')
-    assert.dom('[data-test-flow-ui-pressed]').hasText('✕')
-    assert.dom(lane('draft')).doesNotExist()
+    await flow.next()
+    await flow.next()
+    await flow.current.should.readAs('Clean')
+    await flow.ui('pressed').should.readAs('✕')
+    await flow.laneValue('draft').should.be.absent()
 
-    await next()
-    await next()
-    assert.dom(current).hasText('Dirty')
+    await flow.next()
+    await flow.next()
+    await flow.current.should.readAs('Dirty')
 
-    await next()
-    assert.dom(current).hasText('Clean')
-    assert.dom(caption).includesText('changeset.rollback()')
-    assert.dom(lane('pending')).doesNotExist()
+    await flow.next()
+    await flow.current.should.readAs('Clean')
+    await flow.caption.text().should.include('changeset.rollback()')
+    await flow.laneValue('pending').should.be.absent()
     await a11yAudit()
   })
 
-  test('Back steps backwards, and changing a setting starts over', async function (assert) {
-    await render(<template><CommitFlow /></template>)
-    await next()
-    await click('[data-test-flow-back]')
-    assert.dom(current).hasText('Clean')
+  test('Back steps backwards, and changing a setting starts over', async function () {
+    await flow.next()
+    await flow.back()
+    await flow.current.should.readAs('Clean')
 
-    await next()
-    await choose('data-test-flow-layer="warp-drive"')
-    assert.dom(current).hasText('Clean')
-    assert.dom(lane('field')).hasText('Ada')
+    await flow.next()
+    await flow.choose(['layer', 'warp-drive'])
+    await flow.current.should.readAs('Clean')
+    await flow.laneValue('field').should.readAs('Ada')
   })
 })

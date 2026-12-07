@@ -1,29 +1,9 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { click, find, findAll, render } from '@ember/test-helpers'
-import { FormHarness, NumberHarness, field } from '@ember-formwright/test-support'
+import { render } from '@ember/test-helpers'
 import OrderForm, { createModel } from 'docs-app/examples/idempotent-submit'
-
-class OrderHarness extends FormHarness {
-  static formName = 'order'
-  @field(NumberHarness) declare qty: NumberHarness
-
-  /** The example's save message, below the form. */
-  get saveMessage(): string | undefined {
-    return find('.status')?.textContent?.trim()
-  }
-
-  /** The orders that the fake server saved. */
-  get orders(): string[] {
-    return findAll('.orders li').map(li => li.textContent!.trim())
-  }
-
-  /** Makes the fake network lose the response of the next save. */
-  async loseNextResponse(): Promise<void> {
-    await click('.network input')
-  }
-}
+import { OrderHarness } from 'docs-app/tests/harnesses/idempotent-submit'
 
 module('Example | idempotent-submit', function (hooks) {
   setupRenderingTest(hooks)

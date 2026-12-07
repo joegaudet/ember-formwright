@@ -1,20 +1,9 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { find, render } from '@ember/test-helpers'
-import { FormHarness, InputHarness, field } from '@ember-formwright/test-support'
+import { render } from '@ember/test-helpers'
 import AccountForm, { createModel } from 'docs-app/examples/data-changeset'
-
-class AccountHarness extends FormHarness {
-  static formName = 'account'
-  @field(InputHarness) declare username: InputHarness
-  @field(InputHarness) declare email: InputHarness
-
-  /** The example's line that shows the saved model, below the form. */
-  get savedLine(): string | undefined {
-    return find('.status')?.textContent?.replace(/\s+/g, ' ').trim()
-  }
-}
+import { AccountHarness } from 'docs-app/tests/harnesses/data-changeset'
 
 module('Example | data-changeset', function (hooks) {
   setupRenderingTest(hooks)

@@ -1,34 +1,9 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { click, find, render } from '@ember/test-helpers'
-import { FormHarness, InputHarness, field } from '@ember-formwright/test-support'
+import { render } from '@ember/test-helpers'
 import ProfileForm, { createModel } from 'docs-app/examples/form-status'
-
-class ProfileHarness extends FormHarness {
-  static formName = 'profile'
-  @field(InputHarness) declare name: InputHarness
-
-  /** The example's badge that shows `f.state.status`. */
-  get badge(): string | undefined {
-    return find('.status-badge')?.textContent?.trim()
-  }
-
-  /** The example's summary line, one for each status. */
-  get summary(): string | undefined {
-    return find('[data-test-summary]')?.textContent?.trim()
-  }
-
-  /** The example's note about the last save. */
-  get note(): string | undefined {
-    return find('.status-note')?.textContent?.trim()
-  }
-
-  /** Ticks the example's "fail the next save" box. */
-  async failNextSave(): Promise<void> {
-    await click(find('[data-test-fail-next]')!)
-  }
-}
+import { ProfileHarness } from 'docs-app/tests/harnesses/form-status'
 
 module('Example | form-status', function (hooks) {
   setupRenderingTest(hooks)

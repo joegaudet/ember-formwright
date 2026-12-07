@@ -1,6 +1,7 @@
 import { module, test } from 'qunit'
 import { setupApplicationTest } from 'docs-app/tests/helpers'
-import { visit, waitFor, find, currentURL } from '@ember/test-helpers'
+import { visit, waitFor, currentURL } from '@ember/test-helpers'
+import { GuidePageHarness } from 'docs-app/tests/harnesses/guide-page'
 
 /** Every guide page, as `<folder>/<page>.md`; each must render without an error. */
 const PAGES = [
@@ -43,34 +44,24 @@ module('Acceptance | guide pages', function (hooks) {
     test(`${page} renders`, async function (assert) {
       await visit(`/${page}`)
       await waitFor('.guide-prose h1, .guide-error', { timeout: 15000 })
-      const error = find('.guide-error')?.textContent?.trim()
+      const guide = new GuidePageHarness()
+      const error = await guide.error()
       assert.notOk(error, `page error: ${error}`)
-      assert
-        .dom('.guide-prose h1')
-        .exists(
-          (document.querySelector('.guide-main')?.textContent ?? '')
-            .replace(/\s+/g, ' ')
-            .slice(0, 600),
-        )
+      assert.strictEqual(await guide.title.self.count(), 1, await guide.summary())
       // Every section heading links to itself, so it can be shared.
-      for (const heading of document.querySelectorAll('.guide-prose h2[id]')) {
-        assert.dom(heading.querySelector('a.heading-anchor')).hasAttribute('href', `#${heading.id}`)
-      }
+      await guide.unlinkedHeadings().should.eql([])
       // Every <Example> on the page found its file.
-      for (const example of document.querySelectorAll('[data-test-example]')) {
-        assert
-          .dom(example.querySelector('.example-preview'))
-          .exists(example.getAttribute('data-test-example')!)
-      }
+      await guide.examplesWithoutPreview().should.eql([])
     })
   }
 
   // Each problem of the Idempotency Protocol has the URL of a section of this page as its type.
-  test('going-further/idempotency.md has a section for each problem type', async function (assert) {
+  test('going-further/idempotency.md has a section for each problem type', async function () {
     await visit('/going-further/idempotency.md')
     await waitFor('.guide-prose h1', { timeout: 15000 })
+    const guide = new GuidePageHarness()
     for (const name of ['missing-key', 'invalid-key', 'in-progress', 'key-reused']) {
-      assert.dom(`.guide-prose h3[id="${name}"]`).exists(name)
+      await guide.section(name).should.not.be.absent()
     }
   })
 
@@ -79,6 +70,6 @@ module('Acceptance | guide pages', function (hooks) {
     await visit('/going-further/translation.md')
     assert.strictEqual(currentURL(), '/internationalization/translation.md')
     await waitFor('.guide-prose h1', { timeout: 15000 })
-    assert.dom('.guide-prose h1').hasText('Translation')
+    await new GuidePageHarness().title.should.readAs('Translation')
   })
 })
