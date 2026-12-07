@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render, click, triggerKeyEvent, waitUntil } from '@ember/test-helpers'
+import { render, triggerKeyEvent, waitUntil } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Form, type ErrorMap } from '@ember-formwright/ember'
@@ -54,24 +54,24 @@ module('Integration | power-calendar', function (hooks) {
       </template>,
     )
 
-    const trigger = ui.departure.trigger
-    assert.dom('[data-test-fw-field="departure"] label').hasAttribute('for', trigger.id)
-    assert.dom(trigger).hasTagName('button').hasAttribute('type', 'button')
-    assert.dom(trigger).hasAttribute('aria-label', 'Departure: Pick a day')
-    assert.dom(trigger).hasAttribute('aria-describedby', `${trigger.id}-hint`)
-    assert.dom(trigger).hasAttribute('aria-expanded', 'false')
-    assert.dom(trigger).hasText('Pick a day')
-    assert
-      .dom('[data-test-fw-field="departure"] [data-test-fw-control]')
-      .hasAttribute('data-test-fw-control', 'date-picker')
-      .hasAttribute('data-fw-name', 'form.departure')
+    const departure = ui.departure
+    const { id } = departure.trigger
+    await departure.part('label').attribute('for').should.equal(id)
+    assert.strictEqual(departure.trigger.tagName, 'BUTTON')
+    await departure.controlAttribute('type').should.equal('button')
+    await departure.controlAttribute('aria-label').should.equal('Departure: Pick a day')
+    await departure.controlAttribute('aria-describedby').should.equal(`${id}-hint`)
+    await departure.read('isOpen').should.be.false()
+    assert.strictEqual(departure.trigger.textContent?.trim(), 'Pick a day')
+    await departure.part('control').attribute('data-test-fw-control').should.equal('date-picker')
+    await departure.part('control').attribute('data-fw-name').should.equal('form.departure')
 
     await ui.departure.select('2026-03-04')
     assert.strictEqual(trip.departure, '2026-03-04')
     assert.false(ui.departure.isOpen, 'choosing a day closes the calendar')
-    assert.dom(trigger).isFocused('focus goes back to the trigger')
+    await departure.read('isFocused').should.be.true() // focus goes back to the trigger
     assert.strictEqual(ui.departure.text, 'Mar 4, 2026')
-    assert.dom(trigger).hasAttribute('aria-label', 'Departure: Mar 4, 2026')
+    await departure.controlAttribute('aria-label').should.equal('Departure: Mar 4, 2026')
     assert.true(ui.departure.isDirty)
   })
 
@@ -126,7 +126,7 @@ module('Integration | power-calendar', function (hooks) {
     await ui.stay.select('2026-05-20')
     assert.strictEqual(trip.stay, null, 'the first click only starts the range')
     assert.true(ui.stay.isOpen, 'and keeps the calendar open')
-    assert.dom(ui.stay.day('2026-05-20')).hasClass('ember-power-calendar-day--range-start')
+    await ui.stay.read('isRangeStart', '2026-05-20').should.be.true()
 
     await ui.stay.select('2026-05-17')
     assert.deepEqual(trip.stay, { start: '2026-05-17', end: '2026-05-20' }, 'ends are ordered')
@@ -134,7 +134,7 @@ module('Integration | power-calendar', function (hooks) {
     assert.strictEqual(ui.stay.text, 'May 17 – 20, 2026')
 
     await ui.stay.open()
-    assert.dom(ui.stay.day('2026-05-18')).hasClass('ember-power-calendar-day--selected')
+    await ui.stay.read('isDaySelected', '2026-05-18').should.be.true()
     await ui.stay.select('2026-06-02')
     await ui.stay.close()
     assert.deepEqual(
@@ -193,7 +193,7 @@ module('Integration | power-calendar', function (hooks) {
       </template>,
     )
 
-    assert.dom(ui.stay.trigger).isDisabled()
+    await ui.stay.read('isDisabled').should.be.true()
 
     await ui.departure.select('2026-01-20')
     assert.strictEqual(trip.departure, '2026-01-20')
@@ -208,7 +208,7 @@ module('Integration | power-calendar', function (hooks) {
         </Form>
       </template>,
     )
-    assert.dom(ui.departure.trigger).isDisabled('readonly disables it, like select')
+    await ui.departure.read('isDisabled').should.be.true() // readonly disables it, like select
   })
 
   test('inline mode with @format shows the value, and the dropdown commits on confirm', async function (assert) {
@@ -233,7 +233,7 @@ module('Integration | power-calendar', function (hooks) {
 
     assert.strictEqual(ui.stay.displayText, 'Mar 4 – 9, 2026')
     await ui.departure.edit()
-    assert.dom(ui.departure.trigger).isFocused('editing focuses the trigger')
+    await ui.departure.read('isFocused').should.be.true() // editing focuses the trigger
     await ui.departure.select('2026-03-01')
     assert.strictEqual(trip.departure, null, 'inline mode waits for the commit')
     await ui.departure.commit()
@@ -253,12 +253,12 @@ module('Integration | power-calendar', function (hooks) {
     )
 
     await ui.departure.edit()
-    const popover = ui.departure.element.querySelector<HTMLElement>('[popover]')!
+    const popover = ui.departure.popover.element
     assert.true(popover.matches(':popover-open'))
-    assert.dom(ui.departure.trigger).isFocused()
+    await ui.departure.read('isFocused').should.be.true()
 
     await ui.departure.open()
-    assert.dom('.fw-calendar', popover).exists('the calendar is inside the popover')
+    assert.true(popover.contains(ui.departure.calendar), 'the calendar is inside the popover')
 
     await ui.departure.select('2026-09-09')
     assert.true(popover.matches(':popover-open'), 'choosing a day does not close the callout')
@@ -284,7 +284,7 @@ module('Integration | power-calendar', function (hooks) {
     const trigger = ui.departure.trigger
     await ui.departure.select('2026-03-05')
     assert.strictEqual(trip.departure, '2026-03-04', 'choosing does not commit the field')
-    assert.dom('[data-test-fw-commit]').exists('the choice waits for confirm')
+    await ui.departure.part('commit').should.not.be.absent() // the choice waits for confirm
 
     await ui.departure.open()
     const day = ui.departure.day('2026-03-06')!
@@ -292,18 +292,18 @@ module('Integration | power-calendar', function (hooks) {
     await triggerKeyEvent(day, 'keydown', 'Enter')
     assert.strictEqual(trip.departure, '2026-03-04', 'Enter in the calendar does not commit')
     // A browser clicks a focused button on Enter; the test helper only sends the key.
-    await click(day)
+    await ui.departure.select('2026-03-06')
     assert.false(ui.departure.isOpen)
     assert.strictEqual(trip.departure, '2026-03-04')
 
     await ui.departure.open()
     await triggerKeyEvent(ui.departure.day('2026-03-06')!, 'keydown', 'Escape')
     assert.false(ui.departure.isOpen, 'the first Escape closes the calendar')
-    assert.dom(trigger).isFocused()
-    assert.dom('[data-test-fw-commit]').exists('... and keeps the pending choice')
+    await ui.departure.read('isFocused').should.be.true()
+    await ui.departure.part('commit').should.not.be.absent() // ... and keeps the pending choice
 
     await triggerKeyEvent(trigger, 'keydown', 'Escape')
-    assert.dom('[data-test-fw-commit]').doesNotExist('the second Escape cancels the field')
+    await ui.departure.part('commit').should.be.absent() // the second Escape cancels the field
     assert.strictEqual(ui.departure.text, 'Mar 4, 2026')
 
     await ui.departure.select('2026-03-07')
@@ -340,8 +340,8 @@ module('Integration | power-calendar', function (hooks) {
 
     await ui.submit()
     await waitUntil(() => ui.departure.isInvalid)
-    assert.dom(ui.departure.trigger).hasAttribute('aria-invalid', 'true')
-    assert.dom(ui.stay.trigger).hasAttribute('aria-invalid', 'true')
+    await ui.departure.controlAttribute('aria-invalid').should.equal('true')
+    await ui.stay.controlAttribute('aria-invalid').should.equal('true')
     assert.deepEqual(ui.departure.errors, ['Pick a departure'])
     await a11yAudit()
   })

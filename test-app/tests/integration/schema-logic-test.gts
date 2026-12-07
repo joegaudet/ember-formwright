@@ -1,8 +1,8 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { click, fillIn, render } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
 import { SchemaForm, activeFields, fieldsOf, logicOf } from '@ember-formwright/json-schema'
-import { SchemaFormHarness } from '@ember-formwright/test-support'
+import { FieldHarness, SchemaFormHarness, testElement } from '@ember-formwright/test-support'
 
 const address = {
   type: 'object',
@@ -15,8 +15,7 @@ const address = {
   else: { properties: { postcode: { type: 'string', title: 'Postcode' } } },
 }
 
-const isRequired = (path: string) =>
-  document.querySelector(`[data-test-fw-field="${path}"] .fw-required`) !== null
+const isRequired = (path: string) => new SchemaFormHarness().field(path, FieldHarness).isRequired
 
 module('Integration | SchemaForm logic', function (hooks) {
   setupRenderingTest(hooks)
@@ -27,11 +26,11 @@ module('Integration | SchemaForm logic', function (hooks) {
     const ui = new SchemaFormHarness()
 
     assert.true(isRequired('zip'), 'then: zip is required for US')
-    assert.dom('[data-test-fw-field="postcode"]').doesNotExist()
+    await testElement('fw-field', 'postcode').should.be.absent()
 
     await ui.field('country').select('CA')
     assert.false(isRequired('zip'), 'zip is not required for CA')
-    assert.dom('[data-test-fw-field="postcode"]').exists('else: postcode shows')
+    await testElement('fw-field', 'postcode').should.not.be.absent() // else: postcode shows
   })
 
   test('dependentRequired and dependentSchemas follow the value of a property', async function (assert) {
@@ -49,14 +48,14 @@ module('Integration | SchemaForm logic', function (hooks) {
     await render(<template><SchemaForm @schema={{schema}} @model={{model}} /></template>)
 
     assert.false(isRequired('billingAddress'))
-    assert.dom('[data-test-fw-field="message"]').doesNotExist()
-    await fillIn('[data-test-fw-field="creditCard"] input', '4111')
+    await testElement('fw-field', 'message').should.be.absent()
+    await new SchemaFormHarness().field('creditCard').fillIn('4111')
     assert.true(isRequired('billingAddress'), 'a credit card needs a billing address')
-    await click('[data-test-fw-field="gift"] input')
-    assert.dom('[data-test-fw-field="message"]').exists('a gift shows the message field')
+    await new SchemaFormHarness().field('gift').check()
+    await testElement('fw-field', 'message').should.not.be.absent() // a gift shows the message field
   })
 
-  test('a oneOf with no discriminator gets a branch picker', async function (assert) {
+  test('a oneOf with no discriminator gets a branch picker', async function () {
     const schema = {
       type: 'object',
       properties: {
@@ -82,16 +81,16 @@ module('Integration | SchemaForm logic', function (hooks) {
     const model = { payment: { iban: 'DE89370400440532013000' } }
     await render(<template><SchemaForm @schema={{schema}} @model={{model}} /></template>)
 
-    assert.dom('[data-test-fw-branch="payment"]').exists('a picker for payment')
-    assert
-      .dom('[data-test-fw-branch="payment"] input[type="radio"]:checked')
-      .hasValue('1', 'the value matches the second branch, so the picker starts there')
-    assert.dom('[data-test-fw-field="iban"]').exists()
-    assert.dom('[data-test-fw-field="number"]').doesNotExist()
+    await testElement('fw-branch', 'payment').should.not.be.absent() // a picker for payment
+    const form = new SchemaFormHarness()
+    // The value matches the second branch, so the picker starts there.
+    await form.selectedBranch('payment').should.equal(1)
+    await testElement('fw-field', 'iban').should.not.be.absent()
+    await testElement('fw-field', 'number').should.be.absent()
 
-    await click('[data-test-fw-branch="payment"] input[type="radio"][value="0"]')
-    assert.dom('[data-test-fw-field="number"]').exists('the card fields show')
-    assert.dom('[data-test-fw-field="iban"]').doesNotExist()
+    await form.selectBranch('payment', 0)
+    await testElement('fw-field', 'number').should.not.be.absent() // the card fields show
+    await testElement('fw-field', 'iban').should.be.absent()
   })
 
   test('a model with no value for an object or a choice gets one, with no render error', async function (assert) {
@@ -113,11 +112,11 @@ module('Integration | SchemaForm logic', function (hooks) {
 
     assert.deepEqual(model['payment'], {})
     assert.deepEqual(model['address'], {})
-    assert.dom('[data-test-fw-field="number"]').exists('the first branch renders')
-    assert.dom('[data-test-fw-field="city"]').exists()
+    await testElement('fw-field', 'number').should.not.be.absent() // the first branch renders
+    await testElement('fw-field', 'city').should.not.be.absent()
   })
 
-  test('a oneOf with a const discriminator picks its branch from the value', async function (assert) {
+  test('a oneOf with a const discriminator picks its branch from the value', async function () {
     const schema = {
       type: 'object',
       properties: {
@@ -141,11 +140,11 @@ module('Integration | SchemaForm logic', function (hooks) {
     await render(<template><SchemaForm @schema={{schema}} @model={{model}} /></template>)
     const ui = new SchemaFormHarness()
 
-    assert.dom('[data-test-fw-branch]').doesNotExist('no picker: the kind field picks the branch')
-    assert.dom('[data-test-fw-field="number"]').exists()
+    await testElement('fw-branch').should.be.absent() // no picker: the kind field picks the branch
+    await testElement('fw-field', 'number').should.not.be.absent()
     await ui.field('payment.kind').select('bank')
-    assert.dom('[data-test-fw-field="iban"]').exists()
-    assert.dom('[data-test-fw-field="number"]').doesNotExist()
+    await testElement('fw-field', 'iban').should.not.be.absent()
+    await testElement('fw-field', 'number').should.be.absent()
   })
 
   test('x-formwright.rule hides, shows, enables and disables a field', async function (assert) {
@@ -171,12 +170,12 @@ module('Integration | SchemaForm logic', function (hooks) {
     await render(<template><SchemaForm @schema={{schema}} @model={{model}} /></template>)
     const ui = new SchemaFormHarness()
 
-    assert.dom('[data-test-fw-field="seats"]').doesNotExist()
+    await testElement('fw-field', 'seats').should.be.absent()
     assert
       .dom('[data-test-fw-field="notes"] textarea, [data-test-fw-field="notes"] input')
       .isDisabled()
     await ui.field('plan').select('team')
-    assert.dom('[data-test-fw-field="seats"]').exists()
+    await testElement('fw-field', 'seats').should.not.be.absent()
     assert
       .dom('[data-test-fw-field="notes"] textarea, [data-test-fw-field="notes"] input')
       .isNotDisabled()

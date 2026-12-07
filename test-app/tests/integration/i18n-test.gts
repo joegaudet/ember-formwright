@@ -1,17 +1,21 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render, click, fillIn, getRootElement, settled, triggerEvent } from '@ember/test-helpers'
+import { render, getRootElement, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { Form, type Message, type Translator } from '@ember-formwright/ember'
 import {
   FormHarness,
+  InputHarness,
   field,
   registerTranslator,
   pseudoTranslator,
+  testElement,
 } from '@ember-formwright/test-support'
 import { registerFileUploadControls } from '@ember-formwright/file-upload'
 import { FileUploadHarness } from '@ember-formwright/file-upload/test-support'
 import { registerTiptapControl } from '@ember-formwright/tiptap'
+import { RichTextHarness } from '@ember-formwright/tiptap/test-support'
+import { DatePickerHarness } from '@ember-formwright/power-calendar/test-support'
 import { registerPowerCalendarControls } from '@ember-formwright/power-calendar'
 
 registerFileUploadControls()
@@ -27,6 +31,9 @@ class Model {
 }
 
 class TestForm extends FormHarness {
+  @field(InputHarness) declare name: InputHarness
+  @field(RichTextHarness) declare body: RichTextHarness
+  @field(DatePickerHarness) declare departure: DatePickerHarness
   @field(FileUploadHarness) declare resume: FileUploadHarness
   @field(FileUploadHarness) declare attachments: FileUploadHarness
 }
@@ -110,23 +117,21 @@ module('Integration | i18n', function (hooks) {
         </Form>
       </template>,
     )
-    await fillIn('[data-test-fw-field="name"] input', '«Grace»')
-    assert.dom('[data-test-fw-commit]').exists('the confirm buttons are shown')
-    await triggerEvent(ui.attachments.dropzone, 'dragenter', {
-      dataTransfer: { files: [], types: ['Files'], items: [] },
-    })
-    assert.dom('[data-test-fw-field="attachments"] .fw-dropzone-text strong').exists()
+    await ui.name.fillIn('«Grace»')
+    await ui.name.part('commit').should.not.be.absent() // the confirm buttons are shown
+    await ui.attachments.dragEnter()
+    await ui.attachments.read('isDragging').should.be.true()
     assert.deepEqual(
       untranslated(),
       [],
       'while dragging: every built-in string goes through the translator',
     )
 
-    await triggerEvent(ui.attachments.dropzone, 'dragleave')
+    await ui.attachments.dragLeave()
     await ui.attachments.drop(exe('«setup».exe'))
-    assert.dom('[data-test-fw-file-rejected]').exists()
+    await testElement('fw-file-rejected').should.not.be.absent()
     await ui.attachments.select(pdf('«a».pdf'))
-    assert.dom('progress').exists('an upload is in flight')
+    await ui.attachments.read('progressLabel').should.not.be.undefined() // an upload is in flight
     assert.deepEqual(
       untranslated(),
       [],
@@ -135,7 +140,7 @@ module('Integration | i18n', function (hooks) {
 
     fail(undefined)
     await ui.attachments.waitForUploads()
-    assert.dom('[data-test-fw-retry]').exists('the upload failed')
+    await testElement('fw-retry').should.not.be.absent() // the upload failed
     assert.deepEqual(
       untranslated(),
       [],
@@ -143,7 +148,7 @@ module('Integration | i18n', function (hooks) {
     )
   })
 
-  test('the translator follows a tracked locale', async function (assert) {
+  test('the translator follows a tracked locale', async function () {
     const translator = new SwitchableTranslator()
     registerTranslator(translator)
     const model = new Model()
@@ -155,13 +160,13 @@ module('Integration | i18n', function (hooks) {
         </Form>
       </template>,
     )
-    assert.dom('[data-test-fw-submit]').hasText('⟦Śũƀɱĩţ⟧')
+    await testElement('fw-submit').should.readAs('⟦Śũƀɱĩţ⟧')
     translator.locale = 'fr'
     await settled()
-    assert.dom('[data-test-fw-submit]').hasText('fr:formwright.form.submit')
-    assert
-      .dom('[data-test-fw-tool="bold"]')
-      .hasAttribute('aria-label', 'fr:formwright.richText.bold')
+    await testElement('fw-submit').should.readAs('fr:formwright.form.submit')
+    await testElement('fw-tool', 'bold')
+      .attribute('aria-label')
+      .should.equal('fr:formwright.richText.bold')
   })
 
   test('an explicit argument wins over the translator', async function (assert) {
@@ -204,36 +209,33 @@ module('Integration | i18n', function (hooks) {
         </Form>
       </template>,
     )
-    assert.dom('[data-test-fw-submit]').hasText('Save')
-    assert.dom('[data-test-fw-reset]').hasText('Start over')
-    assert.dom('[data-test-fw-field="resume"] .fw-dropzone-prompt').hasText('Pick one')
-    assert
-      .dom('[data-test-fw-field="attachments"] .fw-dropzone-text')
-      .hasText('⟦Ćĥōōśē ƒĩĺēś⟧ or drag it in')
-    assert.dom('[data-test-fw-remove="«cv.pdf»"]').hasAttribute('aria-label', 'Delete «cv.pdf»')
-    assert.dom('.fw-rich-text-toolbar').hasAttribute('aria-label', 'Styles')
-    assert.dom('[data-test-fw-tool="bold"]').hasAttribute('aria-label', 'Strong')
-    assert.dom('[data-test-fw-tool="heading-2"]').hasAttribute('title', 'Title')
-    assert
-      .dom('[data-test-fw-tool="italic"]')
-      .hasAttribute('aria-label', '⟦Ĩţàĺĩć⟧', 'tools without a label still translate')
+    await testElement('fw-submit').should.readAs('Save')
+    await testElement('fw-reset').should.readAs('Start over')
+    await ui.resume.read('prompt').should.equal('Pick one')
+    await ui.attachments.read('dropText').should.equal('⟦Ćĥōōśē ƒĩĺēś⟧ or drag it in')
+    await testElement('fw-remove', '«cv.pdf»')
+      .attribute('aria-label')
+      .should.equal('Delete «cv.pdf»')
+    await ui.body.read('toolbarLabel').should.equal('Styles')
+    await testElement('fw-tool', 'bold').attribute('aria-label').should.equal('Strong')
+    await testElement('fw-tool', 'heading-2').attribute('title').should.equal('Title')
+    // Tools without a label still translate.
+    await testElement('fw-tool', 'italic').attribute('aria-label').should.equal('⟦Ĩţàĺĩć⟧')
 
-    await fillIn('[data-test-fw-field="name"] input', 'Grace')
-    assert.dom('[data-test-fw-commit]').hasAttribute('aria-label', 'Keep')
-    assert.dom('[data-test-fw-cancel]').hasAttribute('aria-label', 'Undo')
+    await ui.name.fillIn('Grace')
+    await testElement('fw-commit').attribute('aria-label').should.equal('Keep')
+    await testElement('fw-cancel').attribute('aria-label').should.equal('Undo')
 
-    await triggerEvent(ui.attachments.dropzone, 'dragenter', {
-      dataTransfer: { files: [], types: ['Files'], items: [] },
-    })
-    assert.dom('[data-test-fw-field="attachments"] .fw-dropzone-text').hasText('Let go')
-    await triggerEvent(ui.attachments.dropzone, 'dragleave')
+    await ui.attachments.dragEnter()
+    await ui.attachments.read('dropText').should.equal('Let go')
+    await ui.attachments.dragLeave()
     await ui.attachments.drop(exe('setup.exe'))
     assert.strictEqual(ui.attachments.rejected, 'Nope: setup.exe')
     await ui.attachments.select(pdf('a.pdf'))
-    assert.dom('progress').hasAttribute('aria-label', 'Sending a.pdf')
+    await ui.attachments.read('progressLabel').should.equal('Sending a.pdf')
     fail(new Error('Boom'))
     await ui.attachments.waitForUploads()
-    assert.dom('[data-test-fw-retry]').hasText('Again')
+    await testElement('fw-retry').should.readAs('Again')
   })
 
   test('without a translator, the strings are English', async function (assert) {
@@ -261,19 +263,15 @@ module('Integration | i18n', function (hooks) {
         </Form>
       </template>,
     )
-    assert.dom('[data-test-fw-submit]').hasText('Submit')
-    assert.dom('[data-test-fw-reset]').hasText('Reset')
-    assert.dom('[data-test-fw-field="resume"] .fw-dropzone-prompt').hasText('Choose a file')
-    assert
-      .dom('[data-test-fw-field="attachments"] .fw-dropzone-text')
-      .hasText('Choose files or drop here')
-    assert.dom('[data-test-fw-remove="cv.pdf"]').hasAttribute('aria-label', 'Remove cv.pdf')
-    assert.dom('.fw-rich-text-toolbar').hasAttribute('aria-label', 'Formatting')
-    assert.deepEqual(
-      [...getRootElement().querySelectorAll('[data-test-fw-tool]')].map(b =>
-        b.getAttribute('aria-label'),
-      ),
-      [
+    await testElement('fw-submit').should.readAs('Submit')
+    await testElement('fw-reset').should.readAs('Reset')
+    await ui.resume.read('prompt').should.equal('Choose a file')
+    await ui.attachments.read('dropText').should.equal('Choose files or drop here')
+    await testElement('fw-remove', 'cv.pdf').attribute('aria-label').should.equal('Remove cv.pdf')
+    await ui.body.read('toolbarLabel').should.equal('Formatting')
+    await ui.body
+      .read('toolLabels')
+      .should.eql([
         'Bold',
         'Italic',
         'Strikethrough',
@@ -284,27 +282,24 @@ module('Integration | i18n', function (hooks) {
         'Quote',
         'Undo',
         'Redo',
-      ],
-    )
-    assert.dom('.fw-date-picker').hasAttribute('aria-label', 'Departure: Pick')
+      ])
+    await ui.departure.controlAttribute('aria-label').should.equal('Departure: Pick')
 
-    await fillIn('[data-test-fw-field="name"] input', 'Grace')
-    assert.dom('[data-test-fw-commit]').hasAttribute('aria-label', 'Apply')
-    assert.dom('[data-test-fw-cancel]').hasAttribute('aria-label', 'Cancel')
+    await ui.name.fillIn('Grace')
+    await testElement('fw-commit').attribute('aria-label').should.equal('Apply')
+    await testElement('fw-cancel').attribute('aria-label').should.equal('Cancel')
 
-    await triggerEvent(ui.attachments.dropzone, 'dragenter', {
-      dataTransfer: { files: [], types: ['Files'], items: [] },
-    })
-    assert.dom('[data-test-fw-field="attachments"] .fw-dropzone-text').hasText('Drop to add')
-    await triggerEvent(ui.attachments.dropzone, 'dragleave')
+    await ui.attachments.dragEnter()
+    await ui.attachments.read('dropText').should.equal('Drop to add')
+    await ui.attachments.dragLeave()
     await ui.attachments.drop(exe('setup.exe'))
     assert.strictEqual(ui.attachments.rejected, 'Not an accepted type: setup.exe')
     await ui.attachments.select(pdf('a.pdf'))
-    assert.dom('progress').hasAttribute('aria-label', 'Uploading a.pdf')
+    await ui.attachments.read('progressLabel').should.equal('Uploading a.pdf')
     fail(undefined)
     await ui.attachments.waitForUploads()
-    assert.dom('[data-test-fw-retry]').hasText('Retry')
-    assert.dom('[data-test-fw-upload-error]').hasText('Upload failed')
-    await click('[data-test-fw-retry]')
+    await testElement('fw-retry').should.readAs('Retry')
+    await testElement('fw-upload-error').should.readAs('Upload failed')
+    await ui.attachments.retry('a.pdf')
   })
 })

@@ -52,6 +52,69 @@ export class FileUploadHarness extends FieldHarness {
       .trim()
   }
 
+  /** The prompt of the drop zone, e.g. "Choose a file". */
+  get prompt(): string | undefined {
+    return this.textOf('.fw-dropzone-prompt')
+  }
+
+  /** The text of the drop zone, e.g. "Choose files or drop here", or "Drop to add" in a drag. */
+  get dropText(): string | undefined {
+    return this.textOf('.fw-dropzone-text')
+  }
+
+  /** The `@accept` list that the drop zone shows. */
+  get acceptText(): string | undefined {
+    return this.textOf('.fw-dropzone-accept')
+  }
+
+  /** Whether files are dragged over the drop zone now. */
+  get isDragging(): boolean {
+    return this.element.querySelector('.fw-dropzone-body')?.hasAttribute('data-active') ?? false
+  }
+
+  /** The accessible name of the progress bar of an upload, e.g. "Uploading a.pdf". */
+  get progressLabel(): string | null | undefined {
+    return this.element.querySelector('progress')?.getAttribute('aria-label')
+  }
+
+  /** Whether a file has a remove button. Readonly and disabled fields show none. */
+  get canRemove(): boolean {
+    return this.element.querySelector('[data-test-fw-remove]') !== null
+  }
+
+  /** The size of the file with this name, as the list shows it, e.g. "2 kB". */
+  sizeOf(name: string): string | undefined {
+    return this.textOf(`[data-test-fw-file="${CSS.escape(name)}"] .fw-file-size`)
+  }
+
+  /** The kind of the file with this name, as the list shows it, e.g. "PDF". */
+  kindOf(name: string): string | undefined {
+    return this.textOf(`[data-test-fw-file="${CSS.escape(name)}"] .fw-file-kind`)
+  }
+
+  /** Drags files over the drop zone, without a drop. */
+  async dragEnter(...files: File[]): Promise<void> {
+    await triggerEvent(this.dropzone, 'dragenter', {
+      dataTransfer: { files, types: ['Files'], items: [] },
+    })
+  }
+
+  /** Drags the files out of the drop zone again. */
+  async dragLeave(): Promise<void> {
+    await triggerEvent(this.dropzone, 'dragleave')
+  }
+
+  /** Clicks the label of the drop zone, which opens the file picker. */
+  async clickDropzone(): Promise<void> {
+    const label = this.element.querySelector('.fw-dropzone-label')
+    if (!label) throw new Error(`Formwright harness: no drop zone label in field "${this.path}"`)
+    await click(label)
+  }
+
+  private textOf(selector: string): string | undefined {
+    return this.element.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim()
+  }
+
   private withState(state: string): string[] {
     return [...this.element.querySelectorAll(`[data-test-fw-upload-state="${state}"]`)].map(item =>
       item.getAttribute('data-test-fw-file')!,

@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { Form } from '@ember-formwright/ember'
-import { FormHarness, InputHarness, field, form } from '@ember-formwright/test-support'
+import { FormHarness, InputHarness, field, form, testElement } from '@ember-formwright/test-support'
 import { millworkAdapter } from '@ember-formwright/millwork'
 import type { ShapeArray } from '@millwork-ts/core'
 import { Shape, Value, field as mw, rawOf, shapeSchema } from '@millwork-ts/core'
@@ -79,7 +79,7 @@ module('Integration | millwork', function (hooks) {
           <f.Field @for="shipTo.city" @label="City" />
           <f.Field @for="items.0.sku" @label="SKU" />
         </Form>
-        <output>{{model.shipTo.city}}</output>
+        <output data-test-city>{{model.shipTo.city}}</output>
       </template>,
     )
 
@@ -92,7 +92,7 @@ module('Integration | millwork', function (hooks) {
 
     assert.strictEqual(model.shipTo.city, 'Delft')
     assert.strictEqual(model.items[0]!.sku, 'B-2')
-    assert.dom('output').hasText('Delft', 'other UI sees the edit')
+    await testElement('city').should.readAs('Delft') // other UI sees the edit
     assert.true(model.isDirty)
     assert.true(ui.isDirty)
     assert.deepEqual(
@@ -132,7 +132,7 @@ module('Integration | millwork', function (hooks) {
           <f.Field @for="billing.label" @label="Billing" />
           <f.Reset />
         </Form>
-        <output>{{model.shipTo.city}}</output>
+        <output data-test-city>{{model.shipTo.city}}</output>
       </template>,
     )
 
@@ -146,7 +146,7 @@ module('Integration | millwork', function (hooks) {
     assert.strictEqual(ui.name.value, 'Ada')
     assert.strictEqual(ui.city.value, 'Rotterdam')
     assert.strictEqual(ui.label.value, 'Home')
-    assert.dom('output').hasText('Rotterdam')
+    await testElement('city').should.readAs('Rotterdam')
   })
 
   test('a nested form over a nested shape rolls back only its path', async function (assert) {

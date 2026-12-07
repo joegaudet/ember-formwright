@@ -1,20 +1,9 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { click, find, render } from '@ember/test-helpers'
-import { FormHarness, InputHarness, SelectHarness, field } from '@ember-formwright/test-support'
+import { render } from '@ember/test-helpers'
 import ShipmentForm, { createModel } from 'docs-app/examples/form-states'
-
-class ShipmentHarness extends FormHarness {
-  static formName = 'shipment'
-  @field(SelectHarness) declare carrier: SelectHarness
-  @field(InputHarness) declare tracking: InputHarness
-
-  /** Picks a mode in the example's own switch, above the form. */
-  async setMode(mode: 'editable' | 'disabled' | 'readonly'): Promise<void> {
-    await click(find(`input[value="${mode}"]`)!)
-  }
-}
+import { ShipmentHarness } from 'docs-app/tests/harnesses/form-states'
 
 module('Example | form-states', function (hooks) {
   setupRenderingTest(hooks)

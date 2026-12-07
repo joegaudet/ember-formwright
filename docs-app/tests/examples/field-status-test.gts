@@ -1,24 +1,9 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { find, render } from '@ember/test-helpers'
-import { FormHarness, InputHarness, field } from '@ember-formwright/test-support'
+import { render } from '@ember/test-helpers'
 import AccountForm, { createModel } from 'docs-app/examples/field-status'
-
-class AccountHarness extends FormHarness {
-  static formName = 'account'
-  @field(InputHarness) declare username: InputHarness
-
-  /** The badge the example's layout shows beside the field. */
-  get badge(): string | undefined {
-    return find('.status-badge')?.textContent?.trim()
-  }
-
-  /** The example's status line, with the badge and its explanation. */
-  get statusLine(): string | undefined {
-    return find('.status')?.textContent?.replace(/\s+/g, ' ').trim()
-  }
-}
+import { AccountHarness } from 'docs-app/tests/harnesses/field-status'
 
 module('Example | field-status', function (hooks) {
   setupRenderingTest(hooks)

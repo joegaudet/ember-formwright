@@ -1,10 +1,10 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render, click, settled, triggerKeyEvent, waitUntil } from '@ember/test-helpers'
+import { render, settled, triggerKeyEvent, waitUntil } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Form, type ErrorMap } from '@ember-formwright/ember'
-import { FormHarness, field } from '@ember-formwright/test-support'
+import { FormHarness, field, testElement } from '@ember-formwright/test-support'
 import { registerPowerSelectControls } from '@ember-formwright/power-select'
 import { PowerSelectHarness } from '@ember-formwright/power-select/test-support'
 
@@ -66,17 +66,16 @@ module('Integration | power-select', function (hooks) {
       </template>,
     )
 
-    const trigger = ui.owner.trigger
-    assert.dom('[data-test-fw-field="owner"] label').hasAttribute('for', trigger.id)
-    assert.dom(trigger).hasClass('ember-power-select-trigger')
-    assert.dom(trigger).hasAttribute('aria-label', 'Owner')
-    assert.dom(trigger).hasAttribute('aria-required', 'true')
-    assert.dom(trigger).hasAttribute('aria-describedby', `${trigger.id}-hint`)
-    assert
-      .dom('[data-test-fw-field="owner"] [data-test-fw-control]')
-      .hasAttribute('data-test-fw-control', 'power-select')
-      .hasAttribute('data-fw-name', 'form.owner')
-    assert.dom(trigger).hasText('Pick someone')
+    const owner = ui.owner
+    const trigger = owner.trigger
+    await owner.part('label').attribute('for').should.equal(trigger.id)
+    assert.true(trigger.classList.contains('ember-power-select-trigger'))
+    await owner.controlAttribute('aria-label').should.equal('Owner')
+    await owner.controlAttribute('aria-required').should.equal('true')
+    await owner.controlAttribute('aria-describedby').should.equal(`${trigger.id}-hint`)
+    await owner.part('control').attribute('data-test-fw-control').should.equal('power-select')
+    await owner.part('control').attribute('data-fw-name').should.equal('form.owner')
+    assert.strictEqual(trigger.textContent?.trim(), 'Pick someone')
 
     assert.deepEqual(await ui.owner.options(), ['Ada Lovelace', 'Grace Hopper', 'Alan Turing'])
     await ui.owner.select('Grace Hopper')
@@ -131,7 +130,7 @@ module('Integration | power-select', function (hooks) {
       </template>,
     )
 
-    assert.dom('[data-test-fw-field="owner"] [data-test-user]').hasText('Ada Lovelace')
+    await testElement('user').should.readAs('Ada Lovelace')
     await ui.owner.search('tur')
     assert.deepEqual(await ui.owner.options(), ['Alan Turing'])
     await ui.owner.select('Alan Turing')
@@ -170,7 +169,7 @@ module('Integration | power-select', function (hooks) {
     assert.deepEqual(task.watchers, [])
   })
 
-  test('disabled and readonly disable the trigger', async function (assert) {
+  test('disabled and readonly disable the trigger', async function () {
     const task = new Task()
 
     await render(
@@ -184,10 +183,9 @@ module('Integration | power-select', function (hooks) {
       </template>,
     )
 
-    assert.dom(ui.owner.trigger).hasAttribute('aria-disabled', 'true')
-    assert
-      .dom('[data-test-fw-form="other"] .ember-power-select-trigger')
-      .hasAttribute('aria-disabled', 'true')
+    await ui.owner.controlAttribute('aria-disabled').should.equal('true')
+    const other = new TaskForm('other')
+    await other.watchers.controlAttribute('aria-disabled').should.equal('true')
   })
 
   test('async search: options come from @search, and @format shows the value inline', async function (assert) {
@@ -214,7 +212,7 @@ module('Integration | power-select', function (hooks) {
 
     assert.strictEqual(ui.owner.displayText, 'Ada Lovelace')
     await ui.owner.edit()
-    assert.dom(ui.owner.trigger).isFocused('editing focuses the trigger')
+    await ui.owner.read('isFocused').should.be.true() // editing focuses the trigger
     await ui.owner.search('grace')
     assert.deepEqual(await ui.owner.options(), ['Grace Hopper'])
     await ui.owner.select('Grace Hopper')
@@ -298,12 +296,12 @@ module('Integration | power-select', function (hooks) {
     )
 
     await ui.owner.edit()
-    const popover = ui.owner.element.querySelector<HTMLElement>('[popover]')!
+    const popover = ui.owner.popover.element
     assert.true(popover.matches(':popover-open'))
-    assert.dom(ui.owner.trigger).isFocused()
+    await ui.owner.read('isFocused').should.be.true()
 
-    await click(ui.owner.trigger)
-    assert.dom('.ember-power-select-dropdown', popover).exists('the dropdown is inside the popover')
+    await ui.owner.clickControl()
+    assert.true(popover.contains(ui.owner.dropdown), 'the dropdown is inside the popover')
 
     await ui.owner.select('Alan Turing')
     assert.true(popover.matches(':popover-open'), 'choosing an option does not close the callout')
@@ -340,7 +338,7 @@ module('Integration | power-select', function (hooks) {
     await triggerKeyEvent(trigger, 'keydown', 'Enter')
     assert.deepEqual(ui.owner.selected, ['Grace Hopper'], 'Enter chooses the highlighted option')
     assert.strictEqual(task.owner, null, 'Enter does not commit the field')
-    assert.dom('[data-test-fw-commit]').exists('the choice waits for confirm')
+    await testElement('fw-commit').should.not.be.absent() // the choice waits for confirm
 
     await triggerKeyEvent(trigger, 'keydown', 'ArrowDown')
     assert.true(ui.owner.isOpen)
@@ -383,7 +381,7 @@ module('Integration | power-select', function (hooks) {
     await triggerKeyEvent(trigger, 'keydown', 'ArrowDown')
     await triggerKeyEvent(trigger, 'keydown', 'Enter')
     assert.strictEqual(task.owner, null, 'not committed')
-    assert.dom(ui.owner.trigger).exists('still editing')
+    assert.true(ui.owner.trigger.isConnected, 'still editing')
     await triggerKeyEvent(trigger, 'keydown', 'Enter')
     assert.strictEqual(task.owner, USERS[0], 'Enter on the closed trigger commits')
     assert.strictEqual(ui.owner.displayText, 'Ada Lovelace')
@@ -420,8 +418,8 @@ module('Integration | power-select', function (hooks) {
     await a11yAudit()
     await ui.submit()
     await waitUntil(() => ui.owner.isInvalid)
-    assert.dom(ui.owner.trigger).hasAttribute('aria-invalid', 'true')
-    assert.dom(ui.watchers.trigger).hasAttribute('aria-invalid', 'true')
+    await ui.owner.controlAttribute('aria-invalid').should.equal('true')
+    await ui.watchers.controlAttribute('aria-invalid').should.equal('true')
     assert.deepEqual(ui.owner.errors, ['Pick an owner'])
     await a11yAudit()
 

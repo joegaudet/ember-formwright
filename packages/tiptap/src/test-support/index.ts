@@ -53,6 +53,23 @@ export class RichTextHarness extends FieldHarness {
     )
   }
 
+  /** The accessible name of the toolbar, e.g. "Formatting". */
+  get toolbarLabel(): string | null | undefined {
+    return this.element.querySelector('[role="toolbar"]')?.getAttribute('aria-label')
+  }
+
+  /** The number of button groups in the toolbar. */
+  get toolGroupCount(): number {
+    return this.element.querySelectorAll('.fw-rich-text-group').length
+  }
+
+  /** The accessible name of each toolbar button, in order. */
+  get toolLabels(): (string | null)[] {
+    return [...this.element.querySelectorAll('[data-test-fw-tool]')].map(button =>
+      button.getAttribute('aria-label'),
+    )
+  }
+
   /** Replaces the document, as pasting over all of it would; the cursor ends up at the end. */
   async setContent(html: string): Promise<void> {
     this.editor.chain().setContent(html).focus('end').run()

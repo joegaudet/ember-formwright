@@ -1,6 +1,7 @@
 import { module, test } from 'qunit'
+import { RadioHarness, testElement } from '@ember-formwright/test-support'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render, settled, click } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { Form, type ErrorMap } from '@ember-formwright/ember'
 import { TestForm } from 'test-app/tests/helpers/test-form'
@@ -50,7 +51,7 @@ module('Integration | review fixes', function (hooks) {
 
     holder.user = grace
     await settled()
-    assert.dom('[data-test-dirty]').hasText('clean')
+    await testElement('dirty').should.readAs('clean')
     await ui.name.fillIn('Hopper')
     await ui.reset()
     assert.strictEqual(grace.name, 'Grace')
@@ -74,7 +75,7 @@ module('Integration | review fixes', function (hooks) {
       </template>,
     )
 
-    const input = document.querySelector<HTMLInputElement>('[data-test-fw-field="name"] input')!
+    const input = ui.name.control as HTMLInputElement
     for (const value of ['b', 'bc', 'bcd']) {
       input.value = value
       input.dispatchEvent(new Event('input', { bubbles: true }))
@@ -82,7 +83,7 @@ module('Integration | review fixes', function (hooks) {
     await settled()
     assert.strictEqual(sent.at(-1), 'bcd', 'the last value is saved')
     assert.true(sent.length <= 2, 'changes during a save coalesce into one more save')
-    assert.dom('[data-test-dirty]').hasText('clean')
+    await testElement('dirty').should.readAs('clean')
   })
 
   test('a second submit during async validation is ignored', async function (assert) {
@@ -102,13 +103,13 @@ module('Integration | review fixes', function (hooks) {
       </template>,
     )
 
-    void click('[data-test-fw-submit]')
-    void click('[data-test-fw-submit]')
+    void ui.part('submit').click()
+    void ui.part('submit').click()
     await settled()
     assert.strictEqual(saves, 1)
   })
 
-  test('readonly blocks option controls too', async function (assert) {
+  test('readonly blocks option controls too', async function () {
     const model = { size: 's' as string | null, sizes: ['s'], pick: 's' }
 
     await render(
@@ -139,9 +140,9 @@ module('Integration | review fixes', function (hooks) {
       </template>,
     )
 
-    assert.dom('select').isDisabled()
-    assert.dom('[data-test-fw-field="pick"] [data-test-fw-option="m"]').isDisabled()
-    assert.dom('[data-test-fw-field="sizes"] [data-test-fw-option="m"]').isDisabled()
+    await ui.size.read('isDisabled').should.be.true()
+    await ui.field('pick', RadioHarness).isOptionDisabled('m').should.be.true()
+    await ui.sizes.isOptionDisabled('m').should.be.true()
   })
 
   test('errors with no field to show them appear in <f.Errors>', async function (assert) {
@@ -182,7 +183,7 @@ module('Integration | review fixes', function (hooks) {
     assert.strictEqual((childFailure as Error)?.message, 'nope')
   })
 
-  test('Field forwards @currency, @locale, @maxLength and @showCount', async function (assert) {
+  test('Field forwards @currency, @locale, @maxLength and @showCount', async function () {
     const model = { price: 5 as number | null, bio: 'hi' }
 
     await render(
@@ -206,12 +207,8 @@ module('Integration | review fixes', function (hooks) {
       </template>,
     )
 
-    assert.true(
-      document
-        .querySelector<HTMLInputElement>('[data-test-fw-field="price"] input')!
-        .value.includes('€'),
-    )
-    assert.dom('[data-test-fw-count]').hasText('2 / 10')
+    await ui.price.read('value').should.include('€')
+    await ui.bio.read('characterCount').should.equal('2 / 10')
   })
 
   test('saving updates the baseline of fields that are not rendered', async function (assert) {
