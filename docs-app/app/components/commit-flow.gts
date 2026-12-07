@@ -1,14 +1,97 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
-import { fn } from '@ember/helper'
+import { Enum, is } from '@real-enums/core'
+import { Button, ToggleGroup } from '@ember-joinery/ember'
 import { FormStatus } from '@ember-formwright/ember'
 
-type Mode = 'form' | 'inline'
-type Layer = 'default' | 'warp-drive' | 'changeset'
-type Scenario = 'commit' | 'rollback' | 'invalid' | 'failed'
-type LaneName = 'field' | 'draft' | 'pending' | 'saved'
-type Press = 'submit' | 'reset' | 'commit' | 'cancel'
+/** A field in a form, or an inline field. */
+class Mode extends Enum {
+  static Form = Mode.of('form')
+  static Inline = Mode.of('inline')
+
+  @is() declare isInline: boolean
+}
+
+/** The data layer under the form. `title` is the name on its button. */
+class Layer extends Enum {
+  constructor(
+    value: string,
+    readonly title: string,
+  ) {
+    super(value)
+  }
+
+  static Default = Layer.of('default', 'Default')
+  static WarpDrive = Layer.of('warp-drive', 'WarpDrive')
+  static Changeset = Layer.of('changeset', 'ember-changeset')
+
+  @is() declare isDefault: boolean
+
+  /** The value, typed as one of the members' values, to index a `ByLayer`. */
+  get key(): LayerKey {
+    return this.value as LayerKey
+  }
+}
+
+/** What the walk-through shows. `title` is the name on its button. */
+class Scenario extends Enum {
+  constructor(
+    value: string,
+    readonly title: string,
+  ) {
+    super(value)
+  }
+
+  static Commit = Scenario.of('commit', 'Save')
+  static Rollback = Scenario.of('rollback', 'Roll back')
+  static Invalid = Scenario.of('invalid', 'Invalid')
+  static Failed = Scenario.of('failed', 'Save fails')
+}
+
+/** Where the value can be: a lane of the diagram. */
+class Lane extends Enum {
+  static Field = Lane.of('field')
+  static Draft = Lane.of('draft')
+  static Pending = Lane.of('pending')
+  static Saved = Lane.of('saved')
+
+  @is() declare isPending: boolean
+
+  /** The value, typed as one of the members' values, to index a `ByLane`. */
+  get key(): LaneKey {
+    return this.value as LaneKey
+  }
+}
+
+/** The button of the drawn form that a step presses. */
+class Press extends Enum {
+  static Submit = Press.of('submit')
+  static Reset = Press.of('reset')
+  static Commit = Press.of('commit')
+  static Cancel = Press.of('cancel')
+
+  @is() declare isSubmit: boolean
+  @is() declare isReset: boolean
+  @is() declare isCommit: boolean
+  @is() declare isCancel: boolean
+}
+
+const MODES: Mode[] = Mode.values
+const LAYERS: Layer[] = Layer.values
+const SCENARIOS: Scenario[] = Scenario.values
+
+type LayerKey =
+  typeof Layer.Default.value | typeof Layer.WarpDrive.value | typeof Layer.Changeset.value
+type LaneKey =
+  | typeof Lane.Field.value
+  | typeof Lane.Draft.value
+  | typeof Lane.Pending.value
+  | typeof Lane.Saved.value
+/** A text for each data layer, by the value of the layer. */
+type ByLayer = Record<LayerKey, string>
+/** A value for each lane, by the value of the lane. */
+type ByLane = Partial<Record<LaneKey, string>>
 
 /** One moment of the walk-through: where the value is, what the form's status is, what the UI shows. */
 interface Step {
@@ -16,10 +99,10 @@ interface Step {
   /** `f.state.status` after this step. */
   status: FormStatus
   /** Where the value is; a missing lane is empty. */
-  values: Partial<Record<LaneName, string>>
+  values: ByLane
   /** The lanes a value just moved between, for the arrow. */
-  from?: LaneName
-  to?: LaneName
+  from?: Lane
+  to?: Lane
   /** What the drawn controls show. */
   ui: {
     text: string
@@ -27,9 +110,9 @@ interface Step {
     typing?: boolean
     press?: Press
     busy?: boolean
-    error?: Partial<Record<Layer, string>>
+    error?: Partial<ByLayer>
   }
-  caption: Record<Layer, string>
+  caption: ByLayer
 }
 
 const OLD = 'Ada'
@@ -39,7 +122,7 @@ const BLANK = '“”'
 const REQUIRED = 'Name is required'
 
 const shown = (value: string) => (value === '' ? BLANK : value)
-const same = (text: string): Record<Layer, string> => ({
+const same = (text: string): ByLayer => ({
   default: text,
   'warp-drive': text,
   changeset: text,
@@ -57,7 +140,7 @@ const start: Step = {
   },
 }
 
-function writes(value: string): Record<Layer, string> {
+function writes(value: string): ByLayer {
   return {
     default: `The adapter writes set(model, 'name', '${value}'). The model changes at once and differs from its baseline, so the form is dirty.`,
     'warp-drive': `The adapter writes record.name = '${value}'. The record is dirty, and anything else showing it already sees the change.`,
@@ -70,8 +153,8 @@ const type = (value: string): Step => ({
   action: `Type “${value}”`,
   status: FormStatus.Dirty,
   values: { field: shown(value), pending: shown(value), saved: OLD },
-  from: 'field',
-  to: 'pending',
+  from: Lane.Field,
+  to: Lane.Pending,
   ui: { text: value, typing: true },
   caption: writes(value),
 })
@@ -81,8 +164,8 @@ const draft = (value: string): Step => ({
   action: `Click ${OLD}, type “${value}”`,
   status: FormStatus.Clean,
   values: { field: shown(value), draft: shown(value), saved: OLD },
-  from: 'field',
-  to: 'draft',
+  from: Lane.Field,
+  to: Lane.Draft,
   ui: { text: value, editing: true, typing: true },
   caption: {
     default: `Inline, the field keeps a draft. Nothing reaches the model, so the form is still clean.`,
@@ -95,22 +178,22 @@ const commit = (value: string): Step => ({
   action: 'Commit (✓ or Enter)',
   status: FormStatus.Dirty,
   values: { field: shown(value), pending: shown(value), saved: OLD },
-  from: 'draft',
-  to: 'pending',
-  ui: { text: value, press: 'commit' },
+  from: Lane.Draft,
+  to: Lane.Pending,
+  ui: { text: value, press: Press.Commit },
   caption: writes(value),
 })
 
 const edit = (mode: Mode, value: string): Step[] =>
-  mode === 'inline' ? [draft(value), commit(value)] : [type(value)]
+  mode.isInline ? [draft(value), commit(value)] : [type(value)]
 
 const submitting: Step = {
   action: 'Submit',
   status: FormStatus.Submitting,
   values: { field: NEW, pending: NEW, saved: OLD },
-  from: 'pending',
-  to: 'saved',
-  ui: { text: NEW, press: 'submit', busy: true },
+  from: Lane.Pending,
+  to: Lane.Saved,
+  ui: { text: NEW, press: Press.Submit, busy: true },
   caption: {
     default: `Valid, so the form calls model.save() (or @onSubmit). Submit is busy, and a second submit joins this one.`,
     'warp-drive': `Valid, so the form calls record.save(). Submit is busy, and a second submit joins this one.`,
@@ -122,8 +205,8 @@ const saved: Step = {
   action: 'Saved',
   status: FormStatus.Clean,
   values: { field: NEW, saved: NEW },
-  from: 'pending',
-  to: 'saved',
+  from: Lane.Pending,
+  to: Lane.Saved,
   ui: { text: NEW },
   caption: {
     default: `Saved. The form records ${NEW} as the new baseline, so it is clean again.`,
@@ -136,8 +219,8 @@ const failed: Step = {
   action: 'The save fails',
   status: FormStatus.Dirty,
   values: { field: NEW, pending: NEW, saved: OLD },
-  from: 'saved',
-  to: 'pending',
+  from: Lane.Saved,
+  to: Lane.Pending,
   ui: { text: NEW, error: { 'warp-drive': 'Name is taken' } },
   caption: {
     default: `The save rejects. The model still holds ${NEW} and the baseline is still ${OLD}, so the form stays dirty: retry, or Reset.`,
@@ -150,7 +233,7 @@ const invalid: Step = {
   action: 'Submit',
   status: FormStatus.Invalid,
   values: { field: BLANK, pending: BLANK, saved: OLD },
-  ui: { text: '', press: 'submit', error: same(REQUIRED) },
+  ui: { text: '', press: Press.Submit, error: same(REQUIRED) },
   caption: {
     default: `Submit runs the @validator first. It fails, so nothing saves: the error shows on its field, which gets focus.`,
     'warp-drive': `Submit runs the @validator before record.save(). It fails, so nothing reaches the server.`,
@@ -175,9 +258,9 @@ const reset: Step = {
   action: 'Reset',
   status: FormStatus.Clean,
   values: { field: OLD, saved: OLD },
-  from: 'pending',
-  to: 'field',
-  ui: { text: OLD, press: 'reset' },
+  from: Lane.Pending,
+  to: Lane.Field,
+  ui: { text: OLD, press: Press.Reset },
   caption: {
     default: `Native rollback: the form writes each field's baseline, ${OLD}, back to the model with set(). No data layer needed.`,
     'warp-drive': `Reset calls record.rollbackAttributes(): every attribute goes back to its last saved value.`,
@@ -189,28 +272,33 @@ const cancel: Step = {
   action: 'Cancel (✕ or Esc)',
   status: FormStatus.Clean,
   values: { field: OLD, saved: OLD },
-  from: 'draft',
-  to: 'field',
-  ui: { text: OLD, press: 'cancel' },
+  from: Lane.Draft,
+  to: Lane.Field,
+  ui: { text: OLD, press: Press.Cancel },
   caption: same(`Cancel drops the draft before anything is written. The form never left clean.`),
 }
 
 function stepsFor(mode: Mode, scenario: Scenario): Step[] {
-  switch (scenario) {
-    case 'commit':
-      return [start, ...edit(mode, NEW), submitting, saved]
-    case 'rollback':
-      return mode === 'inline'
+  return Scenario.match(scenario)
+    .when([Scenario.Commit], () => [start, ...edit(mode, NEW), submitting, saved])
+    .when([Scenario.Rollback], () =>
+      mode.isInline
         ? [start, draft(NEW), cancel, ...edit(mode, NEW), reset]
-        : [start, type(NEW), reset]
-    case 'invalid':
-      return [start, ...edit(mode, ''), invalid, ...fix(mode), submitting, saved]
-    case 'failed':
-      return [start, ...edit(mode, NEW), submitting, failed]
-  }
+        : [start, type(NEW), reset],
+    )
+    .when([Scenario.Invalid], () => [
+      start,
+      ...edit(mode, ''),
+      invalid,
+      ...fix(mode),
+      submitting,
+      saved,
+    ])
+    .when([Scenario.Failed], () => [start, ...edit(mode, NEW), submitting, failed])
+    .exhaustive()
 }
 
-const LANES: Record<Layer, Record<'pending' | 'saved', string>> = {
+const LANES: Record<LayerKey, { pending: string; saved: string }> = {
   default: { pending: 'Model', saved: 'Baseline (last save)' },
   'warp-drive': { pending: 'Record (unsaved)', saved: 'Server' },
   changeset: { pending: 'Changeset', saved: 'Model' },
@@ -218,7 +306,6 @@ const LANES: Record<Layer, Record<'pending' | 'saved', string>> = {
 
 const PLAY_EVERY_MS = 2200
 
-const eq = (a: unknown, b: unknown) => a === b
 /** One item keyed by step, so its element is re-created (and re-animated) on every step. */
 const keyed = (key: string) => [key]
 
@@ -228,9 +315,9 @@ const keyed = (key: string) => [key]
  * ember-changeset changeset.
  */
 export class CommitFlow extends Component {
-  @tracked mode: Mode = 'form'
-  @tracked layer: Layer = 'default'
-  @tracked scenario: Scenario = 'commit'
+  @tracked mode: Mode = Mode.Form
+  @tracked layer: Layer = Layer.Default
+  @tracked scenario: Scenario = Scenario.Commit
   @tracked index = 0
   timer?: ReturnType<typeof setTimeout>
 
@@ -263,28 +350,27 @@ export class CommitFlow extends Component {
 
   get lanes() {
     const step = this.step
-    const names: LaneName[] =
-      this.mode === 'inline'
-        ? ['field', 'draft', 'pending', 'saved']
-        : ['field', 'pending', 'saved']
-    const labels: Record<LaneName, string> = {
+    const lanes: Lane[] = this.mode.isInline
+      ? [Lane.Field, Lane.Draft, Lane.Pending, Lane.Saved]
+      : [Lane.Field, Lane.Pending, Lane.Saved]
+    const labels: Record<LaneKey, string> = {
       field: 'Field',
       draft: 'Inline draft',
-      ...LANES[this.layer],
+      ...LANES[this.layer.key],
     }
-    return names.map((name, i) => {
-      const next = names[i + 1]
-      const forward = step.from === name && step.to === next
-      const back = step.to === name && step.from === next
+    return lanes.map((lane, i) => {
+      const next = lanes[i + 1]
+      const forward = step.from === lane && step.to === next
+      const back = step.to === lane && step.from === next
       return {
-        name,
-        label: labels[name],
+        name: lane.value,
+        label: labels[lane.key],
         // By default the "pending" lane is the model itself, so it always holds a value.
         value:
-          this.layer === 'default' && name === 'pending'
+          this.layer.isDefault && lane.isPending
             ? (step.values.pending ?? step.values.saved)
-            : step.values[name],
-        active: step.from === name || step.to === name,
+            : step.values[lane.key],
+        active: step.from === lane || step.to === lane,
         arrow: next === undefined ? null : forward ? 'forward' : back ? 'back' : 'idle',
       }
     })
@@ -292,24 +378,24 @@ export class CommitFlow extends Component {
 
   get ui() {
     const { text, editing, typing, press, busy, error } = this.step.ui
-    const inline = this.mode === 'inline'
+    const inline = this.mode.isInline
     return {
       text,
       typing,
       busy,
       inline,
-      error: error?.[this.layer],
+      error: error?.[this.layer.key],
       // A form's field is always an input; an inline field only while it's open, or invalid.
       editing: !inline || Boolean(editing) || this.step.status.isInvalid,
-      submit: press === 'submit',
-      reset: press === 'reset',
+      submit: press?.isSubmit ?? false,
+      reset: press?.isReset ?? false,
       // Commit and cancel close the inline editor; a badge shows which one was pressed.
-      pressed: press === 'commit' ? '✓' : press === 'cancel' ? '✕' : null,
+      pressed: press?.isCommit ? '✓' : press?.isCancel ? '✕' : null,
     }
   }
 
   get caption(): string {
-    return this.step.caption[this.layer]
+    return this.step.caption[this.layer.key]
   }
 
   get position(): string {
@@ -324,18 +410,22 @@ export class CommitFlow extends Component {
     return this.index === this.steps.length - 1
   }
 
-  setMode = (mode: Mode) => {
-    this.mode = mode
+  // A single toggle group gives '' when the pressed item is pressed again: keep the setting.
+  setMode = (value: string) => {
+    const mode = Mode.valueFor(value)
+    if (mode) this.mode = mode
     this.restart()
   }
 
-  setLayer = (layer: Layer) => {
-    this.layer = layer
+  setLayer = (value: string) => {
+    const layer = Layer.valueFor(value)
+    if (layer) this.layer = layer
     this.restart()
   }
 
-  setScenario = (scenario: Scenario) => {
-    this.scenario = scenario
+  setScenario = (value: string) => {
+    const scenario = Scenario.valueFor(value)
+    if (scenario) this.scenario = scenario
     this.restart()
   }
 
@@ -378,66 +468,57 @@ export class CommitFlow extends Component {
   <template>
     <figure class="flow">
       <div class="flow-controls">
-        <div class="flow-toggle" role="group" aria-label="Data layer">
-          <button
-            type="button"
-            aria-pressed={{if (eq this.layer "default") "true" "false"}}
-            data-test-flow-layer="default"
-            {{on "click" (fn this.setLayer "default")}}
-          >Default</button>
-          <button
-            type="button"
-            aria-pressed={{if (eq this.layer "warp-drive") "true" "false"}}
-            data-test-flow-layer="warp-drive"
-            {{on "click" (fn this.setLayer "warp-drive")}}
-          >WarpDrive</button>
-          <button
-            type="button"
-            aria-pressed={{if (eq this.layer "changeset") "true" "false"}}
-            data-test-flow-layer="changeset"
-            {{on "click" (fn this.setLayer "changeset")}}
-          >ember-changeset</button>
-        </div>
-        <div class="flow-toggle" role="group" aria-label="Mode">
-          <button
-            type="button"
-            aria-pressed={{if (eq this.mode "form") "true" "false"}}
-            data-test-flow-mode="form"
-            {{on "click" (fn this.setMode "form")}}
-          >Form</button>
-          <button
-            type="button"
-            aria-pressed={{if (eq this.mode "inline") "true" "false"}}
-            data-test-flow-mode="inline"
-            {{on "click" (fn this.setMode "inline")}}
-          >Inline</button>
-        </div>
-        <div class="flow-toggle" role="group" aria-label="Scenario">
-          <button
-            type="button"
-            aria-pressed={{if (eq this.scenario "commit") "true" "false"}}
-            data-test-flow-scenario="commit"
-            {{on "click" (fn this.setScenario "commit")}}
-          >Save</button>
-          <button
-            type="button"
-            aria-pressed={{if (eq this.scenario "rollback") "true" "false"}}
-            data-test-flow-scenario="rollback"
-            {{on "click" (fn this.setScenario "rollback")}}
-          >Roll back</button>
-          <button
-            type="button"
-            aria-pressed={{if (eq this.scenario "invalid") "true" "false"}}
-            data-test-flow-scenario="invalid"
-            {{on "click" (fn this.setScenario "invalid")}}
-          >Invalid</button>
-          <button
-            type="button"
-            aria-pressed={{if (eq this.scenario "failed") "true" "false"}}
-            data-test-flow-scenario="failed"
-            {{on "click" (fn this.setScenario "failed")}}
-          >Save fails</button>
-        </div>
+        <ToggleGroup
+          @type="single"
+          @variant="outline"
+          @size="sm"
+          @spacing={{0}}
+          @value={{this.layer.value}}
+          @onValueChange={{this.setLayer}}
+          class="flow-toggle"
+          aria-label="Data layer"
+          as |g|
+        >
+          {{#each LAYERS as |layer|}}
+            <g.Item @value={{layer.value}} data-test-flow-layer={{layer.value}}>
+              {{layer.title}}
+            </g.Item>
+          {{/each}}
+        </ToggleGroup>
+        <ToggleGroup
+          @type="single"
+          @variant="outline"
+          @size="sm"
+          @spacing={{0}}
+          @value={{this.mode.value}}
+          @onValueChange={{this.setMode}}
+          class="flow-toggle"
+          aria-label="Mode"
+          as |g|
+        >
+          {{#each MODES as |mode|}}
+            <g.Item @value={{mode.value}} data-test-flow-mode={{mode.value}}>
+              {{mode.label}}
+            </g.Item>
+          {{/each}}
+        </ToggleGroup>
+        <ToggleGroup
+          @type="single"
+          @variant="outline"
+          @size="sm"
+          @spacing={{0}}
+          @value={{this.scenario.value}}
+          @onValueChange={{this.setScenario}}
+          class="flow-toggle"
+          aria-label="Scenario"
+          as |g|
+        >
+          {{#each SCENARIOS as |scenario|}}
+            <g.Item @value={{scenario.value}} data-test-flow-scenario={{scenario.value}}>
+              {{scenario.title}}
+            </g.Item>
+          {{/each}}
+        </ToggleGroup>
       </div>
 
       {{! A drawing of the form's controls; the caption says the same thing in words. }}
@@ -518,19 +599,21 @@ export class CommitFlow extends Component {
       </figcaption>
 
       <div class="flow-steps">
-        <button type="button" data-test-flow-play {{on "click" this.play}}>Play</button>
-        <button
-          type="button"
+        <Button @size="sm" data-test-flow-play {{on "click" this.play}}>Play</Button>
+        <Button
+          @variant="outline"
+          @size="sm"
           disabled={{this.isFirst}}
           data-test-flow-back
           {{on "click" this.back}}
-        >Back</button>
-        <button
-          type="button"
+        >Back</Button>
+        <Button
+          @variant="outline"
+          @size="sm"
           disabled={{this.isLast}}
           data-test-flow-next
           {{on "click" this.next}}
-        >Next</button>
+        >Next</Button>
       </div>
     </figure>
   </template>

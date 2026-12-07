@@ -15,8 +15,8 @@ module('Integration | CommitFlow', function (hooks) {
   })
 
   test('starts on the default data layer, in a form, clean', async function () {
-    await flow.setting('layer', 'default').attribute('aria-pressed').should.equal('true')
-    await flow.setting('mode', 'form').attribute('aria-pressed').should.equal('true')
+    await flow.setting('layer', 'default').attribute('aria-checked').should.equal('true')
+    await flow.setting('mode', 'form').attribute('aria-checked').should.equal('true')
     await flow.current.should.readAs('Clean')
     await flow.status.text().should.include("status: 'clean'")
     await flow.lane('draft').should.be.absent() // no draft outside inline mode

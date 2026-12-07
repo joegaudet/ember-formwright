@@ -1,18 +1,34 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
-import { fn } from '@ember/helper'
+import { Button, NativeSelect, Tabs, ToggleGroup } from '@ember-joinery/ember'
 import { htmlSafe } from '@ember/template'
+import { Enum, is } from '@real-enums/core'
 import { waitForPromise } from '@ember/test-waiters'
 import { example } from '../examples/index.ts'
 import { highlight } from '../highlight.ts'
 import { snapshot } from '../snapshot.ts'
 
-type Tab = 'preview' | 'template' | 'test'
-type Scheme = 'auto' | 'light' | 'dark'
+/** A tab of an example. */
+class Tab extends Enum {
+  static Preview = Tab.of('preview')
+  static Template = Tab.of('template')
+  static Test = Tab.of('test')
+
+  @is() declare isTest: boolean
+}
+
+/** The colour scheme of the preview. `Auto` follows the page. */
+class Scheme extends Enum {
+  static Auto = Scheme.of('auto')
+  static Light = Scheme.of('light')
+  static Dark = Scheme.of('dark')
+
+  @is() declare isAuto: boolean
+}
 
 const PRESETS = ['default', 'compact', 'rounded', 'brand'] as const
-const SCHEMES: Scheme[] = ['auto', 'light', 'dark']
+const SCHEMES: Scheme[] = Scheme.values
 
 interface ExampleSignature {
   Element: HTMLElement
@@ -30,9 +46,9 @@ interface ExampleSignature {
  * example's exact source and the harness test that covers it.
  */
 export class Example extends Component<ExampleSignature> {
-  @tracked tab: Tab = 'preview'
+  @tracked tab: Tab = Tab.Preview
   @tracked preset: (typeof PRESETS)[number] = 'default'
-  @tracked scheme: Scheme = 'auto'
+  @tracked scheme: Scheme = Scheme.Auto
   @tracked sourceHtml = ''
   @tracked testHtml = ''
   @tracked copied = false
@@ -71,111 +87,107 @@ export class Example extends Component<ExampleSignature> {
   }
 
   html = (markup: string) => htmlSafe(markup)
-  isTab = (tab: Tab) => this.tab === tab
-  select = (tab: Tab) => (this.tab = tab)
-  setPreset = (event: Event) => (this.preset = (event.target as HTMLSelectElement).value as never)
-  setScheme = (scheme: Scheme) => (this.scheme = scheme)
-  schemeAttr = () => (this.scheme === 'auto' ? undefined : this.scheme)
+  select = (value: string) => (this.tab = Tab.valueFor(value) ?? Tab.Preview)
+  setPreset = (value: string) => (this.preset = PRESETS.find(p => p === value) ?? 'default')
+  // A single toggle group gives '' when the pressed item is pressed again: keep the scheme.
+  setScheme = (value: string) => (this.scheme = Scheme.valueFor(value) ?? this.scheme)
+  schemeAttr = () => (this.scheme.isAuto ? undefined : this.scheme.value)
 
   copy = async () => {
-    const text = this.tab === 'test' ? (this.example.test ?? '') : this.example.source
+    const text = this.tab.isTest ? (this.example.test ?? '') : this.example.source
     await navigator.clipboard?.writeText(text)
     this.copied = true
     setTimeout(() => (this.copied = false), 1500)
   }
 
   <template>
-    <figure class="example" id={{this.id}} data-test-example={{@name}} ...attributes>
+    <Tabs
+      @as="figure"
+      @value={{this.tab.value}}
+      @onValueChange={{this.select}}
+      class="example"
+      id={{this.id}}
+      data-test-example={{@name}}
+      ...attributes
+      as |t|
+    >
       <figcaption class="example-bar">
         <span class="example-title">{{if @title @title @name}}</span>
-        <div class="example-tabs" role="tablist" aria-label="Example views">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={{if (this.isTab "preview") "true" "false"}}
-            aria-controls="{{this.id}}-panel"
-            {{on "click" (fn this.select "preview")}}
-          >Preview</button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={{if (this.isTab "template") "true" "false"}}
-            aria-controls="{{this.id}}-panel"
-            {{on "click" (fn this.select "template")}}
-          >Template</button>
+        <t.List class="example-tabs" aria-label="Example views">
+          <t.Trigger @value="preview">Preview</t.Trigger>
+          <t.Trigger @value="template">Template</t.Trigger>
           {{#if this.example.test}}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={{if (this.isTab "test") "true" "false"}}
-              aria-controls="{{this.id}}-panel"
-              {{on "click" (fn this.select "test")}}
-            >Test</button>
+            <t.Trigger @value="test">Test</t.Trigger>
           {{/if}}
-        </div>
+        </t.List>
       </figcaption>
 
-      <div id="{{this.id}}-panel" role="tabpanel" class="example-panel">
-        {{#if (this.isTab "preview")}}
-          <div class="example-tools">
-            <label>
-              Theme
-              <select {{on "change" this.setPreset}}>
-                {{#each this.presets as |preset|}}
-                  <option
-                    value={{preset}}
-                    selected={{if (eqPreset preset this.preset) true false}}
-                  >{{preset}}</option>
-                {{/each}}
-              </select>
-            </label>
-            <div class="example-scheme" role="group" aria-label="Colour scheme">
-              {{#each this.schemes as |scheme|}}
-                <button
-                  type="button"
-                  aria-pressed={{if (eqScheme scheme this.scheme) "true" "false"}}
-                  {{on "click" (fn this.setScheme scheme)}}
-                >{{scheme}}</button>
-              {{/each}}
-            </div>
-          </div>
-          <div class="example-stage">
-            <div
-              class="example-preview fw-preset-{{this.preset}}"
-              data-fw-scheme={{this.schemeAttr}}
+      <t.Content @value="preview" class="example-panel">
+        <div class="example-tools">
+          <label class="example-theme">
+            Theme
+            <NativeSelect
+              @size="sm"
+              @value={{this.preset}}
+              @onValueChange={{this.setPreset}}
+              as |s|
             >
-              <this.Preview @model={{this.model}} />
-            </div>
-            {{#unless @noModel}}
-              <div class="example-model">
-                <span class="example-model-label">The model, live</span>
-                <pre>{{this.json}}</pre>
-              </div>
-            {{/unless}}
+              {{#each this.presets as |preset|}}
+                <s.Option @value={{preset}}>{{preset}}</s.Option>
+              {{/each}}
+            </NativeSelect>
+          </label>
+          <ToggleGroup
+            @type="single"
+            @variant="outline"
+            @size="sm"
+            @spacing={{0}}
+            @value={{this.scheme.value}}
+            @onValueChange={{this.setScheme}}
+            aria-label="Colour scheme"
+            as |g|
+          >
+            {{#each this.schemes as |scheme|}}
+              <g.Item @value={{scheme.value}}>{{scheme.value}}</g.Item>
+            {{/each}}
+          </ToggleGroup>
+        </div>
+        <div class="example-stage">
+          <div class="example-preview fw-preset-{{this.preset}}" data-fw-scheme={{this.schemeAttr}}>
+            <this.Preview @model={{this.model}} />
           </div>
-        {{else}}
+          {{#unless @noModel}}
+            <div class="example-model">
+              <span class="example-model-label">The model, live</span>
+              <pre>{{this.json}}</pre>
+            </div>
+          {{/unless}}
+        </div>
+      </t.Content>
+
+      <t.Content @value="template" class="example-panel">
+        <div class="example-code">
+          <Button @variant="outline" @size="xs" class="example-copy" {{on "click" this.copy}}>{{if
+              this.copied
+              "Copied ✓"
+              "Copy"
+            }}</Button>
+          {{this.html this.sourceHtml}}
+        </div>
+      </t.Content>
+
+      {{#if this.example.test}}
+        <t.Content @value="test" class="example-panel">
           <div class="example-code">
-            <button type="button" class="example-copy" {{on "click" this.copy}}>{{if
+            <Button @variant="outline" @size="xs" class="example-copy" {{on "click" this.copy}}>{{if
                 this.copied
                 "Copied ✓"
                 "Copy"
-              }}</button>
-            {{#if (this.isTab "template")}}
-              {{this.html this.sourceHtml}}
-            {{else}}
-              {{this.html this.testHtml}}
-            {{/if}}
+              }}</Button>
+            {{this.html this.testHtml}}
           </div>
-        {{/if}}
-      </div>
-    </figure>
+        </t.Content>
+      {{/if}}
+    </Tabs>
   </template>
-}
-
-function eqPreset(a: string, b: string) {
-  return a === b
-}
-
-function eqScheme(a: Scheme, b: Scheme) {
-  return a === b
 }
