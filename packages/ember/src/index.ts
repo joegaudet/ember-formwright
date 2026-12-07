@@ -8,6 +8,12 @@ export {
   type FieldSignature,
 } from './components/field.gts'
 export { default as Button, type ButtonSignature } from './components/button.gts'
+export {
+  default as List,
+  type BoundList,
+  type ListItem,
+  type ListSignature,
+} from './components/list.gts'
 export { default as Errors } from './components/errors.gts'
 export {
   registerControl,

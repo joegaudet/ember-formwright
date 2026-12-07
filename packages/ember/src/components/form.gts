@@ -21,6 +21,7 @@ import type { FieldLayout } from '../layout.ts'
 import Field, { type ControlFor, type FieldArgs, type FieldSignature } from './field.gts'
 import Button from './button.gts'
 import Errors from './errors.gts'
+import List, { type BoundList } from './list.gts'
 import { translate } from '../i18n.ts'
 import { messages } from '../messages.ts'
 import { FormMachine, FormStatus, Submission, Validity } from '../machines.ts'
@@ -90,12 +91,18 @@ export interface FormSignature<M extends object = object> {
     legend?: string
     /** Set by `f.Form`; don't pass it yourself. */
     parent?: Form<any>
+    /**
+     * Set by `f.List` on each item: the path of this form's model in the parent's model
+     * (`lines.1`). Errors of the parent at `<scope>.<path>` show on this form's fields.
+     */
+    scope?: string
   }
   Blocks: {
     default: [
       {
         Field: BoundField<M>
         Form: NestedForm
+        List: BoundList<M>
         Submit: WithBoundArgs<typeof Button, 'kind' | 'busy' | 'text'>
         Reset: WithBoundArgs<typeof Button, 'kind' | 'onClick' | 'text'>
         Button: typeof Button
@@ -140,6 +147,13 @@ export type BoundField<M extends object> = abstract new <
   }>
 >
 
+/** What registers a path with a form: a field, or a list for its array. */
+export interface Registrant {
+  readonly path: string
+  /** Drops any value the registrant holds and has not committed. */
+  discard(): void
+}
+
 /**
  * `{{component}}` drops a component's type parameters, so the bound nested form is restated
  * as the generic `NestedForm` it is at runtime.
@@ -170,7 +184,7 @@ export default class Form<M extends object = object>
    * tracked state there trips Ember's backtracking assertion. `version` is bumped instead:
    * right after a render that registered something, on removal, and on save.
    */
-  fields: Field<M, any, any, any>[] = []
+  fields: Registrant[] = []
   children: Form<any>[] = []
   @tracked version = 0
   /**
@@ -288,9 +302,8 @@ export default class Form<M extends object = object>
   /** Form-level errors, plus any error no field of this form can show, so none is silent. */
   get formErrors(): string[] {
     void this.version
-    const shown = new Set(this.fields.map(f => f.path))
     const orphans = Object.entries(this.errors as AnyErrorMap)
-      .filter(([path]) => path !== '' && !shown.has(path))
+      .filter(([path]) => path !== '' && !this.shows(path))
       .flatMap(([, messages]) => messages ?? [])
     const keyReused = this.keyReused ? [translate(this, messages.keyReused)] : []
     return [...this.errorsFor(''), ...orphans, ...keyReused]
@@ -309,10 +322,29 @@ export default class Form<M extends object = object>
     return this.adapter.get(this.model, path)
   }
 
-  /** `''` for form-level errors. */
+  /** `''` for form-level errors. A scoped form also shows its parent's errors at its paths. */
   errorsFor(path: Path<M> | ''): string[] {
     const own = (this.errors as AnyErrorMap)[path] ?? []
-    return [...own, ...(this.adapter.errorsFor?.(this.model, path) ?? [])]
+    const scope = this.args.scope
+    const inherited =
+      scope !== undefined && path !== '' && this.args.parent
+        ? this.args.parent.errorsFor(`${scope}.${path}`)
+        : []
+    return [...own, ...(this.adapter.errorsFor?.(this.model, path) ?? []), ...inherited]
+  }
+
+  /** A field of this form, or of a scoped form nested in it, shows the errors at `path`. */
+  shows(path: string): boolean {
+    void this.version
+    if (this.fields.some(f => f.path === path)) return true
+    return this.children.some(child => {
+      const scope = child.args.scope
+      return (
+        scope !== undefined &&
+        path.startsWith(`${scope}.`) &&
+        child.shows(path.slice(scope.length + 1))
+      )
+    })
   }
 
   isFieldDirty(path: string): boolean {
@@ -326,14 +358,14 @@ export default class Form<M extends object = object>
     return !same(baseline.get(path), this.readAt(path))
   }
 
-  register(field: Field<M, any, any, any>): void {
+  register(field: Registrant): void {
     if (!this.baselineOf().has(field.path))
       this.baselineOf().set(field.path, snapshotOf(this.readAt(field.path)))
     this.fields.push(field)
     this.invalidateSoon()
   }
 
-  unregister(field: Field<M, any, any, any>): void {
+  unregister(field: Registrant): void {
     this.fields = this.fields.filter(f => f !== field)
     this.version++
   }
@@ -533,6 +565,9 @@ export default class Form<M extends object = object>
   /** Restates the bound Field as generic over its path; `{{component}}` drops that. */
   bindField = (field: unknown) => field as BoundField<M>
 
+  /** Restates the bound List as generic over its path; `{{component}}` drops that. */
+  bindList = (list: unknown) => list as BoundList<M>
+
   capture = modifier((element: HTMLElement) => {
     this.element = element
   })
@@ -558,6 +593,7 @@ export default class Form<M extends object = object>
           (hash
             Field=(this.bindField (component Field form=this))
             Form=(asNestedForm (component Form parent=this))
+            List=(this.bindList (component List form=this))
             Submit=(component
               Button kind="submit" busy=this.isSubmitting text=(translate this messages.submit)
             )
@@ -586,6 +622,7 @@ export default class Form<M extends object = object>
           (hash
             Field=(this.bindField (component Field form=this))
             Form=(asNestedForm (component Form parent=this))
+            List=(this.bindList (component List form=this))
             Submit=(component
               Button kind="submit" busy=this.isSubmitting text=(translate this messages.submit)
             )
