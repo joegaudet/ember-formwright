@@ -321,6 +321,21 @@ export class FieldHarness extends ComponentHarness {
     return new PartHarness(() => this.element, hook(`fw-${name}`, value))
   }
 
+  /** One attribute of the field's wrapper, e.g. `data-dirty` or `data-test-fw-path`. */
+  async attribute(name: string): Promise<string | null> {
+    return this.element.getAttribute(name)
+  }
+
+  /** Whether the field shows a control now. An inline field shows none until `edit()`. */
+  get hasControl(): boolean {
+    return this.element.querySelector('input, select, textarea') !== null
+  }
+
+  /** The native popover of a callout (`@callout`), as a harness. */
+  get popover(): PartHarness {
+    return new PartHarness(() => this.element, '[popover]')
+  }
+
   /** Whether one option of a select, radio or checkbox group is disabled. */
   async isOptionDisabled(key: string): Promise<boolean> {
     const option = this.option(key) as HTMLInputElement
@@ -589,6 +604,16 @@ export class FormHarness extends ComponentHarness {
    */
   part(name: string, value?: string): PartHarness {
     return new PartHarness(this.scope, hook(`fw-${name}`, value))
+  }
+
+  /** One attribute of the form element, e.g. `data-status` or `data-submitting`. */
+  async attribute(name: string): Promise<string | null> {
+    return this.element.getAttribute(name)
+  }
+
+  /** The text of the form's own `<legend>` (`@legend` on a nested form). */
+  get legend(): string | undefined {
+    return own(this.element, 'legend')[0]?.textContent?.trim()
   }
 
   /** Form-level errors rendered by `<f.Errors />`. */
