@@ -8,6 +8,6 @@ export class ShipmentHarness extends FormHarness {
 
   /** Picks a mode in the example's own switch, above the form. */
   async setMode(mode: 'editable' | 'disabled' | 'readonly'): Promise<void> {
-    await click(find(`input[value="${mode}"]`)!)
+    await click(find(`[data-test-mode="${mode}"]`)!)
   }
 }

@@ -17,6 +17,6 @@ export class OrderHarness extends FormHarness {
 
   /** Makes the fake network lose the response of the next save. */
   async loseNextResponse(): Promise<void> {
-    await click('.network input')
+    await click('.network [role="checkbox"]')
   }
 }
