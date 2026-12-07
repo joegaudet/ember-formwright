@@ -22,15 +22,15 @@ function title(name: string): string {
 
 <template>
   <header class="guide-header">
-    <a class="guide-brand" href="https://joegaudet.com/ember-formwright/">
+    <a class="guide-brand" href="https://ember-workbench.dev/formwright/">
       <img src={{LOGO}} alt="" width="26" height="26" />
       <strong>Formwright</strong>
       <span class="guide-tag">Guide</span>
     </a>
     <nav aria-label="Site">
-      <a href="https://joegaudet.com/ember-formwright/">Home</a>
-      <a href="https://joegaudet.com/ember-formwright/demo/">Demo</a>
-      <a href="https://joegaudet.com/ember-formwright/api/">API</a>
+      <a href="https://ember-workbench.dev/formwright/">Home</a>
+      <a href="https://ember-workbench.dev/formwright/demo/">Demo</a>
+      <a href="https://ember-workbench.dev/formwright/api/">API</a>
       <a href="https://github.com/joegaudet/ember-formwright">GitHub</a>
     </nav>
   </header>

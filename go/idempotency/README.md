@@ -256,4 +256,4 @@ CI runs the checks, the tests and each conformance app on two lanes. The lanes c
 | `newest`   | 1.27 | the versions in `go.mod`        |
 | `previous` | 1.26 | the versions in `go.mod`        |
 
-The plan: [Idempotent submits](https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/).
+The plan: [Idempotent submits](https://ember-workbench.dev/formwright/docs/prd/2026-12-04-idempotent-submits/).

@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      if (location.hostname === 'joegaudet.com')
+        location.replace(
+          'https://ember-workbench.dev/formwright' +
+            location.pathname.slice(17) +
+            location.search +
+            location.hash,
+        )
+    </script>
     <meta charset="utf-8" />
     <title>Formwright guide</title>
     <meta

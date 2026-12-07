@@ -67,7 +67,7 @@ configure(subprojects.filter { it.name in published }) {
         pom {
             name.set(library.name)
             description.set(library.provider { library.description })
-            url.set("https://joegaudet.com/ember-formwright/")
+            url.set("https://ember-workbench.dev/formwright/")
             inceptionYear.set("2026")
             licenses {
                 license {

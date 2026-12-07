@@ -12,7 +12,7 @@ use InvalidArgumentException;
 final class Problems
 {
     /** The base of each problem type: the guide page. */
-    public const PROBLEM_TYPE_BASE = 'https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md';
+    public const PROBLEM_TYPE_BASE = 'https://ember-workbench.dev/formwright/guide/going-further/idempotency.md';
 
     /**
      * The title, the status and the detail of each problem. The title and the detail of

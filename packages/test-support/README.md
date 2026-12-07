@@ -6,7 +6,7 @@ Harness classes for testing Formwright forms the way a user uses them.
 npm install --save-dev @ember-formwright/test-support @harnessed-ts/should
 ```
 
-The harnesses are [Harnessed](https://joegaudet.com/harnessed/) component harnesses. Import
+The harnesses are [Harnessed](https://ember-workbench.dev/harnessed/) component harnesses. Import
 `should` once, in `tests/test-helper.ts`:
 
 ```ts

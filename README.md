@@ -5,9 +5,9 @@ Declarative, accessible forms for Ember. One `<Form>`, one `<f.Field>`: labels, 
 valibot, any [Standard Schema](https://standardschema.dev)) and any data layer (WarpDrive,
 ember-data, ember-changeset, plain objects), and test it with harnesses that read the way your users do.
 
-Site and live demo: **https://joegaudet.com/ember-formwright/**
+Site and live demo: **https://ember-workbench.dev/formwright/**
 
-Guide, with a live example of every feature: **https://joegaudet.com/ember-formwright/guide/**
+Guide, with a live example of every feature: **https://ember-workbench.dev/formwright/guide/**
 
 Formwright is the successor to `ember-foxy-forms`. Coming from there? See [MIGRATION.md](MIGRATION.md).
 
@@ -68,9 +68,9 @@ const addressSchema = z.object({ city: z.string().min(1, 'City is required') })
 It yields `Field`, `Form` (nested, renders a `<fieldset>`; pass `@legend`), `Submit`, `Reset`,
 `Button`, `Errors` (form-level errors) and `state` (`status`, `isDirty`, `isSubmitting`,
 `isValid`, `errors`, `submit()`, `reset()`, `validate()`). `status` is the form's state, a
-[real-enums](https://joegaudet.com/real-enums/) enum: `clean`, `dirty`, `invalid` or
+[real-enums](https://ember-workbench.dev/real-enums/) enum: `clean`, `dirty`, `invalid` or
 `submitting`. Ask it `status.isSubmitting` or `status.isNotSubmitting`; it is also set as
-`data-status` on the `<form>`. The form runs on a [Switchyard](https://joegaudet.com/switchyard/)
+`data-status` on the `<form>`. The form runs on a [Switchyard](https://ember-workbench.dev/switchyard/)
 state machine.
 
 Validation runs on submit. After a failed submit it re-runs on every change, so errors clear as
@@ -130,14 +130,14 @@ declare module '@ember-formwright/ember' {
 
 Controls whose value follows the path, as a select's does, are declared in
 `FormwrightChoiceControls<T>`, with `T` the value at the path. See
-[Custom controls](https://joegaudet.com/ember-formwright/guide/controls/custom-controls.md).
+[Custom controls](https://ember-workbench.dev/formwright/guide/controls/custom-controls.md).
 
 ## Accessibility
 
 Every field gets a `<label for>`, a hint and errors wired to the control's `aria-describedby`,
 and an always-rendered `aria-live` error region; groups render a `<fieldset>` and `<legend>`. A
 failed submit focuses the first invalid control. See the guide's
-[Accessibility](https://joegaudet.com/ember-formwright/guide/accessibility/overview.md) section.
+[Accessibility](https://ember-workbench.dev/formwright/guide/accessibility/overview.md) section.
 
 ## Internationalization
 
@@ -148,7 +148,7 @@ exports its messages at `./messages`. [msgid](https://github.com/joegaudet/msgid
 library, and its CLI (`msgid pot @ember-formwright/ember/messages`) builds a catalog. An
 argument such as `<f.Submit @text="Save" />` still wins. Validation messages come from your
 schema: zod and valibot have their own locales. See the guide's
-[Internationalization](https://joegaudet.com/ember-formwright/guide/internationalization/translation.md)
+[Internationalization](https://ember-workbench.dev/formwright/guide/internationalization/translation.md)
 section.
 
 ## Adapters
@@ -162,8 +162,8 @@ they rendered or last saved.
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | [`@ember-formwright/warp-drive`](packages/warp-drive)         | WarpDrive / ember-data records: save, rollback, server errors, nested new records.                                    |
 | [`@ember-formwright/changeset`](packages/changeset)           | ember-changeset: edits buffered until a valid submit, validations, rollback.                                          |
-| [`@ember-formwright/millwork`](packages/millwork)             | [Millwork](https://joegaudet.com/millwork/) shapes: nested paths, dirty state, rollback by path.                      |
-| [`@ember-formwright/real-enums`](packages/real-enums)         | [real-enums](https://joegaudet.com/real-enums/) classes as options.                                                   |
+| [`@ember-formwright/millwork`](packages/millwork)             | [Millwork](https://ember-workbench.dev/millwork/) shapes: nested paths, dirty state, rollback by path.                |
+| [`@ember-formwright/real-enums`](packages/real-enums)         | [real-enums](https://ember-workbench.dev/real-enums/) classes as options.                                             |
 | [`@ember-formwright/maskito`](packages/maskito)               | A `masked` control powered by Maskito, and a `phone` control (`@ember-formwright/maskito/phone`) storing E.164.       |
 | [`@ember-formwright/power-select`](packages/power-select)     | Searchable, async and multiple selects powered by ember-power-select.                                                 |
 | [`@ember-formwright/power-calendar`](packages/power-calendar) | `date-picker` and `date-range` controls powered by ember-power-calendar.                                              |
@@ -219,7 +219,7 @@ Every form renders normalized `data-test-fw-*` selectors that the harnesses use;
 | `docs/site/`              | The hand-written site                                  |
 | `docs/prd/`               | The plan, as a skillsaw page                           |
 
-The plan is in the [knowledge base](https://joegaudet.com/ember-formwright/docs/index.html).
+The plan is in the [knowledge base](https://ember-workbench.dev/formwright/docs/index.html).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 

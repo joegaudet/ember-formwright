@@ -10,7 +10,7 @@
       "status": 400,
       "headers": {},
       "body": {
-        "type": "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md#missing-key",
+        "type": "https://ember-workbench.dev/formwright/guide/going-further/idempotency.md#missing-key",
         "title": "Idempotency-Key is missing",
         "status": 400,
         "detail": "This operation is idempotent and it requires correct usage of Idempotency Key."
@@ -21,7 +21,7 @@
       "status": 400,
       "headers": {},
       "body": {
-        "type": "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md#invalid-key",
+        "type": "https://ember-workbench.dev/formwright/guide/going-further/idempotency.md#invalid-key",
         "title": "Idempotency-Key is not valid",
         "status": 400,
         "detail": "An Idempotency-Key is a string of 16 to 255 characters from A-Z, a-z, 0-9, \".\", \"_\", \":\" and \"-\"."
@@ -34,7 +34,7 @@
         "Retry-After": "1"
       },
       "body": {
-        "type": "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md#in-progress",
+        "type": "https://ember-workbench.dev/formwright/guide/going-further/idempotency.md#in-progress",
         "title": "A request is outstanding for this Idempotency-Key",
         "status": 409,
         "detail": "A request with the same Idempotency-Key for the same operation is being processed or is outstanding."
@@ -45,7 +45,7 @@
       "status": 422,
       "headers": {},
       "body": {
-        "type": "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md#key-reused",
+        "type": "https://ember-workbench.dev/formwright/guide/going-further/idempotency.md#key-reused",
         "title": "Idempotency-Key is already used",
         "status": 422,
         "detail": "This operation is idempotent and it requires correct usage of Idempotency Key. Idempotency Key must not be reused across different payloads of this operation."

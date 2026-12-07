@@ -28,7 +28,7 @@ from formwright_idempotency import (
 from formwright_idempotency.stores import AsyncMemoryStore, MemoryStore
 
 KEY = "8e03978e-40d5-43e8-bc93-6894a57f9324"
-DOCS = "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md"
+DOCS = "https://ember-workbench.dev/formwright/guide/going-further/idempotency.md"
 
 
 @dataclass
