@@ -171,7 +171,7 @@ public class ProblemVectorTests
     public void TheBodyIsCompactJson()
     {
         var body = Encoding.UTF8.GetString(IdempotencyProtocol.ProblemResponse(ProblemName.InvalidKey).Body);
-        Assert.StartsWith("{\"type\":\"https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md#invalid-key\",\"title\":", body);
+        Assert.StartsWith("{\"type\":\"https://ember-workbench.dev/formwright/guide/going-further/idempotency.md#invalid-key\",\"title\":", body);
         Assert.Contains("0-9, \\\".\\\", \\\"_\\\"", body);
     }
 }

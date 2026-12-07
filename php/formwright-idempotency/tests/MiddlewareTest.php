@@ -19,7 +19,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
 const KEY = '8e03978e-40d5-43e8-bc93-6894a57f9324';
-const DOCS = 'https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md';
+const DOCS = 'https://ember-workbench.dev/formwright/guide/going-further/idempotency.md';
 
 /**
  * A handler that counts its calls and answers as the setup asks.

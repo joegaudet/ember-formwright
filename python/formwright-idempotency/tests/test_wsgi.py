@@ -18,7 +18,7 @@ from formwright_idempotency.wsgi import IdempotencyMiddleware
 
 KEY = "8e03978e-40d5-43e8-bc93-6894a57f9324"
 HEADERS = {"Idempotency-Key": f'"{KEY}"'}
-DOCS = "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md"
+DOCS = "https://ember-workbench.dev/formwright/guide/going-further/idempotency.md"
 ORDER = {"sku": "TBL-OAK-180", "qty": 1}
 
 

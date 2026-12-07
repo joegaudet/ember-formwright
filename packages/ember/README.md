@@ -20,4 +20,4 @@ import '@ember-formwright/ember/theme.css' // optional
 ```
 
 Full documentation: the [repository README](https://github.com/joegaudet/ember-formwright#readme) and
-the site, with a live demo, at **https://joegaudet.com/ember-formwright/**.
+the site, with a live demo, at **https://ember-workbench.dev/formwright/**.

@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      if (location.hostname === 'joegaudet.com')
+        location.replace(
+          'https://ember-workbench.dev/formwright' +
+            location.pathname.slice(17) +
+            location.search +
+            location.hash,
+        )
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Formwright</title>
@@ -8,7 +17,7 @@
       name="description"
       content="Declarative, accessible forms for Ember. One Form, one Field, any validator (zod, valibot, any Standard Schema), any data layer (WarpDrive, ember-data, ember-changeset, plain objects), and harnesses that test forms the way users use them."
     />
-    <link rel="canonical" href="https://joegaudet.com/ember-formwright/" />
+    <link rel="canonical" href="https://ember-workbench.dev/formwright/" />
     <!-- Link previews (Slack, X, LinkedIn, iMessage). The card's source is docs/social-card.html. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Formwright" />
@@ -17,8 +26,8 @@
       property="og:description"
       content="Declarative, accessible forms for Ember. Any validator, any data layer, and harnesses that test forms the way users use them."
     />
-    <meta property="og:url" content="https://joegaudet.com/ember-formwright/" />
-    <meta property="og:image" content="https://joegaudet.com/ember-formwright/social-card.png" />
+    <meta property="og:url" content="https://ember-workbench.dev/formwright/" />
+    <meta property="og:image" content="https://ember-workbench.dev/formwright/social-card.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Formwright: accessible forms for Ember." />
@@ -415,7 +424,7 @@ const validator = (user: User) =&gt; ({
         </h2>
         <p>
           Give <code>&lt;SchemaForm&gt;</code> a JSON Schema from your API, OpenAPI or
-          <a href="https://joegaudet.com/millwork/">Millwork</a>. It renders a field for each
+          <a href="https://ember-workbench.dev/millwork/">Millwork</a>. It renders a field for each
           property, a nested form for each object and a list for each array of objects. The schema
           is also the validator. It runs with no <code>eval</code>, so it works under a strict
           Content Security Policy.
@@ -504,14 +513,15 @@ as |s|&gt;
           </li>
         </ul>
         <p>
-          A <a href="https://joegaudet.com/switchyard/">Switchyard</a> statechart runs underneath. A
-          submit moves through <code>idle</code> → <code>validating</code> → <code>saving</code> on
-          events (<code>submit</code>, <code>invalid</code>, <code>save</code>, <code>saved</code>,
-          <code>failed</code>, <code>reset</code>). A parallel region records a failed validation.
-          Each field runs its own machine (<code>edit</code>, <code>change</code>,
-          <code>commit</code>, <code>cancel</code>) for values that wait for ✓. The status is a
-          <a href="https://joegaudet.com/real-enums/">real-enums</a> enum. So you ask it a question,
-          and you do not compare strings:
+          A <a href="https://ember-workbench.dev/switchyard/">Switchyard</a> statechart runs
+          underneath. A submit moves through <code>idle</code> → <code>validating</code> →
+          <code>saving</code> on events (<code>submit</code>, <code>invalid</code>,
+          <code>save</code>, <code>saved</code>, <code>failed</code>, <code>reset</code>). A
+          parallel region records a failed validation. Each field runs its own machine
+          (<code>edit</code>, <code>change</code>, <code>commit</code>, <code>cancel</code>) for
+          values that wait for ✓. The status is a
+          <a href="https://ember-workbench.dev/real-enums/">real-enums</a> enum. So you ask it a
+          question, and you do not compare strings:
         </p>
         <pre><code class="language-handlebars">{{#if f.state.status.isSubmitting}}Saving…{{/if}}
 {{#if f.state.status.isInvalid}}Fix the errors above.{{/if}}
@@ -740,8 +750,8 @@ app.use(express.json())</code></pre>
           harness for its control, and its nested forms. Each harness lasts for the whole test. It
           looks up the DOM live, so it still works after a re-render. For a custom control, subclass
           <code>FieldHarness</code>, as <code>PowerSelectHarness</code> does. The harnesses are
-          <a href="https://joegaudet.com/harnessed/">Harnessed</a> component harnesses, so they take
-          <code>should</code> assertions.
+          <a href="https://ember-workbench.dev/harnessed/">Harnessed</a> component harnesses, so
+          they take <code>should</code> assertions.
         </p>
         <div class="grid">
           <pre><code class="language-typescript">import {
@@ -821,8 +831,8 @@ export class SignupForm extends FormHarness {
         </div>
         <p>
           To test more than forms, or the same page under Playwright and Cypress, use
-          <a href="https://joegaudet.com/harnessed/">harnessed</a>. It runs one harness class in
-          jsdom, a real browser and Ember.
+          <a href="https://ember-workbench.dev/harnessed/">harnessed</a>. It runs one harness class
+          in jsdom, a real browser and Ember.
         </p>
       </section>
 
@@ -844,15 +854,15 @@ export class SignupForm extends FormHarness {
           guide's live examples, next to the model that they edit.
         </p>
         <p>
-          <a href="https://joegaudet.com/ember-joinery/">Joinery</a>, shadcn/ui for Ember, can style
-          the whole form. It puts Formwright's fields in its own inputs, selects and date pickers
-          through <code>@ember-joinery/formwright</code>.
+          <a href="https://ember-workbench.dev/ember-joinery/">Joinery</a>, shadcn/ui for Ember, can
+          style the whole form. It puts Formwright's fields in its own inputs, selects and date
+          pickers through <code>@ember-joinery/formwright</code>.
         </p>
         <p>
           To spread a form over steps, see the guide of
-          <a href="https://joegaudet.com/switchyard/">switchyard</a>. It builds a signup wizard on
-          Formwright. Each step is a state. Guards decide when the user can press Next. Edit returns
-          to the step that you left.
+          <a href="https://ember-workbench.dev/switchyard/">switchyard</a>. It builds a signup
+          wizard on Formwright. Each step is a state. Guards decide when the user can press Next.
+          Edit returns to the step that you left.
         </p>
         <div class="addon-gallery">
           <figure>
@@ -980,9 +990,9 @@ registerTiptapControl() // @control="rich-text"</code></pre>
               <tr>
                 <th scope="row"><code>@ember-formwright/millwork</code></th>
                 <td>
-                  <a href="https://joegaudet.com/millwork/">Millwork</a> shapes: nested paths such
-                  as <code>items.0.sku</code> and dirty state from <code>isDirty</code>. Reset calls
-                  <code>rollback()</code>, one nested shape at a time.
+                  <a href="https://ember-workbench.dev/millwork/">Millwork</a> shapes: nested paths
+                  such as <code>items.0.sku</code> and dirty state from <code>isDirty</code>. Reset
+                  calls <code>rollback()</code>, one nested shape at a time.
                 </td>
               </tr>
               <tr>
@@ -996,7 +1006,7 @@ registerTiptapControl() // @control="rich-text"</code></pre>
               <tr>
                 <th scope="row"><code>@ember-formwright/real-enums</code></th>
                 <td>
-                  <a href="https://joegaudet.com/real-enums/">real-enums</a> classes as
+                  <a href="https://ember-workbench.dev/real-enums/">real-enums</a> classes as
                   <code>@options</code>, filtered with <code>enumOptions</code>, stored as members
                   or raw strings, shown with their labels. Install <code>@real-enums/core</code> for
                   the enum classes.
@@ -1080,12 +1090,12 @@ setDefaultAdapter(warpDriveAdapter)</code></pre>
         </p>
         <p>
           Each component and control also has a story in <a href="stories/">the stories page</a>,
-          made with <a href="https://joegaudet.com/jig/">Jig</a>. In a story, you can change its
-          arguments, see its callbacks and check its accessibility, one at a time.
+          made with <a href="https://ember-workbench.dev/jig/">Jig</a>. In a story, you can change
+          its arguments, see its callbacks and check its accessibility, one at a time.
         </p>
         <div class="demo-window full">
           <div class="chrome" aria-hidden="true">
-            <i></i><i></i><i></i><span>joegaudet.com/ember-formwright/demo</span>
+            <i></i><i></i><i></i><span>ember-workbench.dev/formwright/demo</span>
           </div>
           <iframe src="demo/" title="Formwright live demo, full size" loading="lazy"></iframe>
         </div>
@@ -1118,7 +1128,7 @@ setDefaultAdapter(warpDriveAdapter)</code></pre>
     <footer class="wb-footer">
 <div class="wb-inner">
 <div class="wb-row">
-<p class="wb-brand"><a class="wb-name" href="./"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="24" height="24">Formwright</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://joegaudet.com/ember-workbench/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<p class="wb-brand"><a class="wb-name" href="./"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="24" height="24">Formwright</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
 <ul class="wb-links">
 <li><a href="guide/">Guide</a></li>
 <li><a href="stories/">Stories</a></li>
@@ -1131,20 +1141,24 @@ setDefaultAdapter(warpDriveAdapter)</code></pre>
 </ul>
 </div>
 <div class="wb-family">
-<a href="https://joegaudet.com/ember-workbench/"><img src="https://joegaudet.com/ember-workbench/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
+<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
 <ul class="wb-tools">
-<li><a href="https://joegaudet.com/ember-joinery/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
-<li><a href="https://joegaudet.com/ember-formwright/" aria-current="page"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
-<li><a href="https://joegaudet.com/ember-lattice/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
-<li><a href="https://joegaudet.com/switchyard/"><img src="https://joegaudet.com/ember-workbench/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
-<li><a href="https://joegaudet.com/real-enums/"><img src="https://joegaudet.com/ember-workbench/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
-<li><a href="https://joegaudet.com/millwork/"><img src="https://joegaudet.com/ember-workbench/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
-<li><a href="https://joegaudet.com/ember-marquetry/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
-<li><a href="https://joegaudet.com/meridian/"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
-<li><a href="https://joegaudet.com/harnessed/"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
-<li><a href="https://joegaudet.com/jig/"><img src="https://joegaudet.com/ember-workbench/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
-<li><a href="https://joegaudet.com/benchdog/"><img src="https://joegaudet.com/ember-workbench/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
-<li><a href="https://joegaudet.com/skillsaw/"><img src="https://joegaudet.com/ember-workbench/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+<li><a href="https://ember-workbench.dev/ember-joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/ember-formwright/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/ember-lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/ember-marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
+<li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
+<li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/skillsaw/"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
 </ul>
 </div>
 </div>

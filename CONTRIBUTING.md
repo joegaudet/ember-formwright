@@ -178,7 +178,7 @@ a repository, so the workflow pushes each PHP package to its own repository firs
 
 ## The guide
 
-`docs-app/` is the guide at `/ember-formwright/guide/`, built with [Kolay](https://github.com/universal-ember/kolay).
+`docs-app/` is the guide at `/formwright/guide/`, built with [Kolay](https://github.com/universal-ember/kolay).
 `pnpm guide:start` serves it locally.
 
 - Pages are markdown in `docs-app/app/templates/<section>/<page>.md`; `meta.json` files set the
@@ -193,7 +193,7 @@ a repository, so the workflow pushes each PHP package to its own repository firs
 ## Stories
 
 Each component and control has a story in `test-app/app/stories/`, shown with
-[Jig](https://joegaudet.com/jig/). `pnpm start` serves them at http://localhost:4200/jig/, and
+[Jig](https://ember-workbench.dev/jig/). `pnpm start` serves them at http://localhost:4200/jig/, and
 `pnpm stories:build` builds them into `docs/site/stories/`, which Pages publishes. Each story is
 also a test in `pnpm test` (`test-app/tests/stories-test.ts`): it must render with no error.
 The stories page loads `test-app/jig/joinery-*.css`, so the stories have Joinery's look; the app
@@ -208,9 +208,9 @@ and its tests keep Formwright's own theme.
 
 The plan is a skillsaw page in `docs/prd/`, with the knowledge base `docs/index.html` (see
 "Plans and decisions" in CLAUDE.md). `pages.yml` copies them into `docs/` of the site, so the
-knowledge base is at https://joegaudet.com/ember-formwright/docs/index.html.
+knowledge base is at https://ember-workbench.dev/formwright/docs/index.html.
 
-The **API reference** at `/ember-formwright/api/` is generated: TypeDoc builds it from the
+The **API reference** at `/formwright/api/` is generated: TypeDoc builds it from the
 packages' TSDoc (`pnpm docs:api`, after `pnpm build`) into `docs/api/`, styled by `docs/api.css`
 and `scripts/typedoc-site.mjs`, with `docs/api/llms-full.txt` beside it. TypeDoc can't read
 `.gts`, so the Ember packages are documented from their emitted declarations (each one's

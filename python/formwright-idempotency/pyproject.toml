@@ -24,7 +24,7 @@ redis = ["redis>=5.0"]
 sqlalchemy = ["sqlalchemy>=2.0"]
 
 [project.urls]
-Homepage = "https://joegaudet.com/ember-formwright/"
+Homepage = "https://ember-workbench.dev/formwright/"
 Source = "https://github.com/joegaudet/ember-formwright/tree/main/python/formwright-idempotency"
 
 [dependency-groups]

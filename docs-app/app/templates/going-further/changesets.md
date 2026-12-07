@@ -90,7 +90,7 @@ animation below shows both.
 
 ## One state machine, three data layers
 
-Every form runs the same [Switchyard](https://joegaudet.com/switchyard/)
+Every form runs the same [Switchyard](https://ember-workbench.dev/switchyard/)
 [state machine](../building-forms/forms.md#states): `clean`, `dirty`, `invalid` and
 `submitting`, read as `f.state.status`. The data layer never changes the states. It changes only
 where pending changes live and who rolls them back.

@@ -15,7 +15,7 @@
     "url": "git+https://github.com/joegaudet/ember-formwright.git",
     "directory": "packages/changeset"
   },
-  "homepage": "https://joegaudet.com/ember-formwright/",
+  "homepage": "https://ember-workbench.dev/formwright/",
   "bugs": "https://github.com/joegaudet/ember-formwright/issues",
   "type": "module",
   "exports": {

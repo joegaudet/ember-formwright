@@ -56,7 +56,7 @@ properties, plus `--fw-label-width` for `horizontal`.
 
 ## Styling without the theme
 
-For a finished design system instead, [Joinery](https://joegaudet.com/ember-joinery/) (shadcn/ui
+For a finished design system instead, [Joinery](https://ember-workbench.dev/ember-joinery/) (shadcn/ui
 for Ember) renders Formwright fields with its own components through `@ember-joinery/formwright`.
 
 | Selector                                                               | On                                         |

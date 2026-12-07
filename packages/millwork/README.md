@@ -1,6 +1,6 @@
 # @ember-formwright/millwork
 
-Lets Formwright forms edit [Millwork](https://joegaudet.com/millwork/) shapes.
+Lets Formwright forms edit [Millwork](https://ember-workbench.dev/millwork/) shapes.
 
 ```bash
 npm install @ember-formwright/ember @ember-formwright/millwork @millwork-ts/core
@@ -25,4 +25,4 @@ or one form: `<Form @model={{@order}} @adapter={{millworkAdapter}}>`.
 | Nested `<f.Form>` | Saved with the root when `shape.isDirty`                                  |
 
 Validators that `millwork-codegen` makes are Standard Schemas: pass `validators.Address` to
-`@validator`. See the [guide](https://joegaudet.com/ember-formwright/guide/going-further/millwork).
+`@validator`. See the [guide](https://ember-workbench.dev/formwright/guide/going-further/millwork).

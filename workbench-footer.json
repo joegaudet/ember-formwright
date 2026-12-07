@@ -15,7 +15,7 @@
     {
       "type": "gts",
       "file": "docs-app/app/components/workbench-footer.gts",
-      "base": "https://joegaudet.com/ember-formwright/",
+      "base": "https://ember-workbench.dev/formwright/",
       "css": "docs-app/app/styles/workbench-footer.css"
     }
   ]
