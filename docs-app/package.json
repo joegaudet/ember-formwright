@@ -23,6 +23,7 @@
     "@ember-formwright/ember": "workspace:*",
     "@ember-formwright/file-upload": "workspace:*",
     "@ember-formwright/idempotency": "workspace:*",
+    "@ember-formwright/json-schema": "workspace:*",
     "@ember-formwright/layouts": "workspace:*",
     "@ember-formwright/maskito": "workspace:*",
     "@ember-formwright/millwork": "workspace:*",
