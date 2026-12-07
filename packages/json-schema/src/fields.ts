@@ -1,4 +1,5 @@
 import { isArray, isNumber, isPlainObject, isString } from '@sindresorhus/is'
+import { Validator, type Schema } from '@cfworker/json-schema'
 import { isDevelopingApp, macroCondition } from '@embroider/macros'
 import { hasControl } from '@ember-formwright/ember'
 
@@ -18,6 +19,17 @@ export interface FieldHint {
   hidden?: boolean
   /** A string with no `maxLength` renders as a textarea. */
   multiline?: boolean
+  /** Shows, hides, enables or disables the field when a value matches a schema. */
+  rule?: FieldRule
+}
+
+/**
+ * `x-formwright.rule`: the effect applies while the value at `when.path` (from the root of the
+ * model) matches `when.schema`, as a JSON Forms rule does.
+ */
+export interface FieldRule {
+  effect: 'show' | 'hide' | 'enable' | 'disable'
+  when: { path: string; schema: object }
 }
 
 /** Hints by the dotted path of the field: `address.city`. A list item field has no index: `lines.sku`. */
@@ -35,8 +47,11 @@ export interface FieldDescriptor {
   key: string
   /** The dotted path from the root of the schema, with no list index: `lines.sku`. */
   path: string
-  /** `field` for one value, `object` for a nested form, `list` for an array of objects. */
-  kind: 'field' | 'object' | 'list'
+  /**
+   * `field` for one value, `object` for a nested form, `list` for an array of objects, `choice`
+   * for a `oneOf` or `anyOf` of objects: the form renders the fields of one branch.
+   */
+  kind: 'field' | 'object' | 'list' | 'choice'
   /** The schema of the property, with `$ref` and `allOf` resolved. */
   schema: SchemaObject
   label: string
@@ -49,6 +64,41 @@ export interface FieldDescriptor {
   options?: FieldOption[]
   /** The fields of an `object`, or of one item of a `list`. */
   fields?: FieldDescriptor[]
+  /** The schema logic of an `object` or of one item of a `list`: branches and dependents. */
+  logic?: FieldLogic
+  /** The branches of a `choice`. */
+  branches?: Branch[]
+  /** The property that picks the branch of a `choice`, when each branch has a `const` for it. */
+  discriminator?: string
+  /** The rule of the field, from `x-formwright` or `@hints`. */
+  rule?: FieldRule
+  /** Set by `activeFields` when a rule disables the field. */
+  disabled?: boolean
+}
+
+/** What the logic of a schema adds while it is active: required properties and more fields. */
+export interface LogicPart {
+  required: string[]
+  fields: FieldDescriptor[]
+}
+
+/**
+ * The logic of one object: `if`/`then`/`else` (also inside `allOf`), and the parts that a property
+ * turns on (`dependentRequired`, `dependentSchemas`, and draft-07 `dependencies`).
+ */
+export interface FieldLogic {
+  conditions: { test: SchemaObject; then: LogicPart; else: LogicPart }[]
+  dependents: { key: string; part: LogicPart }[]
+}
+
+/** One branch of a `choice`. */
+export interface Branch {
+  title: string
+  /** The `const` of the discriminator in this branch. */
+  value?: unknown
+  schema: SchemaObject
+  fields: FieldDescriptor[]
+  logic: FieldLogic
 }
 
 /** The options of `fieldsOf()`. */
@@ -69,6 +119,9 @@ function at(root: SchemaObject, ref: string): SchemaObject | undefined {
   return isObject(node) ? node : undefined
 }
 
+/** Where `resolveSchema` keeps the `if`/`then`/`else` of the merged `allOf` parts. */
+const CONDITIONS = '$formwrightConditions'
+
 /** A schema with its local `$ref` and its `allOf` merged in. */
 export function resolveSchema(root: SchemaObject, node: unknown, depth = 0): SchemaObject {
   if (!isObject(node) || depth > 32) return {}
@@ -82,10 +135,22 @@ export function resolveSchema(root: SchemaObject, node: unknown, depth = 0): Sch
   if (isArray(parts)) {
     const { allOf: _allOf, ...rest } = schema
     let merged: SchemaObject = {}
+    const conditions: SchemaObject[] = []
     for (const part of [...parts.map(p => resolveSchema(root, p, depth + 1)), rest]) {
+      if (isObject(part['if']))
+        conditions.push({ if: part['if'], then: part['then'], else: part['else'] })
+      conditions.push(...((part[CONDITIONS] as SchemaObject[] | undefined) ?? []))
       merged = {
         ...merged,
         ...part,
+        dependentRequired: {
+          ...(merged['dependentRequired'] as SchemaObject),
+          ...(part['dependentRequired'] as SchemaObject),
+        },
+        dependentSchemas: {
+          ...(merged['dependentSchemas'] as SchemaObject),
+          ...(part['dependentSchemas'] as SchemaObject),
+        },
         properties: {
           ...(merged['properties'] as SchemaObject),
           ...(part['properties'] as SchemaObject),
@@ -98,7 +163,8 @@ export function resolveSchema(root: SchemaObject, node: unknown, depth = 0): Sch
         ],
       }
     }
-    schema = merged
+    const { if: _if, then: _then, else: _else, ...withoutBranch } = merged
+    schema = { ...withoutBranch, [CONDITIONS]: conditions }
   }
   return schema
 }
@@ -110,13 +176,16 @@ function typesOf(schema: SchemaObject): string[] {
   return types.filter((t): t is string => isString(t) && t !== 'null')
 }
 
-/** `startsOn` or `billing_address` as `Starts on`, `Billing address`. */
+/** `startsOn`, `billing_address` or `US` as `Starts on`, `Billing address`, `US`. */
 export function sentenceCase(key: string): string {
   const words = key
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/[_-]+/g, ' ')
     .trim()
-    .toLowerCase()
+    .split(/\s+/)
+    // An acronym (US, IBAN) keeps its capitals.
+    .map(word => (word.length > 1 && word === word.toUpperCase() ? word : word.toLowerCase()))
+    .join(' ')
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
@@ -248,15 +317,23 @@ function describeProperty(
   const items = isObject(schema['items']) ? resolveSchema(walk.root, schema['items']) : undefined
   const custom = Boolean(hint.control)
 
+  const rule = hint.rule ? { rule: hint.rule } : {}
+  const branches = custom ? undefined : branchesOf(walk, schema, path)
+  if (branches) {
+    return { ...base, ...rule, kind: 'choice', ...branches }
+  }
   if (!custom && isObjectSchema(schema) && !optionsOf(schema)) {
-    return { ...base, kind: 'object', fields: describe(walk, schema, path) }
+    const fields = describe(walk, schema, path)
+    return { ...base, ...rule, kind: 'object', fields, logic: logicFor(walk, schema, path, fields) }
   }
   if (!custom && typesOf(schema).includes('array') && items && isObjectSchema(items)) {
-    return { ...base, kind: 'list', fields: describe(walk, items, path) }
+    const fields = describe(walk, items, path)
+    return { ...base, ...rule, kind: 'list', fields, logic: logicFor(walk, items, path, fields) }
   }
   const options = optionsOf(schema) ?? (items ? optionsOf(items) : undefined)
   return {
     ...base,
+    ...rule,
     kind: 'field',
     controls: controlsFor(schema, hint),
     ...(options ? { options } : {}),
@@ -288,6 +365,185 @@ function describe(walk: Walk, container: SchemaObject, prefix: string): FieldDes
     )
     .sort(byOrder)
     .map(d => d.field)
+}
+
+/** The required keys and the new fields of one part of the logic. */
+function partOf(walk: Walk, raw: unknown, prefix: string, base: Set<string>): LogicPart {
+  const part = resolveSchema(walk.root, raw)
+  const required = isArray(part['required']) ? part['required'].filter(isString) : []
+  const properties = isObject(part['properties']) ? part['properties'] : {}
+  const extra = Object.fromEntries(Object.entries(properties).filter(([key]) => !base.has(key)))
+  return { required, fields: describe(walk, { properties: extra, required }, prefix) }
+}
+
+/** The `if`/`then`/`else` of a container, also the ones that the `allOf` merge kept. */
+function conditionsOf(container: SchemaObject): SchemaObject[] {
+  const own = isObject(container['if'])
+    ? [{ if: container['if'], then: container['then'], else: container['else'] }]
+    : []
+  return [...((container[CONDITIONS] as SchemaObject[] | undefined) ?? []), ...own]
+}
+
+function logicFor(
+  walk: Walk,
+  container: SchemaObject,
+  prefix: string,
+  fields: readonly FieldDescriptor[],
+): FieldLogic {
+  const base = new Set(fields.map(f => f.key))
+  const conditions = conditionsOf(container).map(c => ({
+    test: resolveSchema(walk.root, c['if']),
+    then: partOf(walk, c['then'] ?? {}, prefix, base),
+    else: partOf(walk, c['else'] ?? {}, prefix, base),
+  }))
+  const required = isObject(container['dependentRequired']) ? container['dependentRequired'] : {}
+  const schemas = isObject(container['dependentSchemas']) ? container['dependentSchemas'] : {}
+  // Draft-07 `dependencies` holds both forms: a list of names, or a schema.
+  const legacy = isObject(container['dependencies']) ? container['dependencies'] : {}
+  const dependents: FieldLogic['dependents'] = []
+  for (const [key, names] of Object.entries({ ...required, ...legacy })) {
+    if (isArray(names))
+      dependents.push({ key, part: { required: names.filter(isString), fields: [] } })
+  }
+  for (const [key, raw] of Object.entries({ ...schemas, ...legacy })) {
+    if (isObject(raw)) dependents.push({ key, part: partOf(walk, raw, prefix, base) })
+  }
+  return { conditions, dependents }
+}
+
+/** The `const` of a property in a branch, if it has one. */
+function constOf(branch: SchemaObject, key: string): unknown {
+  const prop = isObject(branch['properties']) ? branch['properties'][key] : undefined
+  return isObject(prop) ? prop['const'] : undefined
+}
+
+/** The property for which each branch has a different `const`, if there is one. */
+function discriminatorOf(branches: SchemaObject[]): string | undefined {
+  const [first] = branches
+  const keys = first && isObject(first['properties']) ? Object.keys(first['properties']) : []
+  return keys.find(key => {
+    const values = branches.map(b => constOf(b, key))
+    return values.every(v => v !== undefined) && new Set(values).size === values.length
+  })
+}
+
+/** A `oneOf` or `anyOf` of objects: its branches, and the discriminator if there is one. */
+function branchesOf(
+  walk: Walk,
+  schema: SchemaObject,
+  path: string,
+): Pick<FieldDescriptor, 'branches' | 'discriminator'> | undefined {
+  const raw = schema['oneOf'] ?? schema['anyOf']
+  if (!isArray(raw) || optionsOf(schema)) return undefined
+  const resolved = raw.map(b => resolveSchema(walk.root, b))
+  if (resolved.length < 2 || !resolved.every(isObjectSchema)) return undefined
+  const discriminator = discriminatorOf(resolved)
+  const branches = resolved.map((branch, index): Branch => {
+    const fields = describe(walk, branch, path).filter(f => f.key !== discriminator)
+    return {
+      title: isString(branch['title']) ? branch['title'] : `Option ${index + 1}`,
+      ...(discriminator ? { value: constOf(branch, discriminator) } : {}),
+      schema: branch,
+      fields,
+      logic: logicFor(walk, branch, path, fields),
+    }
+  })
+  return { branches, ...(discriminator ? { discriminator } : {}) }
+}
+
+/** The control names of a branch picker for `count` branches, best first. */
+export function branchControls(count: number): string[] {
+  return count <= 4 ? ['toggle-group', 'radio'] : ['select', 'native-select']
+}
+
+/** The logic of the root of a schema. */
+export function logicOf(schema: object, options: FieldsOfOptions = {}): FieldLogic {
+  const root = schema as SchemaObject
+  const walk = { root, hints: options.hints ?? {} }
+  const resolved = resolveSchema(root, root)
+  return logicFor(walk, resolved, '', describe(walk, resolved, ''))
+}
+
+const validators = new WeakMap<object, Validator>()
+
+/** Whether a value matches a schema. Each schema gets one validator. */
+export function matches(schema: object, value: unknown): boolean {
+  let validator = validators.get(schema)
+  if (!validator) {
+    validator = new Validator(schema as Schema, '2020-12', true)
+    validators.set(schema, validator)
+  }
+  return validator.validate(value).valid
+}
+
+/** JSON Schema calls a property present when it has a value. An empty text counts as no value. */
+const present = (value: unknown): boolean => value !== undefined && value !== null && value !== ''
+
+/** The value at a dotted path. */
+function valueAt(model: unknown, path: string): unknown {
+  let value = model
+  for (const key of path.split('.')) {
+    value = isObject(value) || isArray(value) ? (value as SchemaObject)[key] : undefined
+  }
+  return value
+}
+
+/** The effect of the rule of a field on the current value of the root: `hidden`, and `disabled`. */
+function ruleOf(field: FieldDescriptor, root: unknown): { hidden: boolean; disabled: boolean } {
+  const rule = field.rule
+  if (!rule) return { hidden: false, disabled: false }
+  const on = matches(rule.when.schema, valueAt(root, rule.when.path))
+  return {
+    hidden: (rule.effect === 'hide' && on) || (rule.effect === 'show' && !on),
+    disabled: (rule.effect === 'disable' && on) || (rule.effect === 'enable' && !on),
+  }
+}
+
+/** The required keys and the extra fields of the active parts of the logic, for a value. */
+function activeParts(
+  fields: readonly FieldDescriptor[],
+  logic: FieldLogic | undefined,
+  value: unknown,
+) {
+  const required = new Set(fields.filter(f => f.required).map(f => f.key))
+  const extra: FieldDescriptor[] = []
+  const apply = (part: LogicPart) => {
+    part.required.forEach(key => required.add(key))
+    extra.push(...part.fields)
+  }
+  for (const condition of logic?.conditions ?? []) {
+    apply(matches(condition.test, value) ? condition.then : condition.else)
+  }
+  for (const dependent of logic?.dependents ?? []) {
+    if (isObject(value) && present(value[dependent.key])) apply(dependent.part)
+  }
+  return { required, extra }
+}
+
+/**
+ * The fields that render for the current value of an object: its own fields and the fields that
+ * its active logic adds, with the required marks of that logic, less the fields that a rule
+ * hides. `value` is the object; `root` is the model of the form, for the paths of rules.
+ */
+export function activeFields(
+  fields: readonly FieldDescriptor[],
+  logic: FieldLogic | undefined,
+  value: unknown,
+  root: unknown,
+): FieldDescriptor[] {
+  const { required, extra } = activeParts(fields, logic, value)
+  const seen = new Set<string>()
+  const result: FieldDescriptor[] = []
+  for (const field of [...fields, ...extra]) {
+    if (seen.has(field.key)) continue
+    seen.add(field.key)
+    const { hidden, disabled } = ruleOf(field, root)
+    if (hidden) continue
+    const isRequired = required.has(field.key)
+    const same = isRequired === field.required && disabled === Boolean(field.disabled)
+    result.push(same ? field : { ...field, required: isRequired, disabled })
+  }
+  return result
 }
 
 /**

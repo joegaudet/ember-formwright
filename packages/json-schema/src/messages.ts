@@ -134,6 +134,11 @@ export const messages = {
     message: 'The value matches more than one option',
     description: 'The value matches two or more branches of oneOf',
   },
+  branch: {
+    id: 'formwright.jsonSchema.branch',
+    message: 'Type',
+    description: 'The label of the control that picks the branch of a oneOf or anyOf',
+  },
   invalid: {
     id: 'formwright.jsonSchema.invalid',
     message: 'Enter a valid value',

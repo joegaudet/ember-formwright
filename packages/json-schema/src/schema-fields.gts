@@ -5,7 +5,22 @@ import { get } from '@ember/object'
 import { modifier } from 'ember-modifier'
 import type Owner from '@ember/owner'
 import type { ComponentLike } from '@glint/template'
-import { devWarn, fieldsOf, pickControl, type FieldDescriptor, type FieldHints } from './fields.ts'
+import { isPlainObject } from '@sindresorhus/is'
+import { lookupControl, translate } from '@ember-formwright/ember'
+import {
+  activeFields,
+  branchControls,
+  devWarn,
+  fieldsOf,
+  logicOf,
+  matches,
+  pickControl,
+  type Branch,
+  type FieldDescriptor,
+  type FieldHints,
+  type FieldLogic,
+} from './fields.ts'
+import { messages } from './messages.ts'
 import { fillContainers } from './model.ts'
 
 /** A component of the yielded form whose args the schema decides at runtime. */
@@ -29,6 +44,117 @@ function cachedFields(schema: object, hints: FieldHints = NO_HINTS): readonly Fi
   let fields = byHints.get(hints)
   if (!fields) byHints.set(hints, (fields = fieldsOf(schema, { hints })))
   return fields
+}
+
+const logicCache = new WeakMap<object, WeakMap<FieldHints, FieldLogic>>()
+
+/** `logicOf`, once for each schema and hints object. */
+function cachedLogic(schema: object, hints: FieldHints = NO_HINTS): FieldLogic {
+  let byHints = logicCache.get(schema)
+  if (!byHints) logicCache.set(schema, (byHints = new WeakMap()))
+  let logic = byHints.get(hints)
+  if (!logic) byHints.set(hints, (logic = logicOf(schema, { hints })))
+  return logic
+}
+
+/** The descriptor of the discriminator of a choice: a choice field of the branch titles. */
+const discriminators = new WeakMap<FieldDescriptor, FieldDescriptor>()
+function discriminatorField(field: FieldDescriptor): FieldDescriptor {
+  let descriptor = discriminators.get(field)
+  if (!descriptor) {
+    const key = field.discriminator!
+    const branches = field.branches ?? []
+    descriptor = {
+      key,
+      path: `${field.path}.${key}`,
+      kind: 'field',
+      schema: {},
+      label: field.label,
+      required: true,
+      controls: branches.length <= 4 ? ['radio', 'select'] : ['select', 'native-select'],
+      options: branches.map(b => ({ value: b.value, label: b.title })),
+    }
+    discriminators.set(field, descriptor)
+  }
+  return descriptor
+}
+
+interface BranchPickerSignature {
+  Args: {
+    path: string
+    branches?: readonly Branch[] | undefined
+    selected: number
+    onSelect: (index: number) => void
+  }
+}
+
+/** Picks the branch of a `oneOf` or `anyOf` with no discriminator, with a control of the map. */
+class BranchPicker extends Component<BranchPickerSignature> {
+  get Control(): Loose {
+    return lookupControl(pickControl(branchControls(this.branches.length))) as Loose
+  }
+
+  get branches(): readonly Branch[] {
+    return this.args.branches ?? []
+  }
+
+  get name(): string {
+    return `fw-branch-${this.args.path}`
+  }
+
+  get label(): string {
+    return translate(this, messages.branch)
+  }
+
+  get options(): { value: number; label: string }[] {
+    return this.branches.map((branch, index) => ({ value: index, label: branch.title }))
+  }
+
+  select = (value: unknown): void => this.args.onSelect(Number(value))
+
+  <template>
+    <fieldset class="fw-field fw-group" data-test-fw-branch={{@path}}>
+      <legend class="fw-label">{{this.label}}</legend>
+      <div class="fw-control-area">
+        <this.Control
+          @id={{this.name}}
+          @name={{this.name}}
+          @type="radio"
+          @value={{@selected}}
+          @onChange={{this.select}}
+          @options={{this.options}}
+          @storeKey={{true}}
+          @label={{this.label}}
+        />
+      </div>
+    </fieldset>
+  </template>
+}
+
+/** The keys of an object that its fields and its logic read. */
+function watchedKeys(fields: readonly FieldDescriptor[], logic?: FieldLogic): Set<string> {
+  const keys = new Set(fields.map(f => f.key))
+  const parts = [
+    ...(logic?.conditions ?? []).flatMap(c => [c.then, c.else]),
+    ...(logic?.dependents ?? []).map(d => d.part),
+  ]
+  parts.forEach(part => part.fields.forEach(f => keys.add(f.key)))
+  logic?.dependents.forEach(d => keys.add(d.key))
+  for (const condition of logic?.conditions ?? []) {
+    const properties = condition.test['properties']
+    if (isPlainObject(properties)) Object.keys(properties).forEach(k => keys.add(k))
+  }
+  return keys
+}
+
+/** The paths, from the root of the model, that the rules of these fields read. */
+function rulePaths(fields: readonly FieldDescriptor[], logic?: FieldLogic): Set<string> {
+  const all = [
+    ...fields,
+    ...(logic?.conditions ?? []).flatMap(c => [...c.then.fields, ...c.else.fields]),
+    ...(logic?.dependents ?? []).flatMap(d => d.part.fields),
+  ]
+  return new Set(all.flatMap(f => (f.rule ? [f.rule.when.path] : [])))
 }
 
 const CHOICES = new Set([
@@ -171,6 +297,7 @@ export interface SchemaFieldsSignature {
     hints?: FieldHints
     /** Set by a parent SchemaFields; do not pass them yourself. */
     fields?: readonly FieldDescriptor[]
+    logic?: FieldLogic
     overrides?: Overrides
   }
   Blocks: { default: [{ Field: ComponentLike<{ Args: OverrideArgs }> }] }
@@ -194,6 +321,62 @@ export default class SchemaFields extends Component<SchemaFieldsSignature> {
   get fields(): readonly FieldDescriptor[] {
     return this.args.fields ?? cachedFields(this.args.schema ?? {}, this.args.hints)
   }
+
+  /** The logic of the object that these fields edit. */
+  get logic(): FieldLogic | undefined {
+    if (this.args.fields) return this.args.logic
+    return cachedLogic(this.args.schema ?? {}, this.args.hints)
+  }
+
+  /** The fields that render now: the logic and the rules follow the values of the model. */
+  get active(): FieldDescriptor[] {
+    const model = this.args.form.state.model
+    const root = this.overrides.root.state.model
+    // Read each value that the logic and the rules test with `get`, so a change re-renders.
+    for (const key of watchedKeys(this.fields, this.logic)) get(model, key)
+    for (const path of rulePaths(this.fields, this.logic)) get(root, path)
+    return activeFields(
+      this.fields,
+      this.logic,
+      this.args.form.state.model,
+      this.overrides.root.state.model,
+    )
+  }
+
+  /** The branch that the user picked, by path, for choices with no discriminator. */
+  @tracked picked = new Map<string, number>()
+
+  /** The branch of a choice: the one the user picked, else the first that the value matches. */
+  branchOf = (field: FieldDescriptor): Branch | undefined => {
+    const branches = field.branches ?? []
+    const value = this.modelOf(field.key)
+    if (field.discriminator) {
+      const kind = value === undefined ? undefined : get(value as object, field.discriminator)
+      return branches.find(b => b.value === kind)
+    }
+    return branches[this.branchIndex(field)]
+  }
+
+  branchIndex = (field: FieldDescriptor): number => {
+    const picked = this.picked.get(field.path)
+    if (picked !== undefined) return picked
+    const value = this.modelOf(field.key)
+    const index = (field.branches ?? []).findIndex(b => matches(b.schema, value))
+    return index === -1 ? 0 : index
+  }
+
+  pick = (field: FieldDescriptor) => (index: number) => {
+    this.picked = new Map(this.picked).set(field.path, index)
+  }
+
+  /** The fields of a choice: the discriminator, then the fields of the branch of the value. */
+  choiceFields = (field: FieldDescriptor): readonly FieldDescriptor[] => {
+    const branch = this.branchOf(field)
+    const own = branch?.fields ?? []
+    return field.discriminator ? [discriminatorField(field), ...own] : own
+  }
+
+  choiceLogic = (field: FieldDescriptor): FieldLogic | undefined => this.branchOf(field)?.logic
 
   get Field(): Loose {
     return this.args.form.Field as Loose
@@ -235,7 +418,7 @@ export default class SchemaFields extends Component<SchemaFieldsSignature> {
 
   <template>
     {{yield (hash Field=(component Override overrides=this.overrides))}}
-    {{#each this.fields key="path" as |field|}}
+    {{#each this.active key="path" as |field|}}
       {{#if (this.overrides.has field.path)}}
         <div
           class="fw-schema-slot"
@@ -250,12 +433,45 @@ export default class SchemaFields extends Component<SchemaFieldsSignature> {
           @legend={{field.label}}
           as |sub|
         >
-          <SchemaFields @form={{sub}} @fields={{field.fields}} @overrides={{this.overrides}} />
+          <SchemaFields
+            @form={{sub}}
+            @fields={{field.fields}}
+            @logic={{field.logic}}
+            @overrides={{this.overrides}}
+          />
+        </this.NestedForm>
+      {{else if (this.isKind field "choice")}}
+        <this.NestedForm
+          @model={{this.modelOf field.key}}
+          @name={{field.key}}
+          @scope={{field.key}}
+          @legend={{field.label}}
+          as |sub|
+        >
+          {{#unless field.discriminator}}
+            <BranchPicker
+              @path={{field.path}}
+              @branches={{field.branches}}
+              @selected={{this.branchIndex field}}
+              @onSelect={{this.pick field}}
+            />
+          {{/unless}}
+          <SchemaFields
+            @form={{sub}}
+            @fields={{this.choiceFields field}}
+            @logic={{this.choiceLogic field}}
+            @overrides={{this.overrides}}
+          />
         </this.NestedForm>
       {{else if (this.isKind field "list")}}
         <this.List @for={{field.key}} @add={{this.addFor field}} @legend={{field.label}} as |l|>
           <l.Item as |item|>
-            <SchemaFields @form={{item}} @fields={{field.fields}} @overrides={{this.overrides}} />
+            <SchemaFields
+              @form={{item}}
+              @fields={{field.fields}}
+              @logic={{field.logic}}
+              @overrides={{this.overrides}}
+            />
             <item.MoveUp />
             <item.MoveDown />
             <item.Remove />
@@ -272,6 +488,7 @@ export default class SchemaFields extends Component<SchemaFieldsSignature> {
           @control={{this.controlOf field}}
           @options={{this.optionsOf field}}
           @storeKey={{this.storeKeyOf field}}
+          @disabled={{field.disabled}}
         />
       {{/if}}
     {{/each}}

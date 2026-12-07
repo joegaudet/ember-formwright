@@ -103,6 +103,18 @@ module('Integration | schema fields', function (hooks) {
     assert.deepEqual(byKey(fields, 'tags').options?.[0], { value: 'red', label: 'Red' })
   })
 
+  test('labels keep acronyms in capitals', function (assert) {
+    const fields = fieldsOf({
+      type: 'object',
+      properties: { country: { enum: ['US', 'CA'] }, billingIBAN: { type: 'string' } },
+    })
+    assert.deepEqual(
+      byKey(fields, 'country').options?.map(o => o.label),
+      ['US', 'CA'],
+    )
+    assert.strictEqual(byKey(fields, 'billingIBAN').label, 'Billing IBAN')
+  })
+
   test('numbers: a short range gives a slider, else a number input', function (assert) {
     const fields = fieldsOf({
       type: 'object',
