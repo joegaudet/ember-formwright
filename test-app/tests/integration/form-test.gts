@@ -204,7 +204,7 @@ module('Integration | Form', function (hooks) {
     assert.true(submitted)
   })
 
-  test('the submit button is busy while submitting', async function (assert) {
+  test('the submit button is busy while submitting', async function () {
     let finish!: () => void
     const model = { name: 'x' }
     const onSubmit = () => new Promise<void>(r => (finish = r))
@@ -316,7 +316,7 @@ module('Integration | Form', function (hooks) {
     await testElement('status').should.readAs('clean') // reset returns to clean
   })
 
-  test('a failed save leaves the form dirty', async function (assert) {
+  test('a failed save leaves the form dirty', async function () {
     const user = new User()
     const onSubmit = () => Promise.reject(new Error('422'))
     const failedSubmit = () => {}
@@ -390,7 +390,10 @@ module('Integration | Form', function (hooks) {
     )
 
     assert.true(ui.name.isDisabled)
-    await new FormHarness('ro').field('name', InputHarness).controlAttribute('readonly').should.not.be.null()
+    await new FormHarness('ro')
+      .field('name', InputHarness)
+      .controlAttribute('readonly')
+      .should.not.be.null()
   })
 
   test('autoSubmit submits after every change', async function (assert) {
@@ -485,7 +488,7 @@ module('Integration | Form', function (hooks) {
     await name.popover.should.be.absent()
   })
 
-  test('a custom formatter controls the displayed value', async function (assert) {
+  test('a custom formatter controls the displayed value', async function () {
     const user = new User()
     const format = (v: unknown) => `${String(v)} years`
 
@@ -608,7 +611,7 @@ module('Integration | Form', function (hooks) {
     assert.strictEqual(user.name, 'Ada')
   })
 
-  test('focus helper sanity: the harness exposes the control element', async function (assert) {
+  test('focus helper sanity: the harness exposes the control element', async function () {
     const user = new User()
     await render(
       <template>

@@ -1,4 +1,5 @@
 import { module, test } from 'qunit'
+import { testElement } from '@ember-formwright/test-support'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import type { TOC } from '@ember/component/template-only'
@@ -183,7 +184,7 @@ module('Integration | layouts', function (hooks) {
       </template>,
     )
 
-    assert.dom('[data-test-wrap]').doesNotExist('the block needs the layout to pass it on')
+    await testElement('wrap').should.be.absent() // the block needs the layout to pass it on
     await ui.bio.fillIn('Hi')
     assert.strictEqual(model.bio, 'Hi')
   })

@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { testElement } from '@ember-formwright/test-support'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render, click, settled, waitUntil } from '@ember/test-helpers'
+import { render, settled, waitUntil } from '@ember/test-helpers'
 import type { TOC } from '@ember/component/template-only'
 import { tracked } from '@glimmer/tracking'
 import {
@@ -95,17 +95,17 @@ module('Integration | state machines', function (hooks) {
     await ui.name.fillIn('Grace')
     assert.strictEqual(state.status, FormStatus.Dirty, 'fixing the error leaves it dirty')
 
-    void click('[data-test-fw-submit]')
+    void ui.part('submit').click()
     await waitUntil(() => state.status.isSubmitting)
     assert.strictEqual(state.status, FormStatus.Submitting)
     await testElement('is').should.readAs('submitting')
-    assert.dom('form').hasAttribute('data-status', 'submitting', 'data-status keeps the value')
+    await ui.attribute('data-status').should.equal('submitting') // data-status keeps the value
     finish()
     await settled()
     assert.strictEqual(state.status, FormStatus.Clean)
   })
 
-  test('a failed submit keeps revalidating until saved, even after a failed save', async function (assert) {
+  test('a failed submit keeps revalidating until saved, even after a failed save', async function () {
     const user = new User()
     let fail = true
     const onSubmit = () => (fail ? Promise.reject(new Error('422')) : Promise.resolve())

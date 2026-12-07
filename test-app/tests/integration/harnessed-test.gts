@@ -171,7 +171,10 @@ module('Integration | test-support on Harnessed', function (hooks) {
     const address = more.form('address')
     await more.attribute('data-status').should.equal('clean')
     await address.read('legend').should.equal('Address')
-    await address.field('city', InputHarness).attribute('data-test-fw-path').should.equal('more.address.city')
+    await address
+      .field('city', InputHarness)
+      .attribute('data-test-fw-path')
+      .should.equal('more.address.city')
     await name.read('hasControl').should.be.false()
     await name.popover.should.be.absent()
     await name.edit()
