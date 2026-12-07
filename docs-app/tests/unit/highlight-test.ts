@@ -36,8 +36,19 @@ module('Unit | highlight', function () {
     const shiki = await highlighter()
     await rehypeFenceLanguages(shiki)()(fence('go'))
     assert.true(shiki.getLoadedLanguages().includes('go'), 'Go is loaded')
-    const html = shiki.codeToHtml('package main', { lang: 'go', theme: 'github-light' })
+    const html = shiki.codeToHtml('package main', {
+      lang: 'go',
+      theme: 'github-light-high-contrast',
+    })
     assert.true(html.includes('<pre'), 'Shiki colours the Go code')
+  })
+
+  test('the guide colours code with the GitHub high-contrast pair', async function (assert) {
+    const shiki = await highlighter()
+    assert.deepEqual(shiki.getLoadedThemes().sort(), [
+      'github-dark-high-contrast',
+      'github-light-high-contrast',
+    ])
   })
 
   test('a fence of a language that the guide does not know loads nothing', async function (assert) {
