@@ -31,3 +31,13 @@ export {
   type SchemaFieldsSignature,
 } from './schema-fields.gts'
 export { defaultsOf, fillContainers } from './model.ts'
+export {
+  activeFields,
+  branchControls,
+  logicOf,
+  matches,
+  type Branch,
+  type FieldLogic,
+  type FieldRule,
+  type LogicPart,
+} from './fields.ts'

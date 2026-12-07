@@ -1,15 +1,28 @@
 import { isArray, isPlainObject } from '@sindresorhus/is'
 import type { FieldDescriptor } from './fields.ts'
 
+/**
+ * The value that a new model gets for a field: a copy of its `default`, else an empty object for
+ * an object or a choice (with the defaults of its fields), an empty list for a list, and nothing
+ * for a field with no default.
+ */
+function startValue(field: FieldDescriptor): unknown {
+  const value = field.schema['default']
+  if (isArray(value)) return [...value]
+  if (isPlainObject(value)) return { ...value }
+  if (value !== undefined) return value
+  if (field.kind === 'list') return []
+  if (field.kind === 'object') return defaultsOf(field.fields ?? [])
+  if (field.kind === 'choice') return {}
+  return undefined
+}
+
 /** A new value from the `default` of each field. An object gets its own defaults; a list is empty. */
 export function defaultsOf(fields: readonly FieldDescriptor[]): Record<string, unknown> {
   const model: Record<string, unknown> = {}
   for (const field of fields) {
-    const value = field.schema['default']
-    if (field.kind === 'object')
-      model[field.key] = isPlainObject(value) ? { ...value } : defaultsOf(field.fields ?? [])
-    else if (field.kind === 'list') model[field.key] = isArray(value) ? [...value] : []
-    else if (value !== undefined) model[field.key] = isArray(value) ? [...value] : value
+    const value = startValue(field)
+    if (value !== undefined) model[field.key] = value
   }
   return model
 }
@@ -24,7 +37,7 @@ export function fillContainers(model: object, fields: readonly FieldDescriptor[]
     const record = model as Record<string, unknown>
     let value: unknown = record[field.key]
     if (value === undefined || value === null) {
-      value = field.kind === 'object' ? defaultsOf(field.fields ?? []) : []
+      value = startValue(field)
       // A plain write: on Ember 6, `set` here is a backtracking error, because it runs in a render.
       // shortcut: a template that showed the empty key before this write does not update.
       record[field.key] = value

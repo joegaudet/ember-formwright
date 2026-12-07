@@ -10,7 +10,7 @@ import {
 import type { SaveContext } from '@ember-formwright/ember'
 import SchemaFields, { type SchemaFieldsSignature } from './schema-fields.gts'
 import { fieldsOf, type FieldHints } from './fields.ts'
-import { defaultsOf } from './model.ts'
+import { defaultsOf, fillContainers } from './model.ts'
 import { jsonSchema } from './validator.ts'
 
 /** The value that a schema form edits. */
@@ -63,6 +63,8 @@ export default class SchemaForm extends Component<SchemaFormSignature> {
     this.model =
       (args.model as SchemaModel | undefined) ??
       defaultsOf(fieldsOf(args.schema, { hints: args.hints ?? {} }))
+    // Before the form renders: a nested form or a list needs a value to edit.
+    fillContainers(this.model, fieldsOf(args.schema, { hints: args.hints ?? {} }))
     const schema = jsonSchema<SchemaModel>(args.schema, { context: this })
     this.validator = args.validator ? both(schema, args.validator) : schema
   }
