@@ -11,6 +11,9 @@ import '@ember-formwright/power-calendar/theme.css'
 import '@ember-formwright/file-upload/theme.css'
 import '@ember-formwright/tiptap/theme.css'
 import '@ember-formwright/layouts/layouts.css'
+// The palette is a Joinery component: it needs the Joinery tokens and styles.
+import '@ember-joinery/ember/tokens.css'
+import '@ember-joinery/ember/joinery.css'
 import './styles/app.css'
 import './styles/workbench-footer.css'
 
