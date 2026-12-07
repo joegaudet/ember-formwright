@@ -1,0 +1,155 @@
+import { module, test } from 'qunit'
+import { setupRenderingTest } from 'test-app/tests/helpers'
+import { render } from '@ember/test-helpers'
+import { setOwner } from '@ember/owner'
+import { Form, runValidator } from '@ember-formwright/ember'
+import { jsonSchema } from '@ember-formwright/json-schema'
+import { registerTranslator, type Message } from '@ember-formwright/test-support'
+import { TestForm } from 'test-app/tests/helpers/test-form'
+
+/** The errors of a value, as a loose map: the tests check paths that the value does not have. */
+const check = (validator: ReturnType<typeof jsonSchema>, value: object) =>
+  runValidator(validator, value) as Promise<Record<string, string[] | undefined>>
+
+const signup = {
+  $schema: 'https://json-schema.org/draft/2020-12/schema',
+  type: 'object',
+  required: ['name', 'email'],
+  properties: {
+    name: { type: 'string', minLength: 2 },
+    email: { type: 'string', format: 'email' },
+    tags: { type: 'array', items: { type: 'string' } },
+    age: { type: 'integer', minimum: 18 },
+  },
+} as const
+
+module('Integration | jsonSchema', function (hooks) {
+  setupRenderingTest(hooks)
+
+  test('it reports leaf errors only, on the path of each field', async function (assert) {
+    const errors = await check(jsonSchema(signup), {
+      name: 'A',
+      email: 'ada@example.com',
+      tags: ['x', 1],
+    })
+    assert.deepEqual(errors, {
+      name: ['Enter 2 characters or more'],
+      'tags.1': ['Enter a text value'],
+    })
+  })
+
+  test('a missing required property gets its error on its own path', async function (assert) {
+    const errors = await check(jsonSchema(signup), { name: 'Ada' })
+    assert.deepEqual(errors, { email: ['Required'] })
+  })
+
+  test('formats and numbers have messages with the schema values', async function (assert) {
+    const errors = await check(jsonSchema(signup), {
+      name: 'Ada',
+      email: 'ada@',
+      age: 12,
+    })
+    assert.deepEqual(errors, {
+      email: ['Enter a valid email address'],
+      age: ['Enter 18 or more'],
+    })
+  })
+
+  test('a failed oneOf keeps the errors of the closest branch only', async function (assert) {
+    const schema = {
+      type: 'object',
+      properties: {
+        payment: {
+          oneOf: [
+            {
+              type: 'object',
+              required: ['number', 'expiry'],
+              properties: { number: { type: 'string', minLength: 12 }, expiry: { type: 'string' } },
+            },
+            {
+              type: 'object',
+              required: ['iban'],
+              properties: { iban: { type: 'string', minLength: 15 } },
+            },
+          ],
+        },
+      },
+    }
+    const errors = await check(jsonSchema(schema), {
+      payment: { number: '4111', expiry: '12/29' },
+    })
+    assert.deepEqual(errors, { 'payment.number': ['Enter 12 characters or more'] })
+  })
+
+  test('dependentRequired puts its error on the dependent property', async function (assert) {
+    const schema = {
+      type: 'object',
+      properties: { creditCard: { type: 'string' }, billingAddress: { type: 'string' } },
+      dependentRequired: { creditCard: ['billingAddress'] },
+    }
+    const errors = await check(jsonSchema(schema), { creditCard: '4111' })
+    assert.deepEqual(errors, { billingAddress: ['Required'] })
+  })
+
+  test('draft-07 schemas validate with the draft-07 rules', async function (assert) {
+    const schema = {
+      $schema: 'http://json-schema.org/draft-07/schema#',
+      definitions: { name: { type: 'string', minLength: 2 } },
+      type: 'object',
+      properties: { name: { $ref: '#/definitions/name' } },
+    }
+    const errors = await check(jsonSchema(schema), { name: 'A' })
+    assert.deepEqual(errors, { name: ['Enter 2 characters or more'] })
+  })
+
+  test('the message option replaces the text of an issue', async function (assert) {
+    const errors = await check(
+      jsonSchema(signup, {
+        message: ({ keyword, path }) =>
+          keyword === 'minLength' && path.join('.') === 'name' ? 'Too short' : undefined,
+      }),
+      { name: 'A', email: 'ada@example.com' },
+    )
+    assert.deepEqual(errors, { name: ['Too short'] })
+  })
+
+  test('with a context, the app translator translates the messages', async function (assert) {
+    registerTranslator({
+      locale: 'fr',
+      t: (message: Message, values?: Record<string, unknown>) =>
+        `fr:${message.id}:${String(values?.['limit'] ?? '')}`,
+    })
+    const context = {}
+    setOwner(context, this.owner)
+    const errors = await check(jsonSchema(signup, { context }), {
+      name: 'A',
+      email: 'ada@example.com',
+    })
+    assert.deepEqual(errors, { name: ['fr:formwright.jsonSchema.minLength:2'] })
+  })
+
+  test('a form with the validator blocks the submit and shows each error on its field', async function (assert) {
+    const model = { name: 'A', email: 'ada@' }
+    let saved = false
+    const save = () => {
+      saved = true
+    }
+    const validator = jsonSchema(signup)
+    const ui = new TestForm()
+
+    await render(
+      <template>
+        <Form @model={{model}} @validator={{validator}} @onSubmit={{save}} as |f|>
+          <f.Field @for="name" @label="Name" />
+          <f.Field @for="email" @control="email" @label="Email" />
+          <f.Submit />
+        </Form>
+      </template>,
+    )
+
+    await ui.submit()
+    assert.false(saved)
+    assert.deepEqual(ui.name.errors, ['Enter 2 characters or more'])
+    assert.deepEqual(ui.email.errors, ['Enter a valid email address'])
+  })
+})

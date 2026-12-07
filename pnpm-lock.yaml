@@ -731,6 +731,70 @@ importers:
         specifier: ~6.0.3
         version: 6.0.3
 
+  packages/json-schema:
+    dependencies:
+      '@cfworker/json-schema':
+        specifier: ^4.1.8
+        version: 4.1.8
+      '@embroider/addon-shim':
+        specifier: ^1.10.3
+        version: 1.10.3
+      '@sindresorhus/is':
+        specifier: ^8.1.0
+        version: 8.1.0
+      '@standard-schema/spec':
+        specifier: ^1.1.0
+        version: 1.1.0
+      decorator-transforms:
+        specifier: ^2.4.0
+        version: 2.4.0(@babel/core@7.29.7)
+    devDependencies:
+      '@babel/core':
+        specifier: ^7.29.7
+        version: 7.29.7
+      '@babel/plugin-transform-typescript':
+        specifier: ^7.29.7
+        version: 7.29.9(@babel/core@7.29.7)
+      '@babel/runtime':
+        specifier: ^7.29.7
+        version: 7.29.10
+      '@ember-formwright/ember':
+        specifier: workspace:*
+        version: link:../ember
+      '@ember/library-tsconfig':
+        specifier: ^3.0.0
+        version: 3.0.0
+      '@embroider/addon-dev':
+        specifier: ^8.4.2
+        version: 8.4.2(@glint/template@1.9.0)(rollup@4.64.6)
+      '@glimmer/component':
+        specifier: ^2.2.1
+        version: 2.2.1
+      '@glimmer/tracking':
+        specifier: ^1.1.2
+        version: 1.1.2
+      '@glint/ember-tsc':
+        specifier: ^1.14.2
+        version: 1.14.3(ember-source@7.3.1(@glimmer/component@2.2.1))(typescript@6.0.3)
+      '@glint/template':
+        specifier: ^1.9.0
+        version: 1.9.0
+      '@rollup/plugin-babel':
+        specifier: ^7.1.0
+        version: 7.1.0(@babel/core@7.29.7)(rollup@4.64.6)
+      babel-plugin-ember-template-compilation:
+        specifier: ^4.0.1
+        version: 4.0.1
+      ember-source:
+        specifier: ~7.3.0
+        version: 7.3.1(@glimmer/component@2.2.1)
+      rollup:
+        specifier: ^4.64.6
+        version: 4.64.6
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+
   packages/layouts:
     dependencies:
       '@embroider/addon-shim':
@@ -1201,6 +1265,9 @@ importers:
       '@ember-formwright/idempotency':
         specifier: workspace:*
         version: link:../packages/idempotency
+      '@ember-formwright/json-schema':
+        specifier: workspace:*
+        version: link:../packages/json-schema
       '@ember-formwright/layouts':
         specifier: workspace:*
         version: link:../packages/layouts
@@ -2002,6 +2069,9 @@ packages:
 
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
+
+  '@cfworker/json-schema@4.1.8':
+    resolution: {integrity: sha512-VwbbNDbsYFimYnp9xSdm37HwWj8EAomlWWdPB37wzxUF6CREMB5jXvJB2+/EwLiOVmbyotefzWekLWCwVhMM8Q==}
 
   '@changesets/apply-release-plan@8.1.1':
     resolution: {integrity: sha512-nk2Hbq3M9NeHMdaIRBDvawKrQJzXB9sGyBUE5yWnIKtvdcNCPj75zBekJYr0gTT2ecJH3eFeTrc8eisPImcv0Q==}
@@ -9955,6 +10025,8 @@ snapshots:
     dependencies:
       hashery: 1.5.1
       keyv: 5.6.0
+
+  '@cfworker/json-schema@4.1.8': {}
 
   '@changesets/apply-release-plan@8.1.1':
     dependencies:
