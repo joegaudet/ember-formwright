@@ -1,5 +1,13 @@
 # @ember-formwright/idempotency-express
 
+## 4.2.0
+
+### Patch Changes
+
+- 0a9039c: The homepage and the docs links are now on https://ember-workbench.dev/.
+- Updated dependencies [0a9039c]
+  - @ember-formwright/idempotency@4.2.0
+
 ## 4.1.0
 
 ### Minor Changes
