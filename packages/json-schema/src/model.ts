@@ -1,4 +1,3 @@
-import { get, set } from '@ember/object'
 import { isArray, isPlainObject } from '@sindresorhus/is'
 import type { FieldDescriptor } from './fields.ts'
 
@@ -22,10 +21,13 @@ export function defaultsOf(fields: readonly FieldDescriptor[]): Record<string, u
 export function fillContainers(model: object, fields: readonly FieldDescriptor[]): void {
   for (const field of fields) {
     if (field.kind === 'field') continue
-    let value: unknown = get(model, field.key)
+    const record = model as Record<string, unknown>
+    let value: unknown = record[field.key]
     if (value === undefined || value === null) {
       value = field.kind === 'object' ? defaultsOf(field.fields ?? []) : []
-      set(model as Record<string, unknown>, field.key, value)
+      // A plain write: on Ember 6, `set` here is a backtracking error, because it runs in a render.
+      // shortcut: a template that showed the empty key before this write does not update.
+      record[field.key] = value
     }
     if (field.kind === 'object' && isPlainObject(value)) fillContainers(value, field.fields ?? [])
   }

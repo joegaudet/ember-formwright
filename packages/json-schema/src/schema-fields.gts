@@ -44,6 +44,9 @@ const CHOICES = new Set([
 export class Overrides {
   @tracked private claimed = new Set<string>()
   @tracked private targets = new Map<string, Element>()
+  // Untracked copies: a read of a tracked value before its write in one render is an error.
+  private readonly paths = new Set<string>()
+  private readonly slots = new Map<string, Element>()
 
   readonly root: FormParts
   private readonly fields: () => readonly FieldDescriptor[]
@@ -68,14 +71,13 @@ export class Overrides {
 
   /** A block field takes the place of the generated field at `path`. */
   claim(path: string): void {
-    this.claimed = new Set([...this.claimed, path])
+    this.claimed = new Set(this.paths.add(path))
   }
 
   /** The generated field at `path` renders again. */
   release(path: string): void {
-    const next = new Set(this.claimed)
-    next.delete(path)
-    this.claimed = next
+    this.paths.delete(path)
+    this.claimed = new Set(this.paths)
   }
 
   /** Whether a block field replaces the field at `path`. */
@@ -86,11 +88,10 @@ export class Overrides {
 
   /** The place of a replaced field: the block field renders into it. */
   slot = modifier((element: Element, [path]: [string]) => {
-    this.targets = new Map(this.targets).set(path, element)
+    this.targets = new Map(this.slots.set(path, element))
     return () => {
-      const next = new Map(this.targets)
-      next.delete(path)
-      this.targets = next
+      this.slots.delete(path)
+      this.targets = new Map(this.slots)
     }
   })
 }
