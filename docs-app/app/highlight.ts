@@ -57,7 +57,10 @@ export function highlighter(): Promise<HighlighterCore> {
 /** A new Shiki instance with the grammars that most pages use. */
 export function createGuideHighlighter(): Promise<HighlighterCore> {
   return createHighlighterCore({
-    themes: [import('shiki/themes/github-light.mjs'), import('shiki/themes/github-dark.mjs')],
+    themes: [
+      import('shiki/themes/github-light-high-contrast.mjs'),
+      import('shiki/themes/github-dark-high-contrast.mjs'),
+    ],
     langs: [
       import('shiki/langs/typescript.mjs'),
       import('shiki/langs/javascript.mjs'),
@@ -76,7 +79,7 @@ export function createGuideHighlighter(): Promise<HighlighterCore> {
 export async function highlight(code: string, lang = 'glimmer-ts'): Promise<string> {
   return (await highlighter()).codeToHtml(code.trimEnd(), {
     lang,
-    themes: { light: 'github-light', dark: 'github-dark' },
+    themes: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
     defaultColor: 'light-dark()',
   })
 }

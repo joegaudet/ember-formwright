@@ -50,6 +50,8 @@ module('Acceptance | guide pages', function (hooks) {
       assert.strictEqual(await guide.title.self.count(), 1, await guide.summary())
       // Every section heading links to itself, so it can be shared.
       await guide.unlinkedHeadings().should.eql([])
+      // A reader can copy each code sample.
+      await guide.codeWithoutCopy().should.eql([])
       // Every <Example> on the page found its file.
       await guide.examplesWithoutPreview().should.eql([])
     })

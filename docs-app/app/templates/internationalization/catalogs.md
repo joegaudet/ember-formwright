@@ -45,7 +45,7 @@ msgid i18next @ember-formwright/ember/messages --out locales/en/translation.json
 
 ## Validation messages
 
-Error messages come from your validator, not from Formwright, so translate them there. zod has
+Error messages come from your validator. Translate them there. zod has
 locales (`z.config(z.locales.fr())`), and valibot has `@valibot/i18n` with
 `v.setGlobalConfig({ lang: 'fr' })`. A plain validator function returns whatever strings you
 give it.

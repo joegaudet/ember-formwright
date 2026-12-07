@@ -20,7 +20,7 @@ test('a failed signup', async function () {
 })
 ```
 
-Audit each state that a user sees, not only the first render. For example, audit the form with
+Audit the first render and each state that a user sees after it. For example, audit the form with
 errors showing, with a callout open and while a file uploads.
 
 ## Harnesses and ARIA

@@ -1,7 +1,12 @@
 /* The Formwright guide: same type and palette as the marketing site (docs/site/site.css). */
 :root {
-  --g-font: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --g-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* The two fonts of each Workbench site (BRAND.md section 10). */
+  --g-font:
+    Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --g-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* The Joinery parts (search, Kbd, the palette) take the fonts of the page. */
+  --font-sans: var(--g-font);
+  --font-mono: var(--g-mono);
   --g-bg: #ffffff;
   --g-surface: #f6f6fb;
   --g-fg: #1b1d24;
@@ -10,7 +15,10 @@
   --g-accent: #4f46e5;
   --g-accent-soft: rgb(79 70 229 / 0.1);
   --g-coral: #e11d48;
-  --g-code-bg: #f7f7fa;
+  /* A code block follows the page: the GitHub high-contrast pair (BRAND.md section 11). */
+  --code-bg: light-dark(#ffffff, #0a0c10);
+  --code-fg: light-dark(#0e1116, #f0f3f6);
+  --code-line: light-dark(#d1d9e0, #3d444d);
   --g-gutter: 16px;
   --fw-font: 15px/1.5 var(--g-font);
   color-scheme: light dark;
@@ -45,7 +53,6 @@
     --g-accent: #a5b4fc;
     --g-accent-soft: rgb(165 180 252 / 0.12);
     --g-coral: #fb7185;
-    --g-code-bg: #12141c;
     --primary-foreground: #0f1016;
   }
 }
@@ -58,7 +65,7 @@ body {
   margin: 0;
   background: var(--g-bg);
   color: var(--g-fg);
-  font: 16px/1.65 var(--g-font);
+  font: 400 1rem/1.65 var(--g-font);
 }
 
 a {
@@ -80,27 +87,42 @@ html {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.7rem clamp(var(--g-gutter), 3vw, 2rem);
-  background: color-mix(in srgb, var(--g-bg) 85%, transparent);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--g-border);
+  min-height: 56px;
+  padding: 0 clamp(var(--g-gutter), 3vw, 2rem);
+}
+
+/* The bar is dark in both themes, as on each Workbench site (BRAND.md section 2). It is a
+   layer behind the header: a background or a filter on the header holds the fixed backdrop of
+   the palette in the header box. */
+.guide-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #0b0b14;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
 }
 
 .guide-brand {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: inherit;
+  color: #f8fafc;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
   text-decoration: none;
 }
 
 .guide-tag {
   padding: 0.05rem 0.5rem;
   border-radius: 999px;
-  background: var(--g-accent-soft);
-  color: var(--g-accent);
+  background: rgb(165 180 252 / 0.16);
+  color: #c7d2fe;
   font-size: 0.75rem;
   font-weight: 700;
+  letter-spacing: 0;
 }
 
 .guide-header nav {
@@ -109,13 +131,18 @@ html {
 }
 
 .guide-header nav a {
-  color: var(--g-muted);
+  color: #cbd5e1;
+  font-size: 15px;
   font-weight: 500;
   text-decoration: none;
 }
 
 .guide-header nav a:hover {
-  color: var(--g-fg);
+  color: #f8fafc;
+}
+
+.guide-header :focus-visible {
+  outline-color: #f8fafc;
 }
 
 .guide-header nav {
@@ -140,14 +167,22 @@ html {
   --ring: var(--g-accent);
 }
 
-/* The header's backdrop-filter holds fixed children in its box: let the backdrop cover the page. */
-.guide-header:has(.scribe-palette-backdrop) {
-  backdrop-filter: none;
+/* The search button on the dark bar, in both themes. */
+.guide-header .guide-search {
+  gap: 0.75rem;
+  border-color: rgb(255 255 255 / 0.12);
+  background: rgb(255 255 255 / 0.08);
+  color: #cbd5e1;
 }
 
-.guide-search {
-  gap: 0.75rem;
-  color: var(--g-muted);
+.guide-header .guide-search:hover {
+  background: rgb(255 255 255 / 0.14);
+  color: #f8fafc;
+}
+
+.guide-header .guide-search kbd {
+  background: rgb(255 255 255 / 0.1);
+  color: #cbd5e1;
 }
 
 .guide-search-keys {
@@ -166,10 +201,19 @@ html {
     gap: 0.75rem;
   }
 
-  /* Four links and the search button do not fit next to the brand: the links go below it. */
-  .guide-header,
-  .guide-header nav {
-    flex-wrap: wrap;
+  .guide-header nav a {
+    font-size: 14px;
+  }
+
+  /* The bar keeps one row on a phone: the search and two links, or one on a narrow phone. */
+  .guide-header nav a:nth-of-type(n + 3) {
+    display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .guide-header nav a:nth-of-type(n + 2) {
+    display: none;
   }
 }
 
@@ -277,16 +321,23 @@ html {
 
 /* ---- prose --------------------------------------------------------------------------- */
 
+/* The text of a page is 46rem wide or less (BRAND.md section 12). */
 .guide-prose {
-  max-width: 50rem;
+  max-width: 46rem;
+}
+
+/* The type scale of BRAND.md section 10: a guide h1 is 45px on a wide screen. */
+.guide-prose :is(h1, h2, h3, h4) {
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .guide-prose h1 {
   margin: 0.5rem 0 0.75rem;
-  font-size: clamp(2rem, 4vw, 2.6rem);
+  font-size: clamp(2rem, 5vw, 2.8rem);
   font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
 .guide-prose h1 + p {
@@ -298,9 +349,8 @@ html {
   margin: 3rem 0 0.75rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--g-border);
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-weight: 700;
-  letter-spacing: -0.015em;
 }
 
 /* The "#" link a heading gets for sharing; shown on hover or focus. */
@@ -333,17 +383,23 @@ html {
   padding: 0.1em 0.35em;
   border-radius: 5px;
   background: var(--g-accent-soft);
-  font: 0.88em var(--g-mono);
+  font: 0.86em var(--g-mono);
+  /* JetBrains Mono joins `=>` into one glyph. Code shows each character. */
+  font-variant-ligatures: none;
 }
 
 .guide-prose pre:not(.example pre) {
+  position: relative;
   margin: 1.25rem 0;
-  padding: 1rem 1.25rem;
+  padding: 1rem 1.1rem;
   overflow-x: auto;
-  border: 1px solid var(--g-border);
-  border-radius: 12px;
-  background: var(--g-code-bg) !important;
-  font: 0.86rem/1.6 var(--g-mono);
+  border: 1px solid var(--code-line);
+  border-radius: 0.7rem;
+  background: var(--code-bg) !important;
+  color: var(--code-fg);
+  font: 0.82rem/1.7 var(--g-mono);
+  /* JetBrains Mono joins `=>` into one glyph. Code shows each character. */
+  font-variant-ligatures: none;
 }
 
 .guide-prose table {
@@ -508,6 +564,8 @@ html {
   margin: 0;
   overflow: auto;
   font: 0.78rem/1.5 var(--g-mono);
+  /* JetBrains Mono joins `=>` into one glyph. Code shows each character. */
+  font-variant-ligatures: none;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -516,14 +574,27 @@ html {
   position: relative;
   max-height: 34rem;
   overflow: auto;
-  background: var(--g-code-bg);
+  background: var(--code-bg);
+  color: var(--code-fg);
 }
 
 .example-code pre {
   margin: 0;
   padding: 1rem 1.25rem;
   background: transparent !important;
-  font: 0.84rem/1.6 var(--g-mono);
+  font: 0.82rem/1.7 var(--g-mono);
+  /* JetBrains Mono joins `=>` into one glyph. Code shows each character. */
+  font-variant-ligatures: none;
+}
+
+/* The copy button of a code sample of the prose (heading-anchors.ts). It has its own row at
+   the top right, so it does not cover a long line of code on a phone. */
+.code-copy {
+  display: flex;
+  width: max-content;
+  margin: -0.35rem -0.4rem 0.35rem auto;
+  font-family: var(--g-font);
+  font-variant-ligatures: normal;
 }
 
 .example-copy {
@@ -604,6 +675,8 @@ html {
   padding: 0.05rem 0.55rem;
   border-radius: 999px;
   font: 600 0.82rem var(--g-mono);
+  /* JetBrains Mono joins `=>` into one glyph. Code shows each character. */
+  font-variant-ligatures: none;
   color: var(--fw-text, var(--g-fg));
   background: var(--g-accent-soft);
 }
@@ -824,6 +897,8 @@ html {
 
 .flow-status {
   font: 0.78rem var(--g-mono);
+  /* JetBrains Mono joins `=>` into one glyph. Code shows each character. */
+  font-variant-ligatures: none;
   color: var(--g-muted);
   overflow-wrap: anywhere;
 }
@@ -866,6 +941,8 @@ html {
 
 .flow-chip {
   font: 600 0.9rem var(--g-mono);
+  /* JetBrains Mono joins `=>` into one glyph. Code shows each character. */
+  font-variant-ligatures: none;
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
   background: var(--g-accent-soft);

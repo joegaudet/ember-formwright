@@ -15,7 +15,7 @@
     <title>Formwright</title>
     <meta
       name="description"
-      content="Declarative, accessible forms for Ember. One Form, one Field, any validator (zod, valibot, any Standard Schema), any data layer (WarpDrive, ember-data, ember-changeset, plain objects), and harnesses that test forms the way users use them."
+      content="Declarative, accessible forms for Ember. One Form, one Field, Standard Schema validators (zod, valibot, ArkType), four data layers (WarpDrive, ember-data, ember-changeset, plain objects), and harnesses that test forms the way users use them."
     />
     <link rel="canonical" href="https://ember-workbench.dev/formwright/" />
     <!-- Link previews (Slack, X, LinkedIn, iMessage). The card's source is docs/social-card.html. -->
@@ -24,7 +24,7 @@
     <meta property="og:title" content="Formwright: forms for Ember that wire themselves" />
     <meta
       property="og:description"
-      content="Declarative, accessible forms for Ember. Any validator, any data layer, and harnesses that test forms the way users use them."
+      content="Declarative, accessible forms for Ember. Standard Schema validators, four data layers, and harnesses that test forms the way users use them."
     />
     <meta property="og:url" content="https://ember-workbench.dev/formwright/" />
     <meta property="og:image" content="https://ember-workbench.dev/formwright/social-card.png" />
@@ -38,18 +38,11 @@
       integrity="sha384-7P0NVe9LPDbUCAF+fH2R8Egwz1uqNH83Ns/bfJY0fN2XCDBMUI2S9gGzIOIRBKsA"
       crossorigin="anonymous"
     />
-    <!-- Code blocks are dark in both schemes, like an editor, so one theme. -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
-      integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A"
-      crossorigin="anonymous"
-    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
     />
     <link rel="stylesheet" href="site.css" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -104,7 +97,7 @@
             Write one <code>&lt;Form&gt;</code> and one <code>&lt;f.Field&gt;</code> for each field.
             Formwright adds the label, the id, the error, <code>aria-invalid</code>, the dirty
             state, reset and nested saves. Use any Standard Schema validator, such as zod or
-            valibot. Use any data layer: WarpDrive, ember-data, ember-changeset or plain objects.
+            valibot. It works with WarpDrive, ember-data, ember-changeset and plain objects.
           </p>
           <div class="hero-actions">
             <a href="#demo" role="button">Try the demo</a>
@@ -196,7 +189,7 @@
               <path d="M9 12l2 2 4-4" />
               <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z" />
             </svg>
-            <h3>Any validator</h3>
+            <h3>Standard Schema validators</h3>
             <p>
               Pass a zod, valibot or ArkType schema, any schema that implements Standard Schema, or
               a plain function. Each issue shows on the field at its path.
@@ -208,7 +201,7 @@
               <path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6" />
               <path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
             </svg>
-            <h3>Any data layer</h3>
+            <h3>Four data layers</h3>
             <p>
               Plain objects and <code>@tracked</code> classes work with no configuration, and reset
               is built in. Adapters add WarpDrive and ember-data (save, rollback, server errors) and
@@ -293,8 +286,9 @@ import '@ember-formwright/ember/theme.css' // optional
           from <a href="#controls">add-on packages</a>, one library each.
         </p>
         <p>
-          Layouts change a field's structure, not its connections. Set <code>@layout</code> on a
-          form or a field. Or write your own layout from parts that are already connected:
+          A layout changes the structure of a field. The connections stay. Set
+          <code>@layout</code> on a form or a field. Or write your own layout from parts that are
+          already connected:
         </p>
         <pre><code class="language-handlebars">&lt;Form @model={{@member}} @layout="horizontal" as |f|&gt;
   &lt;f.Field @for="name" @label="Name" /&gt;
@@ -325,7 +319,7 @@ import '@ember-formwright/ember/theme.css' // optional
           <code>@for</code> must be a real path. Nested forms check against their own model. Each
           field's value and <code>@format</code> take the type at its path. Its
           <code>@control</code> must store what the path holds, and the field takes only that
-          control's args. A typo is a build error, not a blank field in production.
+          control's args. Glint shows a typo as a build error, before a user sees a blank field.
         </p>
         <div class="grid">
           <pre><code class="language-typescript">import { tracked } from '@glimmer/tracking'
@@ -481,10 +475,10 @@ as |s|&gt;
       <section id="states">
         <p class="eyebrow">States</p>
         <h2>
-          Four form states, with any data layer<a
+          Four form states for each data layer<a
             class="section-link"
             href="#states"
-            aria-label="Link to “One state machine, any data layer”"
+            aria-label="Link to “Four form states for each data layer”"
             >#</a
           >
         </h2>
@@ -730,7 +724,8 @@ app.use(express.json())</code></pre>
         <p>
           <a href="guide/going-further/idempotency.md" role="button"
             >Read about idempotent submits</a
-          >&nbsp; Then <a href="guide/going-further/idempotency-servers.md">set up your server</a>
+          >&nbsp; Then
+          <a href="guide/going-further/idempotency-servers.md">configure your server</a>
           in a few lines.
         </p>
       </section>
@@ -1082,7 +1077,9 @@ setDefaultAdapter(warpDriveAdapter)</code></pre>
       <section id="demo">
         <p class="eyebrow">Demo</p>
         <h2>
-          The live demo<a class="section-link" href="#demo" aria-label="Link to “Try it”">#</a>
+          The live demo<a class="section-link" href="#demo" aria-label="Link to “The live demo”"
+            >#</a
+          >
         </h2>
         <p>
           This is the real addon, built from the repository's test app. Submit it empty. Fix the

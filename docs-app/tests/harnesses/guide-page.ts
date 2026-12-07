@@ -33,6 +33,13 @@ export class GuidePageHarness extends PartHarness {
       .map(h => h.id)
   }
 
+  /** The code samples of the prose (not of an `<Example>`) that have no copy button. */
+  async codeWithoutCopy(): Promise<string[]> {
+    return [...page().querySelectorAll('.guide-prose pre')]
+      .filter(pre => !pre.closest('.example') && !pre.querySelector('.code-copy'))
+      .map(pre => (pre.textContent ?? '').trim().slice(0, 60))
+  }
+
   /** The names of the `<Example>` blocks that did not find their file. */
   async examplesWithoutPreview(): Promise<string[]> {
     return [...page().querySelectorAll('[data-test-example]')]

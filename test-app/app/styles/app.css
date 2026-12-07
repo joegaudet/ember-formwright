@@ -85,10 +85,13 @@ body {
 .model {
   margin: 0;
   font:
-    12.5px/1.5 ui-monospace,
+    12.5px/1.5 'JetBrains Mono',
+    ui-monospace,
     SFMono-Regular,
     Menlo,
     monospace;
+  /* JetBrains Mono joins `=>` into one glyph. Code shows each character. */
+  font-variant-ligatures: none;
   background: color-mix(in srgb, var(--fw-fg) 6%, transparent);
   border-radius: 8px;
   padding: 0.75rem;
