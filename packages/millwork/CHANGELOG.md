@@ -1,5 +1,12 @@
 # @ember-formwright/millwork
 
+## 4.4.0
+
+### Patch Changes
+
+- Updated dependencies [6fc0275]
+  - @ember-formwright/ember@4.4.0
+
 ## 4.3.0
 
 ### Patch Changes

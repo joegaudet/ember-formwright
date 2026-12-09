@@ -1,5 +1,21 @@
 # @ember-formwright/file-upload
 
+## 4.4.0
+
+### Minor Changes
+
+- 6fc0275: Icons for the built-in buttons. Each button has a role (`submit`, `reset`, `commit`, `cancel`,
+  `list-add`, `list-remove`, `list-up`, `list-down`, `file-remove`, `file-retry`). Register one
+  icon for each role with `registerButtonIcons(owner, icons)`, and every form shows it. `@icon` on
+  `<f.Submit>`, `<f.Reset>` or `<f.Button>` changes one button. `ButtonIcon` draws the same icon
+  in a button that you write. Without registered icons, nothing changes.
+
+### Patch Changes
+
+- Updated dependencies [6fc0275]
+  - @ember-formwright/ember@4.4.0
+  - @ember-formwright/test-support@4.4.0
+
 ## 4.3.0
 
 ### Patch Changes
