@@ -13,6 +13,7 @@ import {
   field,
   form,
   selectors,
+  testElement,
 } from '@ember-formwright/test-support'
 
 class Stepper extends Component<ControlSignature<number>> {
@@ -162,7 +163,7 @@ module('Integration | test-support harness', function (hooks) {
       </template>,
     )
 
-    assert.dom('[data-test-fw-field="items.0.name"]').exists()
+    await testElement('fw-field', 'items.0.name').should.not.be.absent()
     assert.strictEqual(selectors.field('items[0].name'), '[data-test-fw-field="items.0.name"]')
     await new FormHarness().field('items[0].name', InputHarness).fillIn('b')
     assert.strictEqual(model.items[0]!.name, 'b')

@@ -3,7 +3,7 @@
   "description": "The Idempotency-Key header for Laravel: a route middleware, a config file and a migration.",
   "type": "library",
   "license": "MIT",
-  "homepage": "https://joegaudet.com/ember-formwright/",
+  "homepage": "https://ember-workbench.dev/formwright/",
   "keywords": [
     "laravel",
     "idempotency",

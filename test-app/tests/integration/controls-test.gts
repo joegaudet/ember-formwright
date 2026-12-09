@@ -1,6 +1,7 @@
 import { module, test } from 'qunit'
+import { FieldHarness, FormHarness } from '@ember-formwright/test-support'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render, click, blur } from '@ember/test-helpers'
+import { render, blur } from '@ember/test-helpers'
 import Component from '@glimmer/component'
 import type { TOC } from '@ember/component/template-only'
 import { on } from '@ember/modifier'
@@ -36,7 +37,7 @@ module('Integration | controls', function (hooks) {
     ui = new TestForm()
   })
 
-  test('input types map to native inputs', async function (assert) {
+  test('input types map to native inputs', async function () {
     const model = {}
     const types: [ControlName, string][] = [
       ['email', 'email'],
@@ -63,8 +64,9 @@ module('Integration | controls', function (hooks) {
     )
 
     for (const [control, type] of types) {
-      assert.dom(`[data-test-fw-field="${control}"] input`).hasAttribute('type', type!)
-      assert.dom(`[data-test-fw-field="${control}"]`).hasAttribute('data-test-fw-type', control!)
+      const field = ui.field(control!, FieldHarness)
+      await field.controlAttribute('type').should.equal(type!)
+      await field.read('type').should.equal(control!)
     }
   })
 
@@ -102,8 +104,8 @@ module('Integration | controls', function (hooks) {
       </template>,
     )
 
-    assert.dom('select option:checked').hasText('Pick a size')
-    assert.dom('[data-test-fw-option="l"]').isDisabled()
+    await ui.size.read('selectedText').should.equal('Pick a size')
+    await ui.size.isOptionDisabled('l').should.be.true()
 
     await ui.size.select('m')
     assert.strictEqual(model.size, SIZES[1], 'stores the option object by default')
@@ -136,7 +138,7 @@ module('Integration | controls', function (hooks) {
     assert.strictEqual(model.color, 'green')
   })
 
-  test('select: a value missing from the options still shows', async function (assert) {
+  test('select: a value missing from the options still shows', async function () {
     const model: { color: string | null } = { color: 'blue' }
     const colors = ['red', 'green']
 
@@ -148,7 +150,7 @@ module('Integration | controls', function (hooks) {
       </template>,
     )
 
-    assert.dom('select option:checked').hasText('blue')
+    await ui.color.read('selectedText').should.equal('blue')
   })
 
   test('radio group', async function (assert) {
@@ -168,7 +170,8 @@ module('Integration | controls', function (hooks) {
       </template>,
     )
 
-    assert.dom('[data-test-fw-field="size"] fieldset legend').hasText('Size')
+    await ui.sizeRadio.read('hasLegend').should.be.true()
+    await ui.sizeRadio.read('label').should.equal('Size')
     assert.strictEqual(ui.sizeRadio.value, 's')
     await ui.sizeRadio.select('m')
     assert.strictEqual(model.size, 'm')
@@ -214,8 +217,8 @@ module('Integration | controls', function (hooks) {
 
     await ui.sizes.select(['s'])
     assert.deepEqual(model.sizes, ['s'])
-    assert.dom('[data-test-fw-option="m"]').isDisabled('at max, unchecked options disable')
-    await click('[data-test-fw-option="s"]')
+    await ui.sizes.isOptionDisabled('m').should.be.true() // at max, unchecked options disable
+    await ui.sizes.toggle('s')
     assert.deepEqual(model.sizes, [])
     assert.deepEqual(ui.sizes.value, [])
   })
@@ -249,14 +252,12 @@ module('Integration | controls', function (hooks) {
       </template>,
     )
 
-    const input = '[data-test-fw-field="price"] input'
-    // Intl puts a no-break space before the symbol.
-    const shown = () => document.querySelector<HTMLInputElement>(input)!.value.replace(/\s/g, ' ')
-    assert.strictEqual(shown(), '1.234,50 €')
+    // Intl puts a no-break space before the symbol; the harness reads it as a space.
+    await ui.price.read('value').should.equal('1.234,50 €')
     await ui.price.fillIn('99,9')
     assert.strictEqual(model.price, 99.9)
-    await blur(input)
-    assert.strictEqual(shown(), '99,90 €')
+    await blur(ui.price.control)
+    await ui.price.read('value').should.equal('99,90 €')
     await ui.price.fillIn('')
     assert.strictEqual(model.price, null)
   })
@@ -285,12 +286,12 @@ module('Integration | controls', function (hooks) {
       </template>,
     )
 
-    await click('[data-test-fw-field="a"] [data-test-stepper]')
-    await click('[data-test-fw-field="b"] [data-test-stepper]')
+    await ui.field('a', FieldHarness).clickControl()
+    await ui.field('b', FieldHarness).clickControl()
     assert.deepEqual(model, { a: 2, b: 6 })
   })
 
-  test('inline and confirm modes focus a control whose focusable element is not an input', async function (assert) {
+  test('inline and confirm modes focus a control whose focusable element is not an input', async function () {
     // A listbox-like control: the field's id is on a div with a tabindex, and a native
     // input that is not the control comes first.
     const Picker: TOC<ControlSignature<string>> = <template>
@@ -312,13 +313,17 @@ module('Integration | controls', function (hooks) {
       </template>,
     )
 
-    await click('[data-test-fw-field="a"] [data-test-fw-display]')
-    assert.dom('[data-test-fw-field="a"] [data-test-picker]').isFocused()
-    await click('[data-test-fw-field="b"] [data-test-fw-display]')
-    assert.dom('[data-test-fw-field="b"] [data-test-picker]').isFocused()
+    const a = ui.field('a', FieldHarness)
+    const b = new FormHarness('callout').field('b', FieldHarness)
+    await a.edit()
+    await a.read('isFocused').should.be.true()
+    await a.controlAttribute('data-test-picker').should.not.be.null()
+    await b.edit()
+    await b.read('isFocused').should.be.true()
+    await b.controlAttribute('data-test-picker').should.not.be.null()
   })
 
-  test('a control is told when it renders inside a callout', async function (assert) {
+  test('a control is told when it renders inside a callout', async function () {
     const Where: TOC<ControlSignature<string>> = <template>
       <input id={{@id}} data-test-where={{if @callout "callout" "inline"}} />
     </template>
@@ -335,14 +340,12 @@ module('Integration | controls', function (hooks) {
       </template>,
     )
 
-    await click('[data-test-fw-field="a"] [data-test-fw-display]')
-    await click('[data-test-fw-field="b"] [data-test-fw-display]')
-    assert
-      .dom('[data-test-fw-field="a"] [data-test-where]')
-      .hasAttribute('data-test-where', 'inline')
-    assert
-      .dom('[data-test-fw-field="b"] [data-test-where]')
-      .hasAttribute('data-test-where', 'callout')
+    const a = ui.field('a', FieldHarness)
+    const b = new FormHarness('callout').field('b', FieldHarness)
+    await a.edit()
+    await b.edit()
+    await a.controlAttribute('data-test-where').should.equal('inline')
+    await b.controlAttribute('data-test-where').should.equal('callout')
   })
 
   test('an unknown control name throws a helpful error', function (assert) {

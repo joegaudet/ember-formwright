@@ -5,7 +5,7 @@ require "json"
 module Formwright
   module Idempotency
     # The base of each problem type: the guide page.
-    PROBLEM_TYPE_BASE = "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md"
+    PROBLEM_TYPE_BASE = "https://ember-workbench.dev/formwright/guide/going-further/idempotency.md"
 
     problem = lambda do |name, status, title, detail|
       { "type" => "#{PROBLEM_TYPE_BASE}##{name}", "title" => title, "status" => status, "detail" => detail }.freeze

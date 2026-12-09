@@ -6,7 +6,7 @@ the response. A retry with the same key and the same body gets the saved respons
 header `Idempotent-Replayed: true`. The handler does not run again.
 
 Each middleware follows the
-[Idempotency Protocol](https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotency-protocol/index.html).
+[Idempotency Protocol](https://ember-workbench.dev/formwright/docs/prd/2026-12-04-idempotency-protocol/index.html).
 Each one passes the same conformance suite of 38 HTTP cases. CI tests each middleware on the two
 newest major versions of its framework and of its language.
 
@@ -145,15 +145,42 @@ Install `@ember-formwright/idempotency` for its stores, also with the package of
 framework. `RedisStore` takes a node-redis or an ioredis client. `SqlStore` takes a `pg` pool or
 a `mysql2` pool. You make the client, so the package has no dependency on it.
 
+The store URLs are secrets. This sample reads them with [Till](https://joegaudet.com/till/):
+`till.yml` names the store of each secret, and `@till-ts/node` gives typed access to them. Till
+is in preview, so `process.env` also works.
+
+```yaml
+# till.yml
+version: 1
+environments:
+  development: { local: true }
+  production: { aws: { region: us-east-1 } }
+keys:
+  REDIS_URL:
+    kind: secret
+    type: url
+    development: literal:redis://localhost:6379
+    production: aws-sm://acme/production/app#redis_url
+  DATABASE_URL:
+    kind: secret
+    type: url
+    development: literal:postgres://localhost:5432/acme_dev
+    production: aws-sm://acme/production/app#database_url
+```
+
 ```ts
 import { createClient } from 'redis'
 import pg from 'pg'
+import { load } from '@till-ts/node'
 import { RedisStore, SqlStore } from '@ember-formwright/idempotency'
+import { manifest } from './till.gen.ts' // from `till gen`
 
-const redis = await createClient({ url: process.env.REDIS_URL }).connect()
+const env = await load(manifest)
+
+const redis = await createClient({ url: env.REDIS_URL }).connect()
 const redisStore = new RedisStore(redis)
 
-const sqlStore = new SqlStore(new pg.Pool({ connectionString: process.env.DATABASE_URL }))
+const sqlStore = new SqlStore(new pg.Pool({ connectionString: env.DATABASE_URL }))
 await sqlStore.createTable()
 ```
 

@@ -1,6 +1,5 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
 import {
   Form,
   IdempotencyError,
@@ -8,6 +7,7 @@ import {
   type SaveContext,
 } from '@ember-formwright/ember'
 import { MemoryStore, withIdempotency } from '@ember-formwright/idempotency'
+import { Checkbox, Label } from '@ember-joinery/ember'
 
 export class Order {
   @tracked sku = 'TBL-OAK-180'
@@ -82,8 +82,8 @@ export default class OrderForm extends Component<{ Args: { model: Order } }> {
       error instanceof IdempotencyError ? '' : 'The network lost the response. Submit again.'
   }
 
-  loseNext = (event: Event) => {
-    this.api.loseNext = (event.target as HTMLInputElement).checked
+  loseNext = (checked: boolean | 'indeterminate') => {
+    this.api.loseNext = checked === true
   }
 
   <template>
@@ -109,10 +109,10 @@ export default class OrderForm extends Component<{ Args: { model: Order } }> {
 
     <fieldset class="network">
       <legend>The network</legend>
-      <label>
-        <input type="checkbox" checked={{this.api.loseNext}} {{on "change" this.loseNext}} />
+      <Label>
+        <Checkbox @checked={{this.api.loseNext}} @onCheckedChange={{this.loseNext}} />
         Lose the next response
-      </label>
+      </Label>
     </fieldset>
 
     <h4 id="orders-on-the-server">Orders on the server</h4>

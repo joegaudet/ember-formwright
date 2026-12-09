@@ -1,4 +1,4 @@
-// TypeDoc plugin for the API reference at joegaudet.com/ember-formwright/api/:
+// TypeDoc plugin for the API reference at ember-workbench.dev/formwright/api/:
 //
 // - Each page gets the marketing site's link-preview card and JSON-LD, which TypeDoc has no
 //   option for (it writes the canonical link and sitemap itself, from hostedBaseUrl).
@@ -16,7 +16,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { TraceMap, originalPositionFor } from '@jridgewell/trace-mapping'
 import { Converter, JSX, ReflectionKind } from 'typedoc'
 
-const SITE = 'https://joegaudet.com/ember-formwright/'
+const SITE = 'https://ember-workbench.dev/formwright/'
 const CARD = `${SITE}social-card.png`
 
 const fromDependency = reflection =>

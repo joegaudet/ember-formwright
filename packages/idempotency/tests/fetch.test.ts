@@ -5,7 +5,7 @@ import { MemoryStore, withIdempotency } from '../src/index.ts'
 import type { IdempotencyEvent, FetchIdempotencyOptions } from '../src/index.ts'
 
 const KEY = '8e03978e-40d5-43e8-bc93-6894a57f9324'
-const DOCS = 'https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md'
+const DOCS = 'https://ember-workbench.dev/formwright/guide/going-further/idempotency.md'
 
 interface Setup {
   status?: number | (() => number)

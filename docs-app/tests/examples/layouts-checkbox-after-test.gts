@@ -2,21 +2,8 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { render } from '@ember/test-helpers'
-import { FormHarness, CheckboxHarness, field } from '@ember-formwright/test-support'
 import SettingsForm, { createModel } from 'docs-app/examples/layouts-checkbox-after'
-
-/** Adds a read of where the layout puts the label. */
-class CheckboxAfterHarness extends CheckboxHarness {
-  get labelIsAfterControl(): boolean {
-    return this.element.querySelector(':scope > .fw-control-area + label') !== null
-  }
-}
-
-class SettingsHarness extends FormHarness {
-  static formName = 'settings'
-  @field(CheckboxAfterHarness) declare digest: CheckboxAfterHarness
-  @field(CheckboxAfterHarness) declare mentions: CheckboxAfterHarness
-}
+import { SettingsHarness } from 'docs-app/tests/harnesses/layouts-checkbox-after'
 
 module('Example | layouts-checkbox-after', function (hooks) {
   setupRenderingTest(hooks)

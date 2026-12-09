@@ -1,20 +1,9 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { find, render, settled } from '@ember/test-helpers'
-import { FormHarness, InputHarness, field } from '@ember-formwright/test-support'
+import { render, settled } from '@ember/test-helpers'
 import ProfileForm, { createModel } from 'docs-app/examples/submit-and-reset'
-
-class ProfileHarness extends FormHarness {
-  static formName = 'profile'
-  @field(InputHarness) declare displayName: InputHarness
-  @field(InputHarness) declare bio: InputHarness
-
-  /** The example's save message, below the form. */
-  get saveMessage(): string | undefined {
-    return find('.status')?.textContent?.replace(/\s+/g, ' ').trim()
-  }
-}
+import { ProfileHarness } from 'docs-app/tests/harnesses/submit-and-reset'
 
 module('Example | submit-and-reset', function (hooks) {
   setupRenderingTest(hooks)

@@ -3,7 +3,7 @@ package idempotency
 import "encoding/json"
 
 // ProblemTypeBase is the base of each problem type: the guide page.
-const ProblemTypeBase = "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md"
+const ProblemTypeBase = "https://ember-workbench.dev/formwright/guide/going-further/idempotency.md"
 
 // ProblemName is the name of a problem of the protocol.
 type ProblemName string

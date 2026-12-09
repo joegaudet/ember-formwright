@@ -9,7 +9,7 @@
     "./*": "./app/*"
   },
   "scripts": {
-    "build": "FW_GUIDE=1 vite build --outDir ../docs/site/guide --emptyOutDir && cp ../docs/site/guide/index.html ../docs/site/404.html",
+    "build": "FW_GUIDE=1 vite build --outDir ../docs/site/guide --emptyOutDir && cp ../docs/site/guide/index.html ../docs/site/404.html && node scripts/page-files.mjs ../docs/site/guide",
     "start": "vite",
     "typecheck": "ember-tsc --noEmit",
     "test": "vite build --mode development && testem ci --port 0"
@@ -33,6 +33,7 @@
     "@ember-formwright/test-support": "workspace:*",
     "@ember-formwright/tiptap": "workspace:*",
     "@ember-formwright/warp-drive": "workspace:*",
+    "@ember-joinery/ember": "^1.1.0",
     "@ember/app-tsconfig": "^2.0.0",
     "@ember/optional-features": "^3.0.0",
     "@ember/test-helpers": "^5.7.0",

@@ -2,23 +2,8 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { render } from '@ember/test-helpers'
-import { FormHarness, InputHarness, RadioHarness, field } from '@ember-formwright/test-support'
 import MemberForm, { createModel } from 'docs-app/examples/layouts-horizontal'
-
-/** Adds a read of the horizontal layout's two columns. */
-class ColumnsHarness extends InputHarness {
-  get hasLabelColumn(): boolean {
-    return (
-      this.element.querySelector(':scope > .fw-horizontal-label + .fw-horizontal-body') !== null
-    )
-  }
-}
-
-class MemberHarness extends FormHarness {
-  static formName = 'member'
-  @field(ColumnsHarness) declare email: ColumnsHarness
-  @field(RadioHarness) declare role: RadioHarness
-}
+import { MemberHarness } from 'docs-app/tests/harnesses/layouts-horizontal'
 
 module('Example | layouts-horizontal', function (hooks) {
   setupRenderingTest(hooks)

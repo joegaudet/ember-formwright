@@ -1,6 +1,6 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
+import { Input } from '@ember-joinery/ember'
 import type { TOC } from '@ember/component/template-only'
 import { Form, type ControlSignature } from '@ember-formwright/ember'
 
@@ -18,32 +18,36 @@ export class PriceRange extends Component<ControlSignature<Range>> {
     return this.args.value ?? { min: 0, max: 0 }
   }
 
-  setMin = (event: Event) =>
-    this.args.onChange({ ...this.range, min: Number((event.target as HTMLInputElement).value) })
-  setMax = (event: Event) =>
-    this.args.onChange({ ...this.range, max: Number((event.target as HTMLInputElement).value) })
+  get min(): string {
+    return String(this.range.min)
+  }
+
+  get max(): string {
+    return String(this.range.max)
+  }
+
+  setMin = (value: string) => this.args.onChange({ ...this.range, min: Number(value) })
+  setMax = (value: string) => this.args.onChange({ ...this.range, max: Number(value) })
 
   <template>
     <div class="price-range" data-test-fw-control={{@type}}>
-      <input
+      <Input
         id={{@id}}
-        class="fw-control fw-input"
         type="number"
         aria-label="Minimum"
-        value={{this.range.min}}
+        @value={{this.min}}
+        @onValueChange={{this.setMin}}
         disabled={{@disabled}}
         data-test-range-min
-        {{on "input" this.setMin}}
       />
       <span aria-hidden="true">to</span>
-      <input
-        class="fw-control fw-input"
+      <Input
         type="number"
         aria-label="Maximum"
-        value={{this.range.max}}
+        @value={{this.max}}
+        @onValueChange={{this.setMax}}
         disabled={{@disabled}}
         data-test-range-max
-        {{on "input" this.setMax}}
       />
     </div>
 
@@ -53,7 +57,7 @@ export class PriceRange extends Component<ControlSignature<Range>> {
         align-items: center;
         gap: 0.6rem;
       }
-      .price-range .fw-input {
+      .price-range input {
         width: 7rem;
         flex: none;
       }

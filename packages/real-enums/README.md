@@ -1,6 +1,6 @@
 # @ember-formwright/real-enums
 
-Use [real-enums](https://joegaudet.com/real-enums/) classes as Formwright options.
+Use [real-enums](https://ember-workbench.dev/real-enums/) classes as Formwright options.
 
 ```bash
 npm install @ember-formwright/ember @ember-formwright/real-enums @real-enums/core

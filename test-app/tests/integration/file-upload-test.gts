@@ -1,10 +1,10 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render, click, triggerEvent, focus, waitUntil } from '@ember/test-helpers'
+import { render, focus, waitUntil } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Form, type ErrorMap } from '@ember-formwright/ember'
-import { FormHarness, field } from '@ember-formwright/test-support'
+import { FormHarness, field, testElement } from '@ember-formwright/test-support'
 import { registerFileUploadControls, type UploadFn } from '@ember-formwright/file-upload'
 import { FileUploadHarness } from '@ember-formwright/file-upload/test-support'
 import type { UploadFile } from 'ember-file-upload'
@@ -65,25 +65,22 @@ module('Integration | file-upload', function (hooks) {
 
     const input = ui.resume.input
     assert.strictEqual(input.type, 'file')
-    assert
-      .dom('[data-test-fw-field="resume"] label[data-test-fw-label]')
-      .hasAttribute('for', input.id)
-    assert.dom(input).hasAttribute('aria-label', 'Résumé')
-    assert.dom(input).hasAttribute('aria-describedby', `${input.id}-hint`)
-    assert.dom(input).isRequired()
-    assert.dom(input).doesNotHaveAttribute('multiple')
-    assert
-      .dom('[data-test-fw-field="resume"] [data-test-fw-control]')
-      .hasAttribute('data-test-fw-control', 'file')
-      .hasAttribute('data-fw-name', 'form.resume')
-    assert.dom('[data-test-fw-field="resume"] .fw-dropzone-prompt').hasText('Choose a file')
+    const resume = ui.resume
+    await resume.part('label').attribute('for').should.equal(input.id)
+    await resume.controlAttribute('aria-label').should.equal('Résumé')
+    await resume.controlAttribute('aria-describedby').should.equal(`${input.id}-hint`)
+    await resume.controlAttribute('required').should.not.be.null()
+    await resume.controlAttribute('multiple').should.be.null()
+    await resume.part('control').attribute('data-test-fw-control').should.equal('file')
+    await resume.part('control').attribute('data-fw-name').should.equal('form.resume')
+    await resume.read('prompt').should.equal('Choose a file')
 
     const cv = pdf('cv.pdf')
     await ui.resume.select(cv)
     assert.strictEqual(model.resume, cv, 'stores the File itself')
     assert.deepEqual(ui.resume.files, ['cv.pdf'])
-    assert.dom('[data-test-fw-file="cv.pdf"] .fw-file-size').hasText('2 kB')
-    assert.dom('[data-test-fw-file="cv.pdf"] .fw-file-kind').hasText('PDF')
+    await ui.resume.read('sizeOf', 'cv.pdf').should.equal('2 kB')
+    await ui.resume.read('kindOf', 'cv.pdf').should.equal('PDF')
 
     const other = pdf('cv-v2.pdf')
     await ui.resume.select(other)
@@ -107,8 +104,8 @@ module('Integration | file-upload', function (hooks) {
       </template>,
     )
 
-    assert.dom(ui.attachments.input).hasAttribute('multiple')
-    assert.dom('[data-test-fw-field="attachments"] .fw-dropzone-prompt').hasText('Choose files')
+    await ui.attachments.controlAttribute('multiple').should.not.be.null()
+    await ui.attachments.read('prompt').should.equal('Choose files')
 
     await ui.attachments.select(pdf('a.pdf'), pdf('b.pdf'))
     await ui.attachments.drop(png('c.png'))
@@ -141,7 +138,7 @@ module('Integration | file-upload', function (hooks) {
     assert.deepEqual(ui.resume.files, ['first.pdf'])
   })
 
-  test('dragging over the zone highlights it', async function (assert) {
+  test('dragging over the zone highlights it', async function () {
     const model = new Application()
     await render(
       <template>
@@ -151,14 +148,11 @@ module('Integration | file-upload', function (hooks) {
       </template>,
     )
 
-    const dataTransfer = { files: [pdf('x.pdf')], types: ['Files'], items: [] }
-    await triggerEvent(ui.resume.dropzone, 'dragenter', { dataTransfer })
-    assert.dom('[data-test-fw-field="resume"] .fw-dropzone-body').hasAttribute('data-active')
-    assert.dom('[data-test-fw-field="resume"] .fw-dropzone-text').hasText('Drop to add')
-    await triggerEvent(ui.resume.dropzone, 'dragleave', { dataTransfer })
-    assert
-      .dom('[data-test-fw-field="resume"] .fw-dropzone-body')
-      .doesNotHaveAttribute('data-active')
+    await ui.resume.dragEnter(pdf('x.pdf'))
+    await ui.resume.read('isDragging').should.be.true()
+    await ui.resume.read('dropText').should.equal('Drop to add')
+    await ui.resume.dragLeave()
+    await ui.resume.read('isDragging').should.be.false()
   })
 
   test('@accept filters the picker and the drop zone, and says what it turned away', async function (assert) {
@@ -173,8 +167,8 @@ module('Integration | file-upload', function (hooks) {
       </template>,
     )
 
-    assert.dom(ui.attachments.input).hasAttribute('accept', '.pdf,image/*')
-    assert.dom('[data-test-fw-field="attachments"] .fw-dropzone-accept').hasText('.pdf,image/*')
+    await ui.attachments.controlAttribute('accept').should.equal('.pdf,image/*')
+    await ui.attachments.read('acceptText').should.equal('.pdf,image/*')
 
     const exe = new File(['x'], 'setup.exe', { type: 'application/x-msdownload' })
     await ui.attachments.drop(pdf('ok.pdf'), exe, png('ok.png'))
@@ -273,7 +267,7 @@ module('Integration | file-upload', function (hooks) {
     pending.get('cv.pdf')!.reject(new Error('The server said no'))
     await ui.resume.waitForUploads()
     assert.deepEqual(ui.resume.failed, ['cv.pdf'])
-    assert.dom('[data-test-fw-upload-error]').hasText('The server said no')
+    await testElement('fw-upload-error').should.readAs('The server said no')
     assert.strictEqual(model.resume, null)
     await a11yAudit()
 
@@ -308,9 +302,11 @@ module('Integration | file-upload', function (hooks) {
 
     await ui.submit()
     assert.deepEqual(ui.resume.errors, ['Attach your résumé'])
-    assert.dom(ui.resume.input).hasAttribute('aria-invalid', 'true')
-    assert.dom(ui.resume.input).hasAttribute('aria-describedby', `${ui.resume.input.id}-errors`)
-    assert.dom(ui.resume.input).isFocused('focus moves to the invalid input')
+    await ui.resume.controlAttribute('aria-invalid').should.equal('true')
+    await ui.resume
+      .controlAttribute('aria-describedby')
+      .should.equal(`${ui.resume.input.id}-errors`)
+    await ui.resume.read('isFocused').should.be.true() // focus moves to the invalid input
     await a11yAudit()
 
     await ui.resume.select(pdf('cv.pdf'))
@@ -335,9 +331,9 @@ module('Integration | file-upload', function (hooks) {
 
     for (const form of [ui, other]) {
       assert.true(form.attachments.isDisabled)
-      assert.dom(form.attachments.input).isDisabled()
+      assert.true(form.attachments.input.disabled)
       assert.deepEqual(form.attachments.files, ['kept.pdf'])
-      assert.dom('[data-test-fw-remove]', form.attachments.element).doesNotExist()
+      await form.attachments.read('canRemove').should.be.false()
       await form.attachments.drop(pdf('dropped.pdf'))
       assert.deepEqual(form.attachments.files, ['kept.pdf'], 'a drop is ignored')
     }
@@ -361,7 +357,7 @@ module('Integration | file-upload', function (hooks) {
 
     assert.strictEqual(ui.attachments.displayText, 'a.pdf, b.pdf')
     await ui.attachments.edit()
-    assert.dom(ui.attachments.input).isFocused()
+    await ui.attachments.read('isFocused').should.be.true()
     await ui.attachments.select(pdf('c.pdf'))
     assert.strictEqual(model.attachments.length, 2, 'waits for the commit')
     await ui.attachments.commit()
@@ -381,9 +377,9 @@ module('Integration | file-upload', function (hooks) {
     let opened = 0
     ui.resume.input.addEventListener('click', () => opened++)
     ui.resume.input.addEventListener('click', e => e.preventDefault())
-    await click('[data-test-fw-field="resume"] .fw-dropzone-label')
+    await ui.resume.clickDropzone()
     assert.strictEqual(opened, 1, 'the drop zone is a label for the input')
     await focus(ui.resume.input)
-    assert.dom(ui.resume.input).isFocused()
+    await ui.resume.read('isFocused').should.be.true()
   })
 })

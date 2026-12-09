@@ -124,7 +124,7 @@ TypeScript, Ruby, Python, PHP, Java, C# and Go:
 - **Go:** net/http, Gin and Echo.
 
 Each middleware follows the
-[Idempotency Protocol](https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotency-protocol/index.html)
+[Idempotency Protocol](https://ember-workbench.dev/formwright/docs/prd/2026-12-04-idempotency-protocol/index.html)
 and passes the same conformance suite. [Idempotency middlewares](./idempotency-servers.md) shows
 the setup of each framework, its stores and its options.
 

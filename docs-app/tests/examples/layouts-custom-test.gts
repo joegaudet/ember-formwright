@@ -2,20 +2,8 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { render } from '@ember/test-helpers'
-import { FormHarness, InputHarness, field } from '@ember-formwright/test-support'
 import AccountForm, { createModel } from 'docs-app/examples/layouts-custom'
-
-/** Adds a read of where the custom layout puts the errors. */
-class StackedHarness extends InputHarness {
-  get errorsAreAboveControl(): boolean {
-    return this.element.querySelector(':scope > .fw-errors + .fw-control-area') !== null
-  }
-}
-
-class AccountHarness extends FormHarness {
-  static formName = 'account'
-  @field(StackedHarness) declare username: StackedHarness
-}
+import { AccountHarness } from 'docs-app/tests/harnesses/layouts-custom'
 
 module('Example | layouts-custom', function (hooks) {
   setupRenderingTest(hooks)

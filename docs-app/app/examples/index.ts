@@ -18,6 +18,19 @@ const tests = import.meta.glob<string>('../../tests/examples/*-test.gts', {
   query: '?raw',
   import: 'default',
 })
+const harnesses = import.meta.glob<string>('../../tests/harnesses/*.ts', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
+
+/** The test of an example, after the harness file it imports, when it has one. */
+function testSource(name: string): string | undefined {
+  const test = tests[`../../tests/examples/${name}-test.gts`]
+  const harness = harnesses[`../../tests/harnesses/${name}.ts`]
+  if (!test || !harness) return test
+  return `// tests/harnesses/${name}.ts\n${harness}\n// tests/examples/${name}-test.gts\n${test}`
+}
 
 export interface Example {
   name: string
@@ -33,7 +46,7 @@ export function example(name: string): Example {
     name,
     module,
     source: sources[`./${name}.gts`]!,
-    test: tests[`../../tests/examples/${name}-test.gts`],
+    test: testSource(name),
   }
 }
 

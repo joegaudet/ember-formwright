@@ -1,4 +1,5 @@
 import { module, test } from 'qunit'
+import { testElement } from '@ember-formwright/test-support'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
@@ -17,7 +18,7 @@ import { TestForm } from 'test-app/tests/helpers/test-form'
 import { ChaosServer } from 'test-app/tests/helpers/chaos-server'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
-const TYPE = 'https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md#'
+const TYPE = 'https://ember-workbench.dev/formwright/guide/going-further/idempotency.md#'
 const KEY_REUSED = 'This form changed since the last try. Submit again.'
 
 function problem(name: string, status: number, headers: Record<string, string> = {}) {
@@ -130,12 +131,12 @@ module('Integration | Idempotent submits', function (hooks) {
       </template>,
     )
 
-    assert.dom('[data-test-key]').hasText('', 'no key before the first save')
+    await testElement('key').should.readAs('') // no key before the first save
     await ui.submit()
     const [model, key] = calls[0]!
     assert.strictEqual(model, order)
     assert.ok(UUID.test(key), key)
-    assert.dom('[data-test-key]').hasText(key, 'f.state shows the kept key')
+    await testElement('key').should.readAs(key) // f.state shows the kept key
     await a11yAudit()
   })
 
@@ -163,7 +164,7 @@ module('Integration | Idempotent submits', function (hooks) {
       await ui.submit()
       assert.strictEqual(saved, 1)
       assert.strictEqual(ui.status, 'clean')
-      assert.dom('[data-test-key]').hasText('')
+      await testElement('key').should.readAs('')
       await a11yAudit()
     } finally {
       Reflect.deleteProperty(crypto, 'randomUUID')
@@ -229,7 +230,7 @@ module('Integration | Idempotent submits', function (hooks) {
 
     await ui.qty.fillIn(2)
     await ui.submit()
-    assert.dom('[data-test-key]').hasText('')
+    await testElement('key').should.readAs('')
     await ui.qty.fillIn(3)
     await ui.submit()
     await ui.submit()
@@ -383,7 +384,7 @@ module('Integration | Idempotent submits', function (hooks) {
     await ui.qty.fillIn(2)
     await ui.submit()
     assert.deepEqual(ui.errors, [KEY_REUSED])
-    assert.dom('[data-test-fw-errors]').hasAttribute('aria-live', 'polite')
+    await testElement('fw-errors').attribute('aria-live').should.equal('polite')
     assert.true(failures[0] instanceof IdempotencyError, '@failedSubmit gets the error')
     assert.strictEqual(messages.keyReused.id, 'formwright.form.keyReused')
     assert.strictEqual(messages.keyReused.message, KEY_REUSED)

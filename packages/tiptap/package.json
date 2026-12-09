@@ -1,6 +1,6 @@
 {
   "name": "@ember-formwright/tiptap",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "description": "A rich-text control for Formwright, powered by Tiptap.",
   "keywords": [
     "ember-addon",
@@ -19,7 +19,7 @@
     "url": "git+https://github.com/joegaudet/ember-formwright.git",
     "directory": "packages/tiptap"
   },
-  "homepage": "https://joegaudet.com/ember-formwright/",
+  "homepage": "https://ember-workbench.dev/formwright/",
   "bugs": "https://github.com/joegaudet/ember-formwright/issues",
   "exports": {
     ".": {
