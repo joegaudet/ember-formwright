@@ -1,5 +1,6 @@
 import { Enum } from '@real-enums/core'
 import { module, test } from 'qunit'
+import { FieldHarness, testElement } from '@ember-formwright/test-support'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
@@ -333,17 +334,17 @@ module('Integration | adapters', function (hooks) {
       </template>,
     )
 
-    assert.dom('[data-test-fw-field="state"] option:checked').hasText('Pending')
+    await ui.state.read('selectedText').should.equal('Pending')
     await ui.state.select('shipped')
     assert.strictEqual(order.state, OrderState.Shipped, 'stores the enum member')
 
-    assert.dom('[data-test-fw-field="raw"] [data-test-fw-option]').exists({ count: 2 })
+    await ui.raw.read('options').should.have.length(2)
     assert.strictEqual(ui.raw.value, 'pending')
     await ui.raw.select('shipped')
     assert.strictEqual(order.raw, 'shipped', 'stores the raw string')
   })
 
-  test('real-enums: enumLabel formats inline values', async function (assert) {
+  test('real-enums: enumLabel formats inline values', async function () {
     const order = { raw: 'shipped' }
     const format = enumLabel(OrderState)
 
@@ -355,7 +356,7 @@ module('Integration | adapters', function (hooks) {
       </template>,
     )
 
-    assert.dom('[data-test-fw-display]').hasText('Shipped')
+    await testElement('fw-display').should.readAs('Shipped')
   })
 
   test('maskito: a registered masked control formats as you type', async function (assert) {
@@ -373,7 +374,7 @@ module('Integration | adapters', function (hooks) {
       </template>,
     )
 
-    const input = document.querySelector<HTMLInputElement>('[data-test-fw-field="code"] input')!
+    const input = ui.field('code', FieldHarness).control as HTMLInputElement
     input.focus()
     input.value = '123456'
     input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))

@@ -1,24 +1,9 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { find, render } from '@ember/test-helpers'
-import { FormHarness, InputHarness, field } from '@ember-formwright/test-support'
+import { render } from '@ember/test-helpers'
 import ContactCard, { createModel } from 'docs-app/examples/inline-editing'
-
-class InlineHarness extends FormHarness {
-  static formName = 'inline'
-  @field(InputHarness) declare name: InputHarness
-}
-
-class CalloutHarness extends FormHarness {
-  static formName = 'callout'
-  @field(InputHarness) declare phone: InputHarness
-
-  /** Whether the callout shows its editor in a native popover. */
-  get hasPopover(): boolean {
-    return find('[popover]') !== null
-  }
-}
+import { InlineHarness, CalloutHarness } from 'docs-app/tests/harnesses/inline-editing'
 
 module('Example | inline-editing', function (hooks) {
   setupRenderingTest(hooks)

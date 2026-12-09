@@ -52,17 +52,16 @@ module('Integration | phone', function (hooks) {
       </template>,
     )
 
-    const input = ui.phone.input
-    assert.dom('[data-test-fw-field="phone"] label').hasAttribute('for', input.id)
-    assert
-      .dom(input)
-      .hasAttribute('type', 'tel')
-      .hasAttribute('autocomplete', 'tel')
-      .hasAttribute('inputmode', 'tel')
-      .hasAttribute('data-test-fw-control', 'phone')
-      .hasAttribute('aria-describedby', `${input.id}-hint`)
-      .isRequired()
-      .hasValue('')
+    const phone = ui.phone
+    const { id } = phone.input
+    await phone.part('label').attribute('for').should.equal(id)
+    await phone.controlAttribute('type').should.equal('tel')
+    await phone.controlAttribute('autocomplete').should.equal('tel')
+    await phone.controlAttribute('inputmode').should.equal('tel')
+    await phone.controlAttribute('data-test-fw-control').should.equal('phone')
+    await phone.controlAttribute('aria-describedby').should.equal(`${id}-hint`)
+    await phone.controlAttribute('required').should.not.be.null()
+    assert.strictEqual(phone.input.value, '')
 
     await ui.phone.fillIn('2125550123')
     assert.strictEqual(ui.phone.value, '+1 212 555-0123')
@@ -144,7 +143,7 @@ module('Integration | phone', function (hooks) {
     await ui.phone.fillIn('212')
     await ui.submit()
     assert.deepEqual(ui.phone.errors, ['That number looks off'])
-    assert.dom(ui.phone.input).hasAttribute('aria-invalid', 'true')
+    await ui.phone.controlAttribute('aria-invalid').should.equal('true')
 
     await ui.phone.fillIn('2125550123')
     assert.deepEqual(ui.phone.errors, [])
@@ -167,8 +166,8 @@ module('Integration | phone', function (hooks) {
         </Form>
       </template>,
     )
-    assert.dom(ui.phone.input).isDisabled()
-    assert.dom(ui.mobile.input).hasAttribute('readonly')
+    await ui.phone.read('isDisabled').should.be.true()
+    await ui.mobile.controlAttribute('readonly').should.not.be.null()
 
     await render(
       <template>
@@ -202,7 +201,7 @@ module('Integration | phone', function (hooks) {
 
     assert.strictEqual(ui.phone.displayText, '+44 7911 123456')
     await ui.phone.edit()
-    assert.dom(ui.phone.input).isFocused()
+    await ui.phone.read('isFocused').should.be.true()
 
     const confirm = new ContactForm('confirm')
     await confirm.mobile.fillIn('3125550199')

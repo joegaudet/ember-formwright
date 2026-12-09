@@ -1,24 +1,9 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { findAll, render } from '@ember/test-helpers'
-import { FormHarness, InputHarness, field, form } from '@ember-formwright/test-support'
+import { render } from '@ember/test-helpers'
 import ProductForm, { createModel } from 'docs-app/examples/nested-forms'
-
-class WarehouseHarness extends FormHarness {
-  @field(InputHarness) declare city: InputHarness
-}
-
-class ProductHarness extends FormHarness {
-  static formName = 'product'
-  @field(InputHarness) declare name: InputHarness
-  @form(WarehouseHarness) declare warehouse: WarehouseHarness
-
-  /** The example's list of saves, in order. */
-  get saveLog(): string[] {
-    return findAll('.hook-log li').map(li => li.textContent!.trim())
-  }
-}
+import { ProductHarness } from 'docs-app/tests/harnesses/nested-forms'
 
 module('Example | nested-forms', function (hooks) {
   setupRenderingTest(hooks)

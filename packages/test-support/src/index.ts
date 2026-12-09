@@ -1,5 +1,13 @@
 import { isFunction, isObject } from '@sindresorhus/is'
-import { blur, click, fillIn, find, select as selectOption, settled } from '@ember/test-helpers'
+import {
+  blur,
+  click,
+  fillIn,
+  find,
+  getRootElement,
+  select as selectOption,
+  settled,
+} from '@ember/test-helpers'
 import { ComponentHarness, Harness, testId, type EnvConfig, type Query } from '@harnessed-ts/core'
 import { ElementQuery } from './element-query.js'
 
@@ -49,6 +57,81 @@ export function normalizePath(path: string): string {
 }
 
 class NotFound extends Error {}
+
+/** The selector of a `data-test-<name>` hook, with a value or any value. */
+const hook = (name: string, value?: string) =>
+  value === undefined ? `[data-test-${name}]` : `[data-test-${name}="${CSS.escape(value)}"]`
+
+/**
+ * One element of the page or of a form, for the markup that has no harness of its own: a
+ * button, a status text, a popover. Its methods have a `should`:
+ * `await part.attribute('aria-label').should.equal('Apply')`, and `part.should.readAs()` and
+ * `part.should.be.absent()` assert on the element.
+ */
+export class PartHarness extends ComponentHarness {
+  private readonly scope: () => Element
+  private readonly selector: string
+  private readonly find?: () => Element
+
+  /**
+   * @param scope the element to look in
+   * @param selector the CSS selector of the element, also its description in errors
+   * @param find finds the element itself, when one selector cannot
+   */
+  constructor(scope: () => Element, selector: string, find?: () => Element) {
+    super(ENV)
+    this.scope = scope
+    this.selector = selector
+    this.find = find
+  }
+
+  /** The element, looked up on every read. */
+  get element(): HTMLElement {
+    if (this.find) return this.find() as HTMLElement
+    return required(this.scope().querySelector<HTMLElement>(this.selector), this.selector)
+  }
+
+  override get self(): Query {
+    return new ElementQuery(
+      lookup(() => this.element),
+      this.selector,
+    )
+  }
+
+  /** The text, with the white space collapsed. */
+  async text(): Promise<string> {
+    return this.element.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+  }
+
+  async attribute(name: string): Promise<string | null> {
+    return this.element.getAttribute(name)
+  }
+
+  async hasClass(name: string): Promise<boolean> {
+    return this.element.classList.contains(name)
+  }
+
+  /** The tag name in lower case, for example `button`. */
+  async tagName(): Promise<string> {
+    return this.element.tagName.toLowerCase()
+  }
+
+  async isFocused(): Promise<boolean> {
+    return document.activeElement === this.element
+  }
+
+  async isDisabled(): Promise<boolean> {
+    return (this.element as HTMLButtonElement).disabled === true
+  }
+
+  async click(): Promise<void> {
+    await click(this.element)
+  }
+}
+
+export function testElement(name: string, value?: string): PartHarness {
+  return new PartHarness(() => getRootElement() as Element, hook(name, value))
+}
 
 function required<T>(value: T | null | undefined, description: string): T {
   if (value === null || value === undefined) {
@@ -238,6 +321,34 @@ export class FieldHarness extends ComponentHarness {
     return this.control.getAttribute(name)
   }
 
+  /**
+   * A part of the field by its `data-test-fw-<name>` hook, as a harness:
+   * `await field.part('commit').should.not.be.absent()`.
+   */
+  part(name: string, value?: string): PartHarness {
+    return new PartHarness(() => this.element, hook(`fw-${name}`, value))
+  }
+
+  /** One attribute of the field's wrapper, e.g. `data-dirty` or `data-test-fw-path`. */
+  async attribute(name: string): Promise<string | null> {
+    return this.element.getAttribute(name)
+  }
+
+  /** Whether the field shows a control now. An inline field shows none until `edit()`. */
+  get hasControl(): boolean {
+    return this.element.querySelector('input, select, textarea') !== null
+  }
+
+  /** The native popover of a callout (`@callout`), as a harness. */
+  get popover(): PartHarness {
+    return new PartHarness(() => this.element, '[popover]')
+  }
+
+  /** Clicks the control, for a custom control that is a button. */
+  async clickControl(): Promise<void> {
+    await click(this.control)
+  }
+
   /** Whether one option of a select, radio or checkbox group is disabled. */
   async isOptionDisabled(key: string): Promise<boolean> {
     const option = this.option(key) as HTMLInputElement
@@ -341,6 +452,11 @@ export class SelectHarness extends FieldHarness {
     return [...this.element.querySelectorAll('[data-test-fw-option]')].map(o =>
       o.getAttribute('data-test-fw-option')!,
     )
+  }
+
+  /** The text of the selected option, or of the placeholder. */
+  get selectedText(): string | undefined {
+    return (this.control as HTMLSelectElement).selectedOptions[0]?.textContent?.trim()
   }
 
   async select(key: string): Promise<void> {
@@ -500,6 +616,31 @@ export class FormHarness extends ComponentHarness {
     return byClass.get(Type) as T
   }
 
+  /**
+   * A part of the form by its `data-test-fw-<name>` hook, as a harness:
+   * `await form.part('submit').should.readAs('Save')`.
+   */
+  part(name: string, value?: string): PartHarness {
+    return new PartHarness(this.scope, hook(`fw-${name}`, value))
+  }
+
+  /** One attribute of the form element, e.g. `data-status` or `data-submitting`. */
+  async attribute(name: string): Promise<string | null> {
+    return this.element.getAttribute(name)
+  }
+
+  /** The text of the form's own `<legend>` (`@legend` on a nested form). */
+  get legend(): string | undefined {
+    return own(this.element, 'legend')[0]?.textContent?.trim()
+  }
+
+  /** The path of each field in the form, nested forms too, in the order of the page. */
+  get fieldPaths(): string[] {
+    return [...this.element.querySelectorAll('[data-test-fw-field]')].map(el =>
+      el.getAttribute('data-test-fw-field')!,
+    )
+  }
+
   /** Form-level errors rendered by `<f.Errors />`. */
   get errors(): string[] {
     return own(this.element, '[data-test-fw-errors] [data-test-fw-error]')
@@ -604,6 +745,20 @@ export class ListHarness<T extends FormHarness = FormHarness> extends ComponentH
     return required(
       item.querySelector(`[data-test-fw-list-${role}]`),
       `the ${role} button of item ${index} in list "${this.path}"`,
+    )
+  }
+
+  /** The add button of the list, as a harness. */
+  get addButton(): PartHarness {
+    return new PartHarness(() => this.element, '[data-test-fw-list-add]')
+  }
+
+  /** The remove, up or down button of the item at `index`, as a harness. */
+  itemButton(index: number, role: 'remove' | 'up' | 'down'): PartHarness {
+    return new PartHarness(
+      () => this.element,
+      `[data-test-fw-list-${role}]`,
+      () => this.button(index, role),
     )
   }
 
@@ -713,6 +868,30 @@ export class SchemaFormHarness extends FormHarness {
     return form === this ? super.list(last, Type) : form.list(last, Type)
   }
 
+  /** The branch picker of the `oneOf` or `anyOf` at `path`. */
+  private branchPicker(path: string): Element {
+    return required(
+      this.element.querySelector(`[data-test-fw-branch="${normalizePath(path)}"]`),
+      `branch picker "${path}"`,
+    )
+  }
+
+  /** The index of the branch that the picker at `path` shows, or null. */
+  async selectedBranch(path: string): Promise<number | null> {
+    const radio = this.branchPicker(path).querySelector<HTMLInputElement>('input:checked')
+    return radio ? Number(radio.value) : null
+  }
+
+  /** Picks the branch at `index` with the picker at `path`. */
+  async selectBranch(path: string, index: number): Promise<void> {
+    await click(
+      required(
+        this.branchPicker(path).querySelector(`input[value="${index}"]`),
+        `branch ${index} of "${path}"`,
+      ),
+    )
+  }
+
   /** The errors that the field at `path` shows. */
   errorsAt(path: string): string[] {
     return this.field(path, FieldHarness).errors
@@ -723,6 +902,7 @@ decorateHost(FieldHarness)
 decorateHost(FormHarness)
 decorateHost(ListHarness)
 decorateHost(SchemaFormHarness)
+decorateHost(PartHarness)
 
 // ---- decorators ------------------------------------------------------------------------
 

@@ -1,6 +1,6 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
+import { Label, Switch } from '@ember-joinery/ember'
 import { Form } from '@ember-formwright/ember'
 
 export class Profile {
@@ -15,7 +15,7 @@ export default class ProfileForm extends Component<{ Args: { model: Profile } }>
   @tracked failNext = false
   @tracked note = ''
 
-  toggleFail = (event: Event) => (this.failNext = (event.target as HTMLInputElement).checked)
+  toggleFail = (checked: boolean) => (this.failNext = checked)
 
   // Your data layer goes here; this pretends to call an API.
   save = async () => {
@@ -37,10 +37,14 @@ export default class ProfileForm extends Component<{ Args: { model: Profile } }>
     >
       <f.Field @for="name" @label="Name" />
 
-      <label class="switch">
-        <input type="checkbox" data-test-fail-next {{on "change" this.toggleFail}} />
+      <Label class="switch">
+        <Switch
+          @checked={{this.failNext}}
+          @onCheckedChange={{this.toggleFail}}
+          data-test-fail-next
+        />
         Make the next save fail
-      </label>
+      </Label>
 
       <div class="actions">
         <f.Submit>Save</f.Submit>

@@ -1,6 +1,6 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
+import { Label, RadioGroup } from '@ember-joinery/ember'
 import { Form } from '@ember-formwright/ember'
 
 export class Shipment {
@@ -17,24 +17,26 @@ const CARRIERS = ['Canada Post', 'UPS', 'DHL']
 export default class ShipmentForm extends Component<{ Args: { model: Shipment } }> {
   @tracked mode: Mode = 'editable'
 
-  setMode = (event: Event) => (this.mode = (event.target as HTMLInputElement).value as Mode)
+  setMode = (value: string) => (this.mode = MODES.find(mode => mode === value) ?? 'editable')
   is = (mode: Mode) => this.mode === mode
 
   <template>
     <fieldset class="mode-switch">
       <legend>Form mode</legend>
-      {{#each MODES as |mode|}}
-        <label>
-          <input
-            type="radio"
-            name="mode"
-            value={{mode}}
-            checked={{this.is mode}}
-            {{on "change" this.setMode}}
-          />
-          {{mode}}
-        </label>
-      {{/each}}
+      <RadioGroup
+        @value={{this.mode}}
+        @onValueChange={{this.setMode}}
+        @orientation="horizontal"
+        aria-label="Form mode"
+        as |g|
+      >
+        {{#each MODES as |mode|}}
+          <Label>
+            <g.Item @value={{mode}} data-test-mode={{mode}} />
+            {{mode}}
+          </Label>
+        {{/each}}
+      </RadioGroup>
     </fieldset>
 
     <Form

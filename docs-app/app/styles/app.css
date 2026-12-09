@@ -14,6 +14,25 @@
   --g-gutter: 16px;
   --fw-font: 15px/1.5 var(--g-font);
   color-scheme: light dark;
+
+  /* The Joinery controls of the guide (tabs, toggles, buttons) take the guide's palette. */
+  --background: var(--g-bg);
+  --foreground: var(--g-fg);
+  --card: var(--g-bg);
+  --card-foreground: var(--g-fg);
+  --popover: var(--g-bg);
+  --popover-foreground: var(--g-fg);
+  --primary: var(--g-accent);
+  --primary-foreground: #ffffff;
+  --secondary: var(--g-surface);
+  --secondary-foreground: var(--g-fg);
+  --muted: var(--g-surface);
+  --muted-foreground: var(--g-muted);
+  --accent: var(--g-accent-soft);
+  --accent-foreground: var(--g-fg);
+  --border: var(--g-border);
+  --input: var(--g-border);
+  --ring: var(--g-accent);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -27,6 +46,7 @@
     --g-accent-soft: rgb(165 180 252 / 0.12);
     --g-coral: #fb7185;
     --g-code-bg: #12141c;
+    --primary-foreground: #0f1016;
   }
 }
 
@@ -367,32 +387,6 @@ html {
   font-size: 0.95rem;
 }
 
-.example-tabs {
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.2rem;
-  border-radius: 10px;
-  background: var(--g-surface);
-}
-
-.example-tabs button,
-.example-scheme button {
-  font: 500 0.82rem var(--g-font);
-  color: var(--g-muted);
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  padding: 0.3rem 0.7rem;
-  cursor: pointer;
-}
-
-.example-tabs [aria-selected='true'],
-.example-scheme [aria-pressed='true'] {
-  background: var(--g-bg);
-  color: var(--g-fg);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
-}
-
 .example-tools {
   display: flex;
   flex-wrap: wrap;
@@ -408,23 +402,6 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-}
-
-.example-tools select {
-  font: inherit;
-  color: var(--g-fg);
-  background: var(--g-bg);
-  border: 1px solid var(--g-border);
-  border-radius: 8px;
-  padding: 0.2rem 0.4rem;
-}
-
-.example-scheme {
-  display: flex;
-  gap: 0.2rem;
-  padding: 0.2rem;
-  border-radius: 10px;
-  background: var(--g-bg);
 }
 
 .example-stage {
@@ -499,13 +476,6 @@ html {
   float: right;
   top: 0.6rem;
   margin: 0.6rem 0.6rem 0 0;
-  font: 500 0.78rem var(--g-font);
-  color: var(--g-fg);
-  background: var(--g-bg);
-  border: 1px solid var(--g-border);
-  border-radius: 8px;
-  padding: 0.25rem 0.7rem;
-  cursor: pointer;
 }
 
 /* ---- theme presets: only --fw-* overrides, which is the whole theming story --------- */
@@ -659,39 +629,15 @@ html {
 }
 
 .flow-toggle {
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.2rem;
-  border-radius: 10px;
   background: var(--g-bg);
-  border: 1px solid var(--g-border);
 }
 
-.flow-toggle button,
-.flow-steps button {
-  font: 500 0.82rem var(--g-font);
-  color: var(--g-muted);
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  padding: 0.3rem 0.7rem;
-  cursor: pointer;
-}
-
-.flow-toggle [aria-pressed='true'] {
+/* The pressed item of a toggle group: the same tint as the current step. */
+.flow-toggle [data-state='on'],
+.example-tools [data-state='on'] {
   background: var(--g-accent-soft);
   color: var(--g-fg);
-}
-
-.flow-steps button {
-  border: 1px solid var(--g-border);
-  background: var(--g-bg);
-  color: var(--g-fg);
-}
-
-.flow-steps button:disabled {
-  opacity: 0.45;
-  cursor: default;
+  font-weight: 600;
 }
 
 .flow-ui {
@@ -990,6 +936,7 @@ html {
   }
 
   .flow-toggle {
+    width: 100%;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
@@ -1013,9 +960,12 @@ html {
     min-width: 0;
   }
 
-  .flow-steps button {
+  .flow-steps > * {
     flex: 1;
-    padding-block: 0.5rem;
+  }
+
+  .flow-toggle > * {
+    flex: 1;
   }
 
   .flow-lanes {

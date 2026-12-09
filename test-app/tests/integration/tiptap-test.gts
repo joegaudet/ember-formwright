@@ -1,10 +1,10 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render, click, settled, triggerKeyEvent } from '@ember/test-helpers'
+import { render, settled, triggerKeyEvent } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Form, type ErrorMap } from '@ember-formwright/ember'
-import { FormHarness, field } from '@ember-formwright/test-support'
+import { FormHarness, field, testElement } from '@ember-formwright/test-support'
 import { registerTiptapControl, toPlainText, type RichTextValue } from '@ember-formwright/tiptap'
 import { RichTextHarness } from '@ember-formwright/tiptap/test-support'
 
@@ -49,24 +49,21 @@ module('Integration | tiptap', function (hooks) {
       </template>,
     )
 
-    const editor = ui.body.editorElement
-    assert.dom('[data-test-fw-field="body"] label').hasAttribute('for', editor.id)
-    assert
-      .dom(editor)
-      .hasAttribute('role', 'textbox')
-      .hasAttribute('contenteditable', 'true')
-      .hasAttribute('aria-multiline', 'true')
-      .hasAttribute('aria-label', 'Body')
-      .hasAttribute('aria-required', 'true')
-      .hasAttribute('aria-describedby', `${editor.id}-hint`)
-      .hasAttribute('aria-placeholder', 'Say something')
-      .hasAttribute('data-empty')
-      .hasClass('fw-rich-text-editor')
-    assert
-      .dom('[data-test-fw-field="body"] [data-test-fw-control]')
-      .hasAttribute('data-test-fw-control', 'rich-text')
-      .hasAttribute('data-fw-name', 'form.body')
-    assert.dom('[role="toolbar"]').hasAttribute('aria-label', 'Formatting')
+    const body = ui.body
+    const editor = body.editorElement
+    await body.part('label').attribute('for').should.equal(editor.id)
+    await body.controlAttribute('role').should.equal('textbox')
+    await body.controlAttribute('contenteditable').should.equal('true')
+    await body.controlAttribute('aria-multiline').should.equal('true')
+    await body.controlAttribute('aria-label').should.equal('Body')
+    await body.controlAttribute('aria-required').should.equal('true')
+    await body.controlAttribute('aria-describedby').should.equal(`${editor.id}-hint`)
+    await body.controlAttribute('aria-placeholder').should.equal('Say something')
+    await body.controlAttribute('data-empty').should.not.be.null()
+    assert.true(editor.classList.contains('fw-rich-text-editor'))
+    await body.part('control').attribute('data-test-fw-control').should.equal('rich-text')
+    await body.part('control').attribute('data-fw-name').should.equal('form.body')
+    await body.read('toolbarLabel').should.equal('Formatting')
     assert.deepEqual(ui.body.tools, [
       'bold',
       'italic',
@@ -82,7 +79,7 @@ module('Integration | tiptap', function (hooks) {
 
     await ui.body.typeText('Hello')
     assert.strictEqual(post.body, '<p>Hello</p>')
-    assert.dom(editor).doesNotHaveAttribute('data-empty')
+    await body.controlAttribute('data-empty').should.be.null()
     assert.true(ui.isDirty)
     await a11yAudit()
   })
@@ -100,15 +97,15 @@ module('Integration | tiptap', function (hooks) {
 
     assert.strictEqual(ui.body.html, '<p>Hello</p>', 'starts from the model')
     assert.false(ui.body.isActive('bold'))
-    assert.dom('[data-test-fw-tool="bold"]').hasAttribute('aria-pressed', 'false')
-    assert.dom('[data-test-fw-tool="undo"]').doesNotHaveAttribute('aria-pressed')
-    assert.dom('[data-test-fw-tool="undo"]').isDisabled('nothing to undo yet')
+    await testElement('fw-tool', 'bold').attribute('aria-pressed').should.equal('false')
+    await testElement('fw-tool', 'undo').attribute('aria-pressed').should.be.null()
+    await testElement('fw-tool', 'undo').isDisabled().should.be.true() // nothing to undo yet
 
     await ui.body.selectAll()
     await ui.body.press('bold')
     assert.strictEqual(post.body, '<p><strong>Hello</strong></p>')
     assert.true(ui.body.isActive('bold'), 'bold is pressed')
-    assert.dom('[data-test-fw-tool="undo"]').isNotDisabled()
+    await testElement('fw-tool', 'undo').isDisabled().should.be.false()
 
     await ui.body.press('undo')
     assert.strictEqual(post.body, '<p>Hello</p>')
@@ -139,7 +136,7 @@ module('Integration | tiptap', function (hooks) {
         </Form>
       </template>,
     )
-    await click('[data-test-fw-field="body"] label')
+    await ui.body.part('label').click()
     assert.strictEqual(document.activeElement, ui.body.editorElement)
   })
 
@@ -161,8 +158,8 @@ module('Integration | tiptap', function (hooks) {
       </template>,
     )
     assert.deepEqual(ui.body.tools, ['bold', 'italic', 'undo'])
-    assert.dom('[data-test-fw-form="form"] .fw-rich-text-group').exists({ count: 2 })
-    assert.dom('[data-test-fw-form="bare"] [role="toolbar"]').doesNotExist()
+    await ui.body.read('toolGroupCount').should.equal(2)
+    await new PostForm('bare').body.read('toolbarLabel').should.be.undefined()
   })
 
   test('@output="json" stores the Tiptap document; empty stores null', async function (assert) {
@@ -201,7 +198,7 @@ module('Integration | tiptap', function (hooks) {
     assert.strictEqual(post.body, '')
     await ui.submit()
     assert.deepEqual(ui.body.errors, ['Write something'])
-    assert.dom(ui.body.editorElement).hasAttribute('aria-invalid', 'true')
+    await ui.body.controlAttribute('aria-invalid').should.equal('true')
     await a11yAudit()
 
     await ui.body.typeText('Better')
@@ -249,14 +246,14 @@ module('Integration | tiptap', function (hooks) {
       </template>,
     )
     assert.false(ui.body.isEditable)
-    assert.dom(ui.body.editorElement).hasAttribute('contenteditable', 'false')
-    assert.dom(ui.body.editorElement).hasAttribute('aria-disabled', 'true')
-    assert.dom('[data-test-fw-form="form"] [data-test-fw-tool="bold"]').isDisabled()
+    await ui.body.controlAttribute('contenteditable').should.equal('false')
+    await ui.body.controlAttribute('aria-disabled').should.equal('true')
+    await ui.body.part('tool', 'bold').isDisabled().should.be.true()
 
     const readonly = new PostForm('ro')
     assert.false(readonly.body.isEditable)
-    assert.dom(readonly.body.editorElement).hasAttribute('aria-readonly', 'true')
-    assert.dom('[data-test-fw-form="ro"] [data-test-fw-tool="bold"]').isDisabled()
+    await readonly.body.controlAttribute('aria-readonly').should.equal('true')
+    await readonly.body.part('tool', 'bold').isDisabled().should.be.true()
     await a11yAudit()
   })
 
@@ -275,7 +272,7 @@ module('Integration | tiptap', function (hooks) {
     await triggerKeyEvent(ui.body.editorElement, 'keydown', 'Enter')
     assert.strictEqual(post.body, '<p>One</p>', 'Enter stays in the editor')
     assert.strictEqual(ui.body.html, '<p>One more</p><p></p>', 'and starts a paragraph')
-    assert.dom('[data-test-fw-commit]').exists()
+    await testElement('fw-commit').should.not.be.absent()
 
     await ui.body.commit()
     assert.strictEqual(post.body, '<p>One more</p>')

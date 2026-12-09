@@ -4,7 +4,7 @@ import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Form, type ControlSignature } from '@ember-formwright/ember'
 import { SchemaFields, SchemaForm } from '@ember-formwright/json-schema'
-import { SchemaFormHarness } from '@ember-formwright/test-support'
+import { SchemaFormHarness, testElement } from '@ember-formwright/test-support'
 import type { TOC } from '@ember/component/template-only'
 
 const signup = {
@@ -60,11 +60,11 @@ module('Integration | SchemaForm', function (hooks) {
       'the test app registers date-picker (power-calendar), so it wins over date',
     )
     assert.strictEqual(ui.field('notes').type, 'textarea')
-    assert.dom('[data-test-fw-form="address"] legend').hasText('Address')
+    await ui.form('address').read('legend').should.equal('Address')
     assert.strictEqual(ui.field('address.city').label, 'City')
-    assert.dom('[data-test-fw-list="lines"]').exists()
-    assert.dom('[data-test-fw-field="name"] .fw-required').exists('name is required')
-    assert.dom('[data-test-fw-field="notes"] .fw-required').doesNotExist()
+    await testElement('fw-list', 'lines').should.not.be.absent()
+    await ui.field('name').read('isRequired').should.be.true() // name is required
+    await ui.field('notes').read('isRequired').should.be.false()
     await a11yAudit()
   })
 
@@ -142,9 +142,9 @@ module('Integration | SchemaForm', function (hooks) {
       </template>,
     )
 
-    assert.dom('[data-test-map-picker]').exists()
-    assert.dom('[data-test-fw-form="address"]').doesNotExist('the generated fieldset is gone')
-    assert.dom('[data-test-fw-field="address"]').exists()
+    await testElement('map-picker').should.not.be.absent()
+    await testElement('fw-form', 'address').should.be.absent() // the generated fieldset is gone
+    await testElement('fw-field', 'address').should.not.be.absent()
     console.warn = warn
     assert.true(
       warnings.some(w => w.includes("no property 'adress'")),
@@ -161,7 +161,7 @@ module('Integration | SchemaForm', function (hooks) {
     )
 
     const ui = new SchemaFormHarness()
-    assert.dom('[data-test-fw-field="notes"]').doesNotExist()
+    await testElement('fw-field', 'notes').should.be.absent()
     assert.strictEqual(ui.field('email').label, 'Work email')
   })
 
@@ -179,6 +179,6 @@ module('Integration | SchemaForm', function (hooks) {
 
     const ui = new SchemaFormHarness('app')
     assert.strictEqual(ui.field('email').label, 'Email')
-    assert.dom('[data-test-fw-form="app"] [data-test-fw-submit]').hasText('Save')
+    await ui.part('submit').should.readAs('Save')
   })
 })

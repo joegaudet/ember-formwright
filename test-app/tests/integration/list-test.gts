@@ -11,6 +11,7 @@ import {
   NumberHarness,
   field,
   list,
+  testElement,
 } from '@ember-formwright/test-support'
 
 class Line {
@@ -68,13 +69,13 @@ module('Integration | f.List', function (hooks) {
 
     assert.strictEqual(ui.lines.length, 2)
     assert.strictEqual(ui.lines.item(0).sku.value, 'OAK')
-    assert.dom('[data-test-dirty]').hasText('clean')
+    await testElement('dirty').should.readAs('clean')
 
     await ui.lines.add()
     assert.strictEqual(ui.lines.length, 3)
     assert.notStrictEqual(order.lines, before, 'a new array, so tracking sees the change')
     assert.strictEqual(order.lines.length, 3)
-    assert.dom('[data-test-dirty]').hasText('dirty')
+    await testElement('dirty').should.readAs('dirty')
     assert.strictEqual(
       document.activeElement,
       ui.lines.item(2).sku.control,
@@ -110,12 +111,12 @@ module('Integration | f.List', function (hooks) {
     assert.deepEqual(order.lines, [walnut, oak], 'the items moved')
     assert.strictEqual(ui.lines.item(0).sku.value, 'WALNUT')
     assert.strictEqual(ui.lines.item(0).quantity.value, 5, 'the edit moved with its item')
-    assert.dom('[data-test-dirty]').hasText('dirty')
+    await testElement('dirty').should.readAs('dirty')
 
     await ui.reset()
     assert.deepEqual(order.lines, [oak, walnut], 'the order is back')
     assert.strictEqual(walnut!.quantity, 1, 'the edit is gone')
-    assert.dom('[data-test-dirty]').hasText('clean')
+    await testElement('dirty').should.readAs('clean')
   })
 
   test('remove takes an item out, and reset brings it back', async function (assert) {
@@ -140,11 +141,7 @@ module('Integration | f.List', function (hooks) {
     await ui.lines.remove(0)
     assert.deepEqual(order.lines, [walnut])
     assert.strictEqual(ui.lines.length, 1)
-    assert.strictEqual(
-      document.activeElement,
-      document.querySelector('[data-test-fw-list-add]'),
-      'focus goes to the add button',
-    )
+    await ui.lines.addButton.isFocused().should.be.true() // focus goes to the add button
 
     await ui.reset()
     assert.deepEqual(order.lines, [oak, walnut])
@@ -187,7 +184,7 @@ module('Integration | f.List', function (hooks) {
     assert.deepEqual(ui.errors, [], 'the error is not shown again at the form level')
   })
 
-  test('the empty block shows when the list has no items', async function (assert) {
+  test('the empty block shows when the list has no items', async function () {
     const order = new Order()
     order.lines = []
 
@@ -205,9 +202,9 @@ module('Integration | f.List', function (hooks) {
       </template>,
     )
 
-    assert.dom('[data-test-empty]').exists()
+    await testElement('empty').should.not.be.absent()
     await ui.lines.add()
-    assert.dom('[data-test-empty]').doesNotExist()
+    await testElement('empty').should.be.absent()
   })
 
   test('the item buttons have names with the item number, and the list is accessible', async function (assert) {
@@ -229,14 +226,10 @@ module('Integration | f.List', function (hooks) {
       </template>,
     )
 
-    assert
-      .dom('[data-test-fw-form="lines.1"] [data-test-fw-list-remove]')
-      .hasAria('label', 'Remove item 2')
-    assert
-      .dom('[data-test-fw-form="lines.1"] [data-test-fw-list-up]')
-      .hasAria('label', 'Move item 2 up')
-    assert.dom('[data-test-fw-form="lines.0"] [data-test-fw-list-up]').isDisabled()
-    assert.dom('[data-test-fw-form="lines.1"] [data-test-fw-list-down]').isDisabled()
+    await ui.lines.itemButton(1, 'remove').attribute('aria-label').should.equal('Remove item 2')
+    await ui.lines.itemButton(1, 'up').attribute('aria-label').should.equal('Move item 2 up')
+    await ui.lines.itemButton(0, 'up').isDisabled().should.be.true()
+    await ui.lines.itemButton(1, 'down').isDisabled().should.be.true()
     await a11yAudit()
     assert.ok(true, 'no accessibility violations')
   })
