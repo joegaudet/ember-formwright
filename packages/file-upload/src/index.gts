@@ -11,6 +11,8 @@ import FileDropzone from 'ember-file-upload/components/file-dropzone'
 import type { Queue, UploadFile } from 'ember-file-upload'
 import type FileQueueService from 'ember-file-upload/services/file-queue'
 import {
+  ButtonIcon,
+  buttonIcon,
   registerControl,
   labelOf,
   translate,
@@ -160,6 +162,11 @@ export class FileUploadControl extends Component<FileUploadControlSignature> {
 
   get dropHint(): string {
     return this.args.dropHint ?? translate(this, messages.orDropHere)
+  }
+
+  /** The app's icon for Remove; without one, the button keeps its × character. */
+  get hasRemoveIcon(): boolean {
+    return Boolean(buttonIcon(this, 'file-remove'))
   }
 
   get retryLabel(): string {
@@ -371,7 +378,9 @@ export class FileUploadControl extends Component<FileUploadControlSignature> {
                   aria-label={{this.removeLabel item.name}}
                   data-test-fw-remove={{item.name}}
                   {{on "click" (fn this.remove item.value)}}
-                >×</button>
+                >{{#if this.hasRemoveIcon}}<ButtonIcon
+                      @role="file-remove"
+                    />{{else}}×{{/if}}</button>
               {{/unless}}
             </li>
           {{/each}}
@@ -390,14 +399,16 @@ export class FileUploadControl extends Component<FileUploadControlSignature> {
                   class="fw-file-retry"
                   data-test-fw-retry={{upload.file.name}}
                   {{on "click" (fn this.retry upload)}}
-                >{{this.retryLabel}}</button>
+                ><ButtonIcon @role="file-retry" />{{this.retryLabel}}</button>
                 <button
                   type="button"
                   class="fw-file-remove"
                   aria-label={{this.removeLabel upload.file.name}}
                   data-test-fw-remove={{upload.file.name}}
                   {{on "click" (fn this.dismiss upload)}}
-                >×</button>
+                >{{#if this.hasRemoveIcon}}<ButtonIcon
+                      @role="file-remove"
+                    />{{else}}×{{/if}}</button>
               {{else}}
                 <span class="fw-file-size">{{this.sizeOf upload.file}}</span>
                 <progress

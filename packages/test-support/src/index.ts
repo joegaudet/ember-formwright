@@ -970,3 +970,4 @@ export function form<T extends FormHarness>(
 }
 
 export { registerTranslator, pseudoTranslator, type Message, type Translator } from './i18n.js'
+export { registerButtonIcons, type ButtonIcons } from './icons.js'

@@ -33,6 +33,7 @@ const PAGES = [
   'going-further/idempotency-servers.md',
   'going-further/millwork.md',
   'going-further/theming.md',
+  'going-further/button-icons.md',
   'going-further/testing.md',
   'reference/api.md',
 ]

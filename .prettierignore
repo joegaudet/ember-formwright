@@ -7,6 +7,7 @@ coverage/
 docs/site/demo/
 # The skillsaw pages (the plan) and the files that the skillsaw CLI writes. The CLI checks the bytes.
 docs/prd/
+docs/adr/
 docs/index.html
 docs/tree.json
 docs/links.json

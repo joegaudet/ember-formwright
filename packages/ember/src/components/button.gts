@@ -3,6 +3,8 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { waitForPromise } from '@ember/test-waiters'
+import ButtonIcon from './button-icon.gts'
+import type { ButtonIconComponent, ButtonRole } from '../icons.ts'
 
 const eq = (a: unknown, b: unknown) => a === b
 
@@ -18,6 +20,13 @@ export interface ButtonSignature {
     /** Sets the button type and its data-test-fw-<kind> selector. */
     kind?: ButtonKind
     text?: string
+    /**
+     * What the button does, for its icon (`registerButtonIcons`). Default: the kind, for a
+     * submit or a reset button.
+     */
+    role?: ButtonRole
+    /** An icon for this button only. It wins over the registered icon of the role. */
+    icon?: ButtonIconComponent
   }
   Blocks: { default: [] }
 }
@@ -32,6 +41,11 @@ export default class Button extends Component<ButtonSignature> {
 
   get busy() {
     return this.acting || this.args.busy
+  }
+
+  get role(): ButtonRole | undefined {
+    if (this.args.role) return this.args.role
+    return this.kind === 'button' ? undefined : this.kind
   }
 
   is = (kind: ButtonKind) => (this.kind === kind ? '' : undefined)
@@ -62,6 +76,7 @@ export default class Button extends Component<ButtonSignature> {
       ...attributes
       {{on "click" this.onClick}}
     >
+      <ButtonIcon @role={{this.role}} @icon={{@icon}} />
       {{#if (has-block)}}{{yield}}{{else}}{{@text}}{{/if}}
     </button>
   </template>

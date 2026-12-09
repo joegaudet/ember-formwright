@@ -11,6 +11,9 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-1",
         "FR-2",
@@ -24,6 +27,8 @@
         "NFR-1",
         "NFR-2"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "Version 1, the vectors and the TypeScript engine"
     },
     "prd/2026-12-04-idempotency-protocol#WI-2": {
@@ -33,10 +38,15 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-10",
         "NFR-1"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "The conformance app contract"
     },
     "prd/2026-12-04-idempotent-submits#WI-1": {
@@ -49,6 +59,9 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-6",
         "FR-7",
@@ -61,6 +74,8 @@
         "FR-14",
         "NFR-2"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "Protocol page, vectors and the TypeScript engine"
     },
     "prd/2026-12-04-idempotent-submits#WI-10": {
@@ -76,10 +91,15 @@
         "WI-7"
       ],
       "issue": null,
+      "max": null,
+      "median": 8,
+      "min": null,
       "reqs": [
         "FR-14",
         "FR-15"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "PHP: Laravel and Symfony, and three stores"
     },
     "prd/2026-12-04-idempotent-submits#WI-11": {
@@ -95,10 +115,15 @@
         "WI-7"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-14",
         "FR-15"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "Java: Spring Boot starter and three stores"
     },
     "prd/2026-12-04-idempotent-submits#WI-12": {
@@ -114,10 +139,15 @@
         "WI-7"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-14",
         "FR-15"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "C#: ASP.NET Core middleware and three stores"
     },
     "prd/2026-12-04-idempotent-submits#WI-13": {
@@ -133,10 +163,15 @@
         "WI-7"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-14",
         "FR-15"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "Go: net/http, Gin and Echo, and three stores"
     },
     "prd/2026-12-04-idempotent-submits#WI-14": {
@@ -153,9 +188,14 @@
         "WI-13"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "NFR-5"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "Release to RubyGems, PyPI, Packagist, Maven Central, NuGet and Go"
     },
     "prd/2026-12-04-idempotent-submits#WI-2": {
@@ -170,9 +210,14 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-15"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "Conformance suite, and the Hono and Next.js middlewares"
     },
     "prd/2026-12-04-idempotent-submits#WI-3": {
@@ -185,6 +230,9 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-1",
         "FR-2",
@@ -193,6 +241,8 @@
         "NFR-3",
         "NFR-4"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "The key of a form, and the save context"
     },
     "prd/2026-12-04-idempotent-submits#WI-4": {
@@ -204,10 +254,15 @@
         "WI-3"
       ],
       "issue": null,
+      "max": null,
+      "median": 3,
+      "min": null,
       "reqs": [
         "FR-4",
         "FR-5"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "WarpDrive request handler"
     },
     "prd/2026-12-04-idempotent-submits#WI-5": {
@@ -222,9 +277,14 @@
         "WI-2"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-15"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "Express, Koa, Fastify and NestJS middlewares"
     },
     "prd/2026-12-04-idempotent-submits#WI-6": {
@@ -236,10 +296,15 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 3,
+      "min": null,
       "reqs": [
         "FR-14",
         "NFR-1"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "Node Redis and SQL stores"
     },
     "prd/2026-12-04-idempotent-submits#WI-7": {
@@ -254,10 +319,15 @@
         "WI-2"
       ],
       "issue": null,
+      "max": null,
+      "median": 3,
+      "min": null,
       "reqs": [
         "FR-15",
         "NFR-5"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "The gate and CI for seven toolchains"
     },
     "prd/2026-12-04-idempotent-submits#WI-8": {
@@ -273,10 +343,15 @@
         "WI-7"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-14",
         "FR-15"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "Ruby: Rack middleware, Rails Railtie and three stores"
     },
     "prd/2026-12-04-idempotent-submits#WI-9": {
@@ -292,14 +367,26 @@
         "WI-7"
       ],
       "issue": null,
+      "max": null,
+      "median": 8,
+      "min": null,
       "reqs": [
         "FR-14",
         "FR-15"
       ],
+      "state": null,
+      "team": "Formwright",
       "title": "Python: Django, FastAPI and Flask, and three stores"
     }
   },
   "pages": {
+    "adr/0001-button-icons": {
+      "kind": "adr",
+      "onePager": null,
+      "path": "docs/adr/0001-button-icons/index.html",
+      "title": "Icons for the built-in buttons, by role",
+      "tracker": null
+    },
     "prd/2026-10-14-formwright-plan": {
       "kind": "prd",
       "onePager": null,
@@ -323,5 +410,5 @@
     }
   },
   "tracker": null,
-  "version": 1
+  "version": 2
 }

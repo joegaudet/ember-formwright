@@ -6,6 +6,7 @@
     "idempotency-servers",
     "millwork",
     "theming",
+    "button-icons",
     "testing"
   ]
 }

@@ -4,6 +4,7 @@ import { hash } from '@ember/helper'
 import { waitForPromise } from '@ember/test-waiters'
 import { modifier } from 'ember-modifier'
 import type { TOC } from '@ember/component/template-only'
+import type { ButtonRole } from '../icons.ts'
 import type { ComponentLike, WithBoundArgs } from '@glint/template'
 import type { BoundField, FormState, NestedForm, default as FormType } from './form.gts'
 import Form from './form.gts'
@@ -32,11 +33,15 @@ interface ItemButtonSignature {
 
 const when = (role: ItemButtonRole, wanted: ItemButtonRole) => (role === wanted ? '' : undefined)
 
+/** The role of an item button, for its icon (`registerButtonIcons`). */
+const iconRole = (role: ItemButtonRole): ButtonRole => `list-${role}`
+
 /** A button of one item: its accessible name has the item number. A block replaces the text. */
 const ItemButton: TOC<ItemButtonSignature> = <template>
   <Button
     @onClick={{@onClick}}
     @disabled={{@disabled}}
+    @role={{iconRole @role}}
     class="fw-list-button fw-list-button--{{@role}}"
     aria-label={{@label}}
     data-test-fw-list-remove={{when @role "remove"}}
@@ -54,9 +59,13 @@ interface AddSignature {
 
 /** Adds an item with the list's `@add`. */
 const Add: TOC<AddSignature> = <template>
-  <Button @onClick={{@onClick}} class="fw-list-add" data-test-fw-list-add ...attributes>{{#if
-      (has-block)
-    }}{{yield}}{{else}}{{@text}}{{/if}}</Button>
+  <Button
+    @onClick={{@onClick}}
+    @role="list-add"
+    class="fw-list-add"
+    data-test-fw-list-add
+    ...attributes
+  >{{#if (has-block)}}{{yield}}{{else}}{{@text}}{{/if}}</Button>
 </template>
 
 interface EmptySignature {

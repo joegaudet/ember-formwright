@@ -8,6 +8,15 @@ export {
   type FieldSignature,
 } from './components/field.gts'
 export { default as Button, type ButtonSignature } from './components/button.gts'
+export { default as ButtonIcon, type ButtonIconSignature } from './components/button-icon.gts'
+export {
+  registerButtonIcons,
+  buttonIcon,
+  BUTTON_ICONS,
+  type ButtonRole,
+  type ButtonIcons,
+  type ButtonIconComponent,
+} from './icons.ts'
 export {
   default as List,
   type BoundList,
