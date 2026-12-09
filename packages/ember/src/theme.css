@@ -269,7 +269,17 @@
   padding: 0.45rem;
 }
 
+/* A button with an icon (ButtonIcon): the icon before the words, at their size. */
+.fw-button:has(> .fw-icon),
+.fw-file-retry:has(> .fw-icon),
+.fw-file-remove:has(> .fw-icon) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
 .fw-icon {
+  flex: none;
   width: 1.1em;
   height: 1.1em;
   fill: none;

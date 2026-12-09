@@ -4,6 +4,7 @@ import { on } from '@ember/modifier'
 import type Field from './field.gts'
 import Errors from './errors.gts'
 import type { FieldBlockParams } from '../layout.ts'
+import ButtonIcon from './button-icon.gts'
 
 /*
  * The parts a layout arranges (see FieldLayoutParts). Each is bound to its field by the
@@ -152,18 +153,14 @@ export const FieldControl: TOC<FieldControlSignature> = <template>
               aria-label={{field.applyLabel}}
               data-test-fw-commit
               {{on "click" field.commit}}
-            ><svg class="fw-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path
-                  d="M20 6 9 17l-5-5"
-                /></svg></button>
+            ><ButtonIcon @role="commit" /></button>
             <button
               type="button"
               class="fw-cancel"
               aria-label={{field.cancelLabel}}
               data-test-fw-cancel
               {{on "click" field.cancel}}
-            ><svg class="fw-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path
-                  d="M18 6 6 18M6 6l12 12"
-                /></svg></button>
+            ><ButtonIcon @role="cancel" /></button>
           </span>
         {{/if}}
       </div>
