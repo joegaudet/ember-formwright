@@ -1,0 +1,55 @@
+{
+  "name": "@ember-formwright/skills",
+  "version": "4.1.0",
+  "description": "Installs the Formwright agent skill into the .claude/ directory of a repo.",
+  "keywords": [
+    "forms",
+    "ember",
+    "claude",
+    "claude-code",
+    "agent",
+    "skill",
+    "formwright"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/ember-formwright.git",
+    "directory": "packages/skills"
+  },
+  "homepage": "https://ember-workbench.dev/ember-formwright/",
+  "bugs": "https://github.com/joegaudet/ember-formwright/issues",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "formwright-skills": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test \"tests/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "typescript": "~6.0.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
