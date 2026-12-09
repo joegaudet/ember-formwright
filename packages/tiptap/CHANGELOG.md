@@ -1,5 +1,14 @@
 # @ember-formwright/tiptap
 
+## 4.3.0
+
+### Patch Changes
+
+- b530af8: The harnesses of the controls read more without raw DOM queries. `FileUploadHarness` has `prompt`, `dropText`, `acceptText`, `isDragging`, `progressLabel`, `canRemove`, `sizeOf()`, `kindOf()`, `dragEnter()`, `dragLeave()` and `clickDropzone()`. `RichTextHarness` has `toolbarLabel`, `toolLabels` and `toolGroupCount`. `DatePickerHarness` has `isDaySelected()` and `isRangeStart()`.
+- Updated dependencies [b530af8]
+  - @ember-formwright/test-support@4.3.0
+  - @ember-formwright/ember@4.3.0
+
 ## 4.2.0
 
 ### Patch Changes
