@@ -32,7 +32,7 @@ class Order {
 const newLine = () => new Line()
 
 /** The name of the icon in each button, in order: "-" for a button without one. */
-function iconsOf(root: ParentNode): string[] {
+function iconsOf(root: Element | Document): string[] {
   return [...root.querySelectorAll('button')].map(button => {
     const svg = button.querySelector('svg')
     return svg?.getAttribute('data-test-icon') ?? (svg ? 'built-in' : '-')
