@@ -202,4 +202,4 @@ bundle exec rspec
 `CI.md` tells how a lane gets its gems, and how to change a lane. It also gives the commands of
 the conformance suite.
 
-The plan: [Idempotent submits](https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/).
+The plan: [Idempotent submits](https://ember-workbench.dev/formwright/docs/prd/2026-12-04-idempotent-submits/).

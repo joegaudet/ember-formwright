@@ -42,7 +42,7 @@ public static class IdempotencyProtocol
     public const string KeyPattern = "^[A-Za-z0-9._:-]{16,255}$";
 
     /// <summary>The base of each problem type: the guide page.</summary>
-    public const string ProblemTypeBase = "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md";
+    public const string ProblemTypeBase = "https://ember-workbench.dev/formwright/guide/going-further/idempotency.md";
 
     /// <summary>The header that marks a replay.</summary>
     public static readonly KeyValuePair<string, string> ReplayedHeader = new("Idempotent-Replayed", "true");

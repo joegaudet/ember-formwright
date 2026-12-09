@@ -1,6 +1,6 @@
 {
   "name": "@ember-formwright/power-calendar",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "description": "Date and date-range pickers for Formwright, powered by ember-power-calendar.",
   "keywords": [
     "ember-addon",
@@ -18,7 +18,7 @@
     "url": "git+https://github.com/joegaudet/ember-formwright.git",
     "directory": "packages/power-calendar"
   },
-  "homepage": "https://joegaudet.com/ember-formwright/",
+  "homepage": "https://ember-workbench.dev/formwright/",
   "bugs": "https://github.com/joegaudet/ember-formwright/issues",
   "exports": {
     ".": {

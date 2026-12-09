@@ -18,7 +18,7 @@ registerPowerCalendarControls() // @control="date-picker" and @control="date-ran
 ```
 
 The package types these names for Glint: which paths each fits, and which args it takes. If
-you register under other names, [declare them](https://joegaudet.com/ember-formwright/guide/controls/custom-controls.md).
+you register under other names, [declare them](https://ember-workbench.dev/formwright/guide/controls/custom-controls.md).
 
 Render `<BasicDropdownWormhole />` (from `ember-basic-dropdown/components/basic-dropdown-wormhole`)
 once in your application template; calendars open into it. In tests, add

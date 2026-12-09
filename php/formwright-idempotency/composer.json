@@ -3,7 +3,7 @@
   "description": "The Idempotency-Key header for PHP: an engine on PSR-7, a PSR-15 middleware, and memory, Redis and SQL stores.",
   "type": "library",
   "license": "MIT",
-  "homepage": "https://joegaudet.com/ember-formwright/",
+  "homepage": "https://ember-workbench.dev/formwright/",
   "keywords": [
     "idempotency",
     "idempotency-key",

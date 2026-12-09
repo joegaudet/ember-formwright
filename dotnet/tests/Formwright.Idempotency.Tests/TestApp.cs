@@ -17,7 +17,7 @@ public sealed class TestApp : IAsyncDisposable
 {
     public const string Key = "8e03978e-40d5-43e8-bc93-6894a57f9324";
     public const string Order = "{\"sku\":\"TBL-OAK-180\",\"qty\":1}";
-    public const string Docs = "https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md";
+    public const string Docs = "https://ember-workbench.dev/formwright/guide/going-further/idempotency.md";
 
     private readonly List<IdempotencyEvent> _events = [];
     private WebApplication? _app;

@@ -13,7 +13,7 @@ Gem::Specification.new do |spec|
                      "Idempotency-Key one time, and replay the saved response for a retry. It follows " \
                      "draft-ietf-httpapi-idempotency-key-header-09 and the Formwright Idempotency Protocol. " \
                      "Stores: memory, Redis and ActiveRecord."
-  spec.homepage = "https://joegaudet.com/ember-formwright/"
+  spec.homepage = "https://ember-workbench.dev/formwright/"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2"
 

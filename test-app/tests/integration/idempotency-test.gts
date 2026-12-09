@@ -18,7 +18,7 @@ import { TestForm } from 'test-app/tests/helpers/test-form'
 import { ChaosServer } from 'test-app/tests/helpers/chaos-server'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
-const TYPE = 'https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md#'
+const TYPE = 'https://ember-workbench.dev/formwright/guide/going-further/idempotency.md#'
 const KEY_REUSED = 'This form changed since the last try. Submit again.'
 
 function problem(name: string, status: number, headers: Record<string, string> = {}) {

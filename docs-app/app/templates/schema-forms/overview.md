@@ -2,7 +2,7 @@
 
 `@ember-formwright/json-schema` makes a complete form from a JSON Schema. Use it when the
 schema already exists: from your API, from an OpenAPI document, or from
-[Millwork](https://joegaudet.com/millwork/). The schema gives the fields, the controls, the
+[Millwork](https://ember-workbench.dev/millwork/). The schema gives the fields, the controls, the
 labels and the validation.
 
 ```sh

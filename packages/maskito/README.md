@@ -13,7 +13,7 @@ registerMaskedControl() // @control="masked"
 ```
 
 The package types these names for Glint: which paths each fits, and which args it takes. If
-you register under other names, [declare them](https://joegaudet.com/ember-formwright/guide/controls/custom-controls.md).
+you register under other names, [declare them](https://ember-workbench.dev/formwright/guide/controls/custom-controls.md).
 
 ```gts
 const phoneMask = { mask: ['(', /\d/, /\d/, /\d/, ')', ' ', /\d/, /\d/, /\d/, '-', /\d/, /\d/, /\d/, /\d/] }

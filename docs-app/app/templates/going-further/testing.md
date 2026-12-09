@@ -9,7 +9,7 @@ ARIA assertions, see [Accessibility testing](../accessibility/testing.md).
 npm install --save-dev @ember-formwright/test-support @harnessed-ts/should
 ```
 
-The harnesses are [Harnessed](https://joegaudet.com/harnessed/) component harnesses. Import
+The harnesses are [Harnessed](https://ember-workbench.dev/harnessed/) component harnesses. Import
 `should` once, in `tests/test-helper.ts`:
 
 ```ts
@@ -79,7 +79,7 @@ Await every `should` assertion. Three forms cover a form test:
 - **The element**: `await signup.should.not.be.absent()` and
   `await signup.email.should.be.absent()` assert on the form or field element.
 
-The terms are those of [`@harnessed-ts/should`](https://joegaudet.com/harnessed/guide/):
+The terms are those of [`@harnessed-ts/should`](https://ember-workbench.dev/harnessed/guide/):
 `equal`, `eql`, `include`, `match`, `null()`, `true()`, `false()`, with `not`.
 An assertion can call its method again. So do not assert on an action such as `submit`.
 
@@ -144,7 +144,7 @@ The harnesses use these selectors. You can use them too.
 | `data-test-fw-option="<key>"`                                             | An option of a select, radio or checkbox group                      |
 | `data-test-fw-submit`, `-reset`, `-button`                                | Buttons                                                             |
 
-For harnesses beyond forms, see [harnessed](https://joegaudet.com/harnessed/). It runs one
+For harnesses beyond forms, see [harnessed](https://ember-workbench.dev/harnessed/). It runs one
 harness class under Playwright, Cypress and jsdom as well as Ember.
 
 <div class="callout">

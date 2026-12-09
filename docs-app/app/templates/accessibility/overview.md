@@ -54,9 +54,9 @@ focus to it. Its error region still announces its errors.
 
 ## Joinery
 
-[Joinery](https://joegaudet.com/ember-joinery/) renders Formwright fields with its own
+[Joinery](https://ember-workbench.dev/ember-joinery/) renders Formwright fields with its own
 components through `@ember-joinery/formwright`. Those controls follow
-[Joinery's accessibility](https://joegaudet.com/ember-joinery/guide/accessibility/index.md).
+[Joinery's accessibility](https://ember-workbench.dev/ember-joinery/guide/accessibility/index.md).
 
 ## Testing
 

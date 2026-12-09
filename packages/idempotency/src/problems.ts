@@ -3,7 +3,7 @@ import type { SavedResponse } from './store.ts'
 
 /** The base of each problem type: the guide page. */
 export const PROBLEM_TYPE_BASE =
-  'https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md'
+  'https://ember-workbench.dev/formwright/guide/going-further/idempotency.md'
 
 /** The name of a problem of the protocol. */
 export type ProblemName = 'missing-key' | 'invalid-key' | 'in-progress' | 'key-reused'

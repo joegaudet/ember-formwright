@@ -190,4 +190,4 @@ NestJS packages:
 CI runs the tests and the conformance apps on the two lanes of `protocol/support.json`: Hono 4
 on Node.js 26, and Hono 3 on Node.js 24. The Redis store and the SQL store run in both lanes.
 
-The plan: [Idempotent submits](https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotent-submits/).
+The plan: [Idempotent submits](https://ember-workbench.dev/formwright/docs/prd/2026-12-04-idempotent-submits/).

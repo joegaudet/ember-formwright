@@ -1,5 +1,16 @@
 # @ember-formwright/test-support
 
+## 4.2.0
+
+### Minor Changes
+
+- e2b93de: Add `f.List`, which edits an array of objects. Each item is a nested form, keyed by its object, so an edit stays with its item when the item moves. Add, remove and move write a new array, make the form dirty, and reset puts the array back. A root error at `lines.1.quantity` shows on the quantity field of item 2. The item buttons have accessible names with the item number. Test support adds `ListHarness` and the `@list` decorator.
+- 87f319d: Add `<SchemaForm>` and `<SchemaFields>`. `<SchemaForm @schema @model>` renders a complete form from a JSON Schema: a field for each property, with the control of its type, a nested form for each object, an `f.List` for each array of objects, and the schema as the validator. With no `@model`, it makes one from the `default` of each field. `<SchemaFields @form={{f}} @schema>` renders only the fields, inside a form that the app owns. A block field, `<s.Field @for="address">`, replaces the generated field at its path. Each `f.List` item also yields `List`. Test support adds `SchemaFormHarness`, which finds a field by its full path (`address.city`, `lines.0.sku`) and picks the harness of its control.
+
+### Patch Changes
+
+- 0a9039c: The homepage and the docs links are now on https://ember-workbench.dev/.
+
 ## 4.1.0
 
 ### Patch Changes

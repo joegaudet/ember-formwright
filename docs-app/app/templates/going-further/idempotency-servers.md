@@ -6,7 +6,7 @@ the response. A retry with the same key and the same body gets the saved respons
 header `Idempotent-Replayed: true`. The handler does not run again.
 
 Each middleware follows the
-[Idempotency Protocol](https://joegaudet.com/ember-formwright/docs/prd/2026-12-04-idempotency-protocol/index.html).
+[Idempotency Protocol](https://ember-workbench.dev/formwright/docs/prd/2026-12-04-idempotency-protocol/index.html).
 Each one passes the same conformance suite of 38 HTTP cases. CI tests each middleware on the two
 newest major versions of its framework and of its language.
 

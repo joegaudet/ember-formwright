@@ -50,20 +50,20 @@ The same middleware is also ready for Ruby (Rails, Rack), Python (Django, FastAP
 
 ## Docs
 
-- [Site](https://joegaudet.com/ember-formwright/): overview and live demo
-- [Guide](https://joegaudet.com/ember-formwright/guide/): every argument, control and hook, each
+- [Site](https://ember-workbench.dev/formwright/): overview and live demo
+- [Guide](https://ember-workbench.dev/formwright/guide/): every argument, control and hook, each
   with a live example
-- [Idempotent submits](https://joegaudet.com/ember-formwright/guide/going-further/idempotency.md):
+- [Idempotent submits](https://ember-workbench.dev/formwright/guide/going-further/idempotency.md):
   the `Idempotency-Key` of each save
-- [Idempotency middlewares](https://joegaudet.com/ember-formwright/guide/going-further/idempotency-servers.md):
+- [Idempotency middlewares](https://ember-workbench.dev/formwright/guide/going-further/idempotency-servers.md):
   the server setup in each language
-- [Schema forms](https://joegaudet.com/ember-formwright/guide/schema-forms/overview.md): a form
+- [Schema forms](https://ember-workbench.dev/formwright/guide/schema-forms/overview.md): a form
   from a JSON Schema
-- [API reference](https://joegaudet.com/ember-formwright/api/): every export of every package,
+- [API reference](https://ember-workbench.dev/formwright/api/): every export of every package,
   from the latest release
-- [llms-full.txt](https://joegaudet.com/ember-formwright/api/llms-full.txt): this file followed
+- [llms-full.txt](https://ember-workbench.dev/formwright/api/llms-full.txt): this file followed
   by the whole API reference as Markdown
-- [api.json](https://joegaudet.com/ember-formwright/api/api.json): the API reference as
+- [api.json](https://ember-workbench.dev/formwright/api/api.json): the API reference as
   TypeDoc's JSON model, for tools
 - [README](https://github.com/joegaudet/ember-formwright#readme): install and usage
 - [Migrating from ember-foxy-forms](https://github.com/joegaudet/ember-formwright/blob/main/MIGRATION.md)
