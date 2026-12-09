@@ -1,5 +1,11 @@
 # @ember-formwright/changeset
 
+## 4.3.0
+
+### Patch Changes
+
+- @ember-formwright/ember@4.3.0
+
 ## 4.2.0
 
 ### Patch Changes
