@@ -127,8 +127,13 @@
             <span class="prompt" aria-hidden="true">$</span>
             <code>npm i @ember-formwright/ember</code>
           </div>
+          <div class="install">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code>npx ember-formwright add form</code>
+          </div>
           <p class="install-note">
-            Add <code>@ember-formwright/test-support</code> for harnesses, and an adapter if you use
+            Install the package, or copy the source of the components in and own it. Add
+            <code>@ember-formwright/test-support</code> for harnesses, and an adapter if you use
             one.
           </p>
         </div>
@@ -305,6 +310,51 @@ import '@ember-formwright/ember/theme.css' // optional
     &lt;:right&gt;&lt;f.Button @onClick={{this.delete}}&gt;Delete&lt;/f.Button&gt;&lt;/:right&gt;
   &lt;/Actions&gt;
 &lt;/Form&gt;</code></pre>
+        <h3>Or copy the source in</h3>
+        <p>
+          As with shadcn, you can own the code. <code>npx ember-formwright add select</code> copies
+          the source of the Select control into your app, so that you can change it. It also copies
+          the two files that the Select imports. The copy still uses the Formwright theme, and
+          <code>SelectHarness</code> still tests it.
+        </p>
+        <div class="grid">
+          <pre><code class="language-bash"># Copy it in
+$ npx ember-formwright add select
+Created app/formwright/controls/select.gts
+Created app/formwright/controls/signature.ts
+Created app/formwright/controls/options.ts</code></pre>
+          <pre><code class="language-typescript">// Your copy, tested by the same harness
+import Select from 'my-app/formwright/controls/select'
+import { FormHarness, SelectHarness, field } from '@ember-formwright/test-support'
+
+// &lt;f.Field @for="plan" @control={{Select}} @label="Plan" /&gt;
+class SignupForm extends FormHarness {
+  static formName = 'signup'
+  @field(SelectHarness) declare plan: SelectHarness
+}
+
+await new SignupForm().plan.select('team')</code></pre>
+        </div>
+        <p>
+          <code>npx ember-formwright add form</code> copies the Form, its fields and the built-in
+          controls. The CLI installs the npm packages that the copies import. To update a copy, run
+          <code>add</code> again. It shows what changed, and updates the copies that you did not
+          change. It never overwrites your edits without asking.
+        </p>
+        <div class="grid">
+          <pre><code class="language-bash">npx ember-formwright add select              # copy it in
+npx ember-formwright add select --diff       # later: what changed
+npx ember-formwright add select --overwrite  # take the new version</code></pre>
+          <pre><code class="language-json">// formwright.json: where the copies are, and what was written
+{
+  "path": "app/formwright",
+  "files": { "controls/select.gts": "e996…" }
+}</code></pre>
+        </div>
+        <p>
+          The guide's <a href="guide/getting-started/copy.md">Copy the source</a> page has the
+          options and the update steps.
+        </p>
         <p>
           <a href="guide/" role="button">Read the guide</a>&nbsp; Every control, option and hook,
           with live, tested examples.
@@ -1061,6 +1111,14 @@ registerTiptapControl() // @control="rich-text"</code></pre>
                 <th scope="row"><code>@ember-formwright/test-support</code></th>
                 <td>The form harnesses above, with drivers you can extend for custom controls.</td>
               </tr>
+              <tr>
+                <th scope="row"><code>ember-formwright</code></th>
+                <td>
+                  A CLI that copies the source of the components into your app, as shadcn/ui does:
+                  <code>npx ember-formwright add form</code>. You own the copies, and
+                  <code>add</code> again updates them.
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -1206,6 +1264,11 @@ setDefaultAdapter(warpDriveAdapter)</code></pre>
     <script
       src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"
       integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"
+      integrity="sha384-RhrmFFMb0ZCHImjFMpR/UE3VEtIVTCtNrtKQqXCzqXZNJala02N3UbVhi+qzw3CY"
       crossorigin="anonymous"
     ></script>
   </body>
