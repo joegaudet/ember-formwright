@@ -17,6 +17,13 @@ npm install @ember-formwright/ember
 npm install --save-dev @ember-formwright/test-support
 ```
 
+Or copy the source of the components into your app, so that you can change them
+([Copy the source](copy.md)):
+
+```bash
+npx ember-formwright add form
+```
+
 Formwright works with Ember 6.12 LTS and 7, in Vite (Embroider) apps and classic ember-cli
 apps. It is a v2 addon. Import what you use into `.gjs`/`.gts` files.
 

@@ -233,13 +233,17 @@ export function buildRegistry({ configFile, config, root, outDir, version }) {
     }
     // The package itself, when a file of it imports one of its own entries.
     dependencies[pkg.name] = `^${pkg.version}`
-    const all = filesOf(srcDir).filter(
-      file => !(CODE.test(file) && TEST.test(file)) && !file.endsWith('.d.ts'),
-    )
+    // A file with a test name can still be a module that a source file imports (a generated
+    // `push-subscription-test.ts`), so imports resolve against it. It is never an item from a
+    // glob, and it is copied only when an item imports it.
+    const all = filesOf(srcDir).filter(file => !file.endsWith('.d.ts'))
     const include = (source.include ?? []).map(globPattern)
     const exclude = (source.exclude ?? []).map(globPattern)
     const entries = all.filter(
-      file => include.some(glob => glob.test(file)) && !exclude.some(glob => glob.test(file)),
+      file =>
+        !(CODE.test(file) && TEST.test(file)) &&
+        include.some(glob => glob.test(file)) &&
+        !exclude.some(glob => glob.test(file)),
     )
     const items = entries.map(file => [`${source.prefix ?? ''}${itemName(file)}`, file])
     for (const [name, file] of Object.entries(source.items ?? {})) {

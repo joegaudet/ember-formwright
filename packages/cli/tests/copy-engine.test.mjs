@@ -138,6 +138,25 @@ test('the registry follows relative imports and records items, packages and vers
   assert.ok(!existsSync(join(outDir, 'files/components/button.test.gts')))
 })
 
+test('a file with a test name is copied when a source file imports it', () => {
+  const tree = {
+    ...REPO,
+    'packages/ember/src/components/query.gts':
+      "import { pushSubscriptionTest } from './push-subscription-test.js'\nexport default <template>{{pushSubscriptionTest}}</template>\n",
+    'packages/ember/src/components/push-subscription-test.ts':
+      "export const pushSubscriptionTest = 'subscription { test }'\n",
+  }
+  const { manifest, outDir } = registry(tree)
+  // It is not an item, because the include glob never makes a test file an item.
+  assert.deepEqual(Object.keys(manifest.items), ['button', 'card', 'icon', 'query'])
+  assert.deepEqual(manifest.items.query.files, [
+    'components/query.gts',
+    'components/push-subscription-test.ts',
+  ])
+  assert.ok(existsSync(join(outDir, 'files/components/push-subscription-test.ts')))
+  assert.ok(!existsSync(join(outDir, 'files/components/button.test.gts')))
+})
+
 test('the registry maps a .js import to the .ts file and finds an index file', () => {
   const { manifest } = registry(REPO, {
     ...CONFIG,

@@ -8,6 +8,13 @@ input, and the list of chosen files. It uses
 npm install @ember-formwright/file-upload ember-file-upload
 ```
 
+Or copy the source into your app, so that you can change it
+([Copy the source](../getting-started/copy.md)):
+
+```bash
+npx ember-formwright add file-upload
+```
+
 ```ts
 // app/app.ts
 import { registerFileUploadControls } from '@ember-formwright/file-upload'
