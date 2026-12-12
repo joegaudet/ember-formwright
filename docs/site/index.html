@@ -734,7 +734,7 @@ export const UserValidations = {
 <p>Runs each POST and PATCH of an Express app one time, and gives a retry the saved response.</p></div>
 <span class="wo-status is-ok">On npm · 4.4.0</span></div>
 <div class="wo-install"><code>npm install @ember-formwright/idempotency-express</code><button type="button" class="wo-copy" data-copy="npm install @ember-formwright/idempotency-express" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-typescript">import express from 'express'
+<pre class="wo-snippet" tabindex="0"><code class="language-typescript">import express from 'express'
 import { MemoryStore, idempotency } from '@ember-formwright/idempotency-express'
 
 const app = express()
@@ -752,7 +752,7 @@ app.use(express.json())</code></pre>
 <p>A Fastify plugin adds its hooks to each route that comes after it.</p></div>
 <span class="wo-status is-ok">On npm · 4.4.0</span></div>
 <div class="wo-install"><code>npm install @ember-formwright/idempotency-fastify</code><button type="button" class="wo-copy" data-copy="npm install @ember-formwright/idempotency-fastify" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-typescript">import Fastify from 'fastify'
+<pre class="wo-snippet" tabindex="0"><code class="language-typescript">import Fastify from 'fastify'
 import { MemoryStore, idempotency } from '@ember-formwright/idempotency-fastify'
 
 const app = Fastify({ logger: true })
@@ -768,7 +768,7 @@ await app.register(idempotency, { store: new MemoryStore(), required: ['/payment
 <p>Runs each POST and PATCH of a Koa app one time, and gives a retry the saved response.</p></div>
 <span class="wo-status is-ok">On npm · 4.4.0</span></div>
 <div class="wo-install"><code>npm install @ember-formwright/idempotency-koa</code><button type="button" class="wo-copy" data-copy="npm install @ember-formwright/idempotency-koa" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-typescript">import Koa from 'koa'
+<pre class="wo-snippet" tabindex="0"><code class="language-typescript">import Koa from 'koa'
 import { bodyParser } from '@koa/bodyparser'
 import { MemoryStore, idempotency } from '@ember-formwright/idempotency-koa'
 
@@ -788,7 +788,7 @@ app.use(router.routes())</code></pre>
 <p>Adds an interceptor to each route of a NestJS app, and @Idempotent() requires a key on a route.</p></div>
 <span class="wo-status is-ok">On npm · 4.4.0</span></div>
 <div class="wo-install"><code>npm install @ember-formwright/idempotency-nest</code><button type="button" class="wo-copy" data-copy="npm install @ember-formwright/idempotency-nest" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-typescript">import { Module } from '@nestjs/common'
+<pre class="wo-snippet" tabindex="0"><code class="language-typescript">import { Module } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { IdempotencyModule, MemoryStore } from '@ember-formwright/idempotency-nest'
 
@@ -810,7 +810,7 @@ const app = await NestFactory.create(AppModule, { rawBody: true })</code></pre>
 <p>Wraps each route handler of a Next.js app, with the Fetch API only.</p></div>
 <span class="wo-status is-ok">On npm · 4.4.0</span></div>
 <div class="wo-install"><code>npm install @ember-formwright/idempotency-next</code><button type="button" class="wo-copy" data-copy="npm install @ember-formwright/idempotency-next" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-typescript">// lib/idempotent.ts
+<pre class="wo-snippet" tabindex="0"><code class="language-typescript">// lib/idempotent.ts
 import { MemoryStore, createIdempotency } from '@ember-formwright/idempotency-next'
 
 export const idempotent = createIdempotency({ store: new MemoryStore() })
@@ -833,7 +833,7 @@ export const POST = idempotent(async (request: Request) =&gt; {
 <p>Gives the middleware for Hono, and the Redis and SQL stores of each TypeScript package.</p></div>
 <span class="wo-status is-ok">On npm · 4.4.0</span></div>
 <div class="wo-install"><code>npm install @ember-formwright/idempotency</code><button type="button" class="wo-copy" data-copy="npm install @ember-formwright/idempotency" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-typescript">import { Hono } from 'hono'
+<pre class="wo-snippet" tabindex="0"><code class="language-typescript">import { Hono } from 'hono'
 import { MemoryStore, idempotency } from '@ember-formwright/idempotency'
 
 const app = new Hono()
@@ -849,7 +849,7 @@ app.use('*', idempotency({ store: new MemoryStore(), required: ['/payments'] }))
 <p>Wraps the fetch handler of an app on Cloudflare Workers, Bun or Deno.</p></div>
 <span class="wo-status is-ok">On npm · 4.4.0</span></div>
 <div class="wo-install"><code>npm install @ember-formwright/idempotency</code><button type="button" class="wo-copy" data-copy="npm install @ember-formwright/idempotency" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-typescript">import { MemoryStore, withIdempotency } from '@ember-formwright/idempotency'
+<pre class="wo-snippet" tabindex="0"><code class="language-typescript">import { MemoryStore, withIdempotency } from '@ember-formwright/idempotency'
 
 export default {
   fetch: withIdempotency(app.fetch, { store: new MemoryStore(), required: ['/payments'] }),
@@ -865,7 +865,7 @@ export default {
 <p>A Railtie adds the Rack middleware to a Rails app when you set a store.</p></div>
 <span class="wo-status is-ok">On RubyGems · 0.1.0</span></div>
 <div class="wo-install"><code>bundle add formwright-idempotency</code><button type="button" class="wo-copy" data-copy="bundle add formwright-idempotency" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-ruby"># config/application.rb
+<pre class="wo-snippet" tabindex="0"><code class="language-ruby"># config/application.rb
 config.idempotency.store = Formwright::Idempotency::MemoryStore.new
 config.idempotency.required = [&quot;/payments&quot;]
 
@@ -883,7 +883,7 @@ end</code></pre>
 <p>Adds a middleware to a Django app, with the signed-in user as the default scope.</p></div>
 <span class="wo-status is-ok">On PyPI · 0.1.0</span></div>
 <div class="wo-install"><code>pip install &quot;formwright-idempotency[django,redis]&quot;</code><button type="button" class="wo-copy" data-copy="pip install &quot;formwright-idempotency[django,redis]&quot;" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-python">MIDDLEWARE = [
+<pre class="wo-snippet" tabindex="0"><code class="language-python">MIDDLEWARE = [
     # ...
     &quot;django.contrib.auth.middleware.AuthenticationMiddleware&quot;,
     &quot;formwright_idempotency.django.IdempotencyMiddleware&quot;,
@@ -905,7 +905,7 @@ FORMWRIGHT_IDEMPOTENCY = {
 <p>Adds an ASGI middleware with an async store to a FastAPI or Starlette app.</p></div>
 <span class="wo-status is-ok">On PyPI · 0.1.0</span></div>
 <div class="wo-install"><code>pip install formwright-idempotency</code><button type="button" class="wo-copy" data-copy="pip install formwright-idempotency" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-python">from fastapi import FastAPI
+<pre class="wo-snippet" tabindex="0"><code class="language-python">from fastapi import FastAPI
 
 from formwright_idempotency.asgi import IdempotencyMiddleware
 from formwright_idempotency.stores import AsyncMemoryStore
@@ -923,7 +923,7 @@ app.add_middleware(IdempotencyMiddleware, store=AsyncMemoryStore(), required=[&q
 <p>Adds a Flask extension with a blocking store, and @idempotent refuses a request with no key.</p></div>
 <span class="wo-status is-ok">On PyPI · 0.1.0</span></div>
 <div class="wo-install"><code>pip install formwright-idempotency</code><button type="button" class="wo-copy" data-copy="pip install formwright-idempotency" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-python">from flask import Flask
+<pre class="wo-snippet" tabindex="0"><code class="language-python">from flask import Flask
 
 from formwright_idempotency.flask import Idempotency, idempotent
 from formwright_idempotency.stores import MemoryStore
@@ -945,8 +945,8 @@ def pay(): ...</code></pre>
 <div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/laravel.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-laravel-title">Laravel <span class="wo-lang">PHP</span></h3>
 <p>Adds the route middleware idempotent to a Laravel app, with a config file and a migration.</p></div>
 <span class="wo-status is-next">Next release</span></div>
-<div class="wo-install"><code>composer require formwright/idempotency-laravel</code><button type="button" class="wo-copy" data-copy="composer require formwright/idempotency-laravel" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-php">use Illuminate\Support\Facades\Route;
+<div class="wo-install"><code>composer require formwright/idempotency-laravel</code><span class="wo-later">After the release</span></div>
+<pre class="wo-snippet" tabindex="0"><code class="language-php">use Illuminate\Support\Facades\Route;
 
 Route::post('/orders', StoreOrder::class)-&gt;middleware('idempotent');
 Route::post('/payments', StorePayment::class)-&gt;middleware('idempotent:required');</code></pre>
@@ -959,8 +959,8 @@ Route::post('/payments', StorePayment::class)-&gt;middleware('idempotent:require
 <div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/symfony.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-symfony-title">Symfony <span class="wo-lang">PHP</span></h3>
 <p>Adds a bundle with an event listener to a Symfony app, so the controllers do not change.</p></div>
 <span class="wo-status is-next">Next release</span></div>
-<div class="wo-install"><code>composer require formwright/idempotency-symfony</code><button type="button" class="wo-copy" data-copy="composer require formwright/idempotency-symfony" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-php">// config/bundles.php
+<div class="wo-install"><code>composer require formwright/idempotency-symfony</code><span class="wo-later">After the release</span></div>
+<pre class="wo-snippet" tabindex="0"><code class="language-php">// config/bundles.php
 return [
     // ...
     Formwright\Idempotency\Symfony\FormwrightIdempotencyBundle::class =&gt; ['all' =&gt; true],
@@ -974,8 +974,8 @@ return [
 <div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/spring.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-spring-title">Spring Boot <span class="wo-lang">Java</span></h3>
 <p>The starter adds two servlet filters and the @Idempotent annotation to a Spring MVC app.</p></div>
 <span class="wo-status is-next">Next release</span></div>
-<div class="wo-install"><code>implementation(&quot;com.joegaudet.formwright:formwright-idempotency-spring-boot-starter:0.1.0&quot;)</code><button type="button" class="wo-copy" data-copy="implementation(&quot;com.joegaudet.formwright:formwright-idempotency-spring-boot-starter:0.1.0&quot;)" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-java">@RestController
+<div class="wo-install is-line"><code>implementation(&quot;com.joegaudet.formwright:formwright-idempotency-spring-boot-starter:0.1.0&quot;)</code><span class="wo-later">After the release</span></div>
+<pre class="wo-snippet" tabindex="0"><code class="language-java">@RestController
 class PaymentsController {
 
   @PostMapping(&quot;/payments&quot;)
@@ -993,8 +993,8 @@ class PaymentsController {
 <div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/aspnet.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-aspnet-title">ASP.NET Core <span class="wo-lang">.NET</span></h3>
 <p>Adds the middleware UseIdempotency and the [Idempotent] attribute to an ASP.NET Core app.</p></div>
 <span class="wo-status is-next">Next release</span></div>
-<div class="wo-install"><code>dotnet add package Formwright.Idempotency</code><button type="button" class="wo-copy" data-copy="dotnet add package Formwright.Idempotency" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-csharp">using Formwright.Idempotency;
+<div class="wo-install"><code>dotnet add package Formwright.Idempotency</code><span class="wo-later">After the release</span></div>
+<pre class="wo-snippet" tabindex="0"><code class="language-csharp">using Formwright.Idempotency;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton&lt;IIdempotencyStore&gt;(new MemoryStore());
@@ -1010,11 +1010,11 @@ app.Run();</code></pre>
 </ul>
 </section>
 <section class="wo-panel" id="servers-go" data-host="go" data-palette-section="Works on › Go" aria-labelledby="servers-go-title">
-<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/go.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-go-title">Go <span class="wo-lang">Go</span></h3>
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/go.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-go-title">Go</h3>
 <p>Gives a net/http middleware, and the sub-packages gin and echo for Gin and Echo.</p></div>
 <span class="wo-status is-next">Next release</span></div>
-<div class="wo-install"><code>go get github.com/joegaudet/ember-formwright/go/idempotency</code><button type="button" class="wo-copy" data-copy="go get github.com/joegaudet/ember-formwright/go/idempotency" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-go">import &quot;github.com/joegaudet/ember-formwright/go/idempotency&quot;
+<div class="wo-install"><code>go get github.com/joegaudet/ember-formwright/go/idempotency</code><span class="wo-later">After the release</span></div>
+<pre class="wo-snippet" tabindex="0"><code class="language-go">import &quot;github.com/joegaudet/ember-formwright/go/idempotency&quot;
 
 options := idempotency.Options{
 	Store:    idempotency.NewMemoryStore(),
@@ -1032,7 +1032,7 @@ log.Fatal(http.ListenAndServe(&quot;:8080&quot;, app))</code></pre>
 <p>The Redis store of each language writes the same records, so apps in different languages can share one Redis.</p></div>
 <span class="wo-status is-ok">On npm · 4.4.0</span></div>
 <div class="wo-install"><code>npm install @ember-formwright/idempotency redis</code><button type="button" class="wo-copy" data-copy="npm install @ember-formwright/idempotency redis" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-typescript">import { createClient } from 'redis'
+<pre class="wo-snippet" tabindex="0"><code class="language-typescript">import { createClient } from 'redis'
 import { RedisStore, idempotency } from '@ember-formwright/idempotency'
 
 const redis = await createClient({ url: process.env.REDIS_URL }).connect()
@@ -1048,7 +1048,7 @@ app.use(idempotency({ store: new RedisStore(redis) }))</code></pre>
 <p>SqlStore keeps the records in a PostgreSQL table, which the Go, Ruby and C# stores also use.</p></div>
 <span class="wo-status is-ok">On npm · 4.4.0</span></div>
 <div class="wo-install"><code>npm install @ember-formwright/idempotency pg</code><button type="button" class="wo-copy" data-copy="npm install @ember-formwright/idempotency pg" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-typescript">import pg from 'pg'
+<pre class="wo-snippet" tabindex="0"><code class="language-typescript">import pg from 'pg'
 import { SqlStore, idempotency } from '@ember-formwright/idempotency'
 
 const store = new SqlStore(new pg.Pool({ connectionString: process.env.DATABASE_URL }))
@@ -1065,7 +1065,7 @@ app.use(idempotency({ store }))</code></pre>
 <p>SqlStore keeps the records in a MySQL table, with a mysql2 pool.</p></div>
 <span class="wo-status is-ok">On npm · 4.4.0</span></div>
 <div class="wo-install"><code>npm install @ember-formwright/idempotency mysql2</code><button type="button" class="wo-copy" data-copy="npm install @ember-formwright/idempotency mysql2" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-typescript">import mysql from 'mysql2/promise'
+<pre class="wo-snippet" tabindex="0"><code class="language-typescript">import mysql from 'mysql2/promise'
 import { SqlStore } from '@ember-formwright/idempotency'
 
 const store = new SqlStore(mysql.createPool(process.env.DATABASE_URL))</code></pre>
@@ -1080,7 +1080,7 @@ const store = new SqlStore(mysql.createPool(process.env.DATABASE_URL))</code></p
 <p>ActiveRecordStore keeps the records in a table, and the generator formwright:idempotency:install writes its migration.</p></div>
 <span class="wo-status is-ok">On RubyGems · 0.1.0</span></div>
 <div class="wo-install"><code>bundle add formwright-idempotency</code><button type="button" class="wo-copy" data-copy="bundle add formwright-idempotency" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-ruby">config.idempotency.store = Formwright::Idempotency::ActiveRecordStore.new</code></pre>
+<pre class="wo-snippet" tabindex="0"><code class="language-ruby">config.idempotency.store = Formwright::Idempotency::ActiveRecordStore.new</code></pre>
 <ul class="wo-links">
 <li><a href="https://rubygems.org/gems/formwright-idempotency"><code>formwright-idempotency</code> on RubyGems</a></li>
 <li><a href="guide/going-further/idempotency-servers.md#stores-in-ruby">Guide: Active Record</a></li>
@@ -1092,7 +1092,7 @@ const store = new SqlStore(mysql.createPool(process.env.DATABASE_URL))</code></p
 <p>SQLAlchemyStore and AsyncSQLAlchemyStore keep the records in a table, through SQLAlchemy Core.</p></div>
 <span class="wo-status is-ok">On PyPI · 0.1.0</span></div>
 <div class="wo-install"><code>pip install &quot;formwright-idempotency[sqlalchemy]&quot;</code><button type="button" class="wo-copy" data-copy="pip install &quot;formwright-idempotency[sqlalchemy]&quot;" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-python">from sqlalchemy import create_engine
+<pre class="wo-snippet" tabindex="0"><code class="language-python">from sqlalchemy import create_engine
 
 from formwright_idempotency.stores import SQLAlchemyStore
 
@@ -1108,8 +1108,8 @@ store.create_table()</code></pre>
 <div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/efcore.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-efcore-title">Entity Framework Core <span class="wo-lang">.NET</span></h3>
 <p>Keeps the records in a table of your SQL database, through EF Core, with a migration.</p></div>
 <span class="wo-status is-next">Next release</span></div>
-<div class="wo-install"><code>dotnet add package Formwright.Idempotency.EntityFrameworkCore</code><button type="button" class="wo-copy" data-copy="dotnet add package Formwright.Idempotency.EntityFrameworkCore" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-csharp">using Formwright.Idempotency.EntityFrameworkCore;
+<div class="wo-install"><code>dotnet add package Formwright.Idempotency.EntityFrameworkCore</code><span class="wo-later">After the release</span></div>
+<pre class="wo-snippet" tabindex="0"><code class="language-csharp">using Formwright.Idempotency.EntityFrameworkCore;
 
 var connection = builder.Configuration.GetConnectionString(&quot;Idempotency&quot;);
 builder.Services.AddPooledDbContextFactory&lt;IdempotencyDbContext&gt;(options =&gt; options.UseNpgsql(connection));

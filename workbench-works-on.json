@@ -205,6 +205,7 @@
           "version": null,
           "path": "java/formwright-idempotency-spring-boot-starter",
           "install": "implementation(\"com.joegaudet.formwright:formwright-idempotency-spring-boot-starter:0.1.0\")",
+          "shell": false,
           "note": "The starter adds two servlet filters and the @Idempotent annotation to a Spring MVC app.",
           "guide": "guide/going-further/idempotency-servers.md#java",
           "snippet": {
